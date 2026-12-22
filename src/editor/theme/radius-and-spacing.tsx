@@ -1,4 +1,4 @@
-import type { PixelRange } from "@/domain/pixels"
+import type { NumberRange } from "@/domain/number-range"
 import { PixelControl } from "@/editor/controls/pixel-control"
 import { useSharedToken } from "@/editor/state/use-editable-value"
 import type { ThemeSection } from "./theme-section"
@@ -8,7 +8,7 @@ import type { ThemeSection } from "./theme-section"
  * widest spacing below, where it is 54px high. More would only cut into the
  * content of cards and dialogs.
  */
-const RADIUS: PixelRange = { min: 0, max: 32, step: 1 }
+const RADIUS: NumberRange = { min: 0, max: 32, step: 1 }
 
 /**
  * Every size is a number of these steps: the default button is 8 high. That
@@ -16,7 +16,7 @@ const RADIUS: PixelRange = { min: 0, max: 32, step: 1 }
  * 48px at the most, which suits touch. Beyond that, components stop fitting
  * around their text, which does not grow with them.
  */
-const SPACING: PixelRange = { min: 3, max: 6, step: 0.25 }
+const SPACING: NumberRange = { min: 3, max: 6, step: 0.25 }
 
 export const radiusAndSpacing: ThemeSection = {
   id: "radius-and-spacing",
