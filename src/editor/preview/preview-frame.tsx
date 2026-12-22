@@ -10,6 +10,11 @@ interface PreviewFrameProps {
   readonly componentCss: string | null
   readonly colorScheme: ColorScheme
   readonly view: PreviewViewId
+  /**
+   * Called with the window inside the iframe each time a page has loaded in it.
+   * Listeners on that window go away with the page.
+   */
+  readonly onLoad?: (preview: Window) => void
 }
 
 /** Shows the design in an iframe, so its theme cannot affect the editor. */
@@ -18,6 +23,7 @@ export function PreviewFrame({
   componentCss,
   colorScheme,
   view,
+  onLoad,
 }: PreviewFrameProps) {
   const frame = useRef<HTMLIFrameElement>(null)
   const [preview, setPreview] = useState<ReadyPreview | null>(null)
@@ -57,6 +63,9 @@ export function PreviewFrame({
       src="/preview"
       title="Preview"
       className="size-full border-0"
+      onLoad={({ currentTarget }) => {
+        if (currentTarget.contentWindow) onLoad?.(currentTarget.contentWindow)
+      }}
     />
   )
 }

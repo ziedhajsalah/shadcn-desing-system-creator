@@ -11,6 +11,10 @@ export interface Editor {
   readonly sample: (name: string) => Locator
   /** Shows the preview in light or dark. */
   readonly setColorScheme: (scheme: ColorScheme) => Promise<void>
+  /** Selects what to edit, such as "Radius and spacing" or "Button". */
+  readonly select: (item: string) => Promise<void>
+  /** Selects a part of a component, such as "Button" and "Size lg". */
+  readonly selectPart: (component: string, part: string) => Promise<void>
 }
 
 /**
@@ -26,15 +30,33 @@ export async function openEditor(
   const sample = (name: string) =>
     preview.locator(`[data-sample="${name}"] > *`)
   await expect(sample("button/default/default")).toBeVisible()
+  const select = (item: string) => navItem(page, item).click()
   return {
     preview,
     sample,
+    select,
+    selectPart: async (component, part) => {
+      await select(component)
+      await page.getByRole("combobox", { name: "Part" }).click()
+      await page
+        .getByRole("option", { name: new RegExp(`^${part}( changed)?$`) })
+        .click()
+    },
     setColorScheme: async (scheme) => {
       const isDark = scheme === "dark"
-      await page.getByRole("radio", { name: isDark ? "Dark" : "Light" }).check()
+      await page
+        .getByRole("button", { name: isDark ? "Dark" : "Light" })
+        .click()
       await expect(preview.locator("html")).toHaveClass(isDark ? "dark" : "")
     },
   }
+}
+
+/** An item on the left. Its name ends with "changed" when it has a dot. */
+export function navItem(page: Page, label: string): Locator {
+  return page
+    .getByRole("navigation")
+    .getByRole("button", { name: new RegExp(`^${label}( changed)?$`) })
 }
 
 /**

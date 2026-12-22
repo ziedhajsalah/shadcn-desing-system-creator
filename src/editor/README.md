@@ -1,9 +1,65 @@
 The editor screen: store, panels and controls.
 May depend on `domain`, `properties`, `catalog` and `components`. Uses the preview and storage through interfaces only.
 
-- `useComponentCss` compiles the design after each edit and keeps the last CSS that worked.
-- `PreviewFrame` shows a design in the preview's iframe.
-- `installCommand` makes the command that installs a design.
-- `trial/` is a temporary page to try these before the real editor exists. Delete the folder then.
+`routes/editor.tsx` creates the design store and the compiler, and gives them to `Editor`.
+
+- `state/` holds the design with its undo history (`createDesignStore`), what the editor shows (`createViewStore`), and the hooks to read and change both.
+- `theme/` has the theme sections, `rules/` the panel for components, `controls/` the controls they share.
+- `layout/` has the top bar, the list on the left and the panel on the right.
+- `history/` has the undo buttons and keys.
+- `preview/` compiles the design after each edit, shows it in the iframe, and reports classes that do not work.
+- `export/` has the dialog with the install command.
 
 On the dev server, `/editor#<payload>` opens the design in a link's payload. Browser tests do this with `openEditor` from `e2e/support/editor.ts`.
+
+## Add a theme section
+
+Add a file in `theme/`, and a line in `theme/theme-sections.ts`:
+
+```tsx
+export const shadows: ThemeSection = {
+  id: "shadows",
+  label: "Shadows",
+  tokenIds: ["shadow-sm", "shadow-md", "shadow-lg", "shadow-xl"],
+  Panel: ShadowsPanel,
+}
+```
+
+`Panel` has the controls only. The editor adds the title, the reset button and the dot, and works out from `tokenIds` whether anything has changed.
+
+## Edit the design in a panel
+
+`useSharedToken(id)`, `useColorToken(scheme, id)` and `useRule(id)` give the `value`, the `startValue`, `isChanged`, `change(value)` and `reset()`. A component that uses one renders again only when that value changes.
+
+Each `change` is one undo step. When many belong together, pass them a group and end it when the person is done:
+
+```tsx
+const primary = useColorToken("light", "primary")
+const picking = useEditGroup()
+
+<ColourPicker
+  value={primary.value}
+  onChange={(colour) => primary.change(colour, picking)}
+  onCommit={picking.end}
+/>
+```
+
+For a text field, end the group in `onBlur`. A native colour input says that it is done with the browser's `change` event, which React has no prop for:
+
+```tsx
+<input
+  type="color"
+  value={primary.value}
+  onChange={(event) => primary.change(event.target.value, picking)}
+  ref={(input) => {
+    input?.addEventListener("change", picking.end)
+    return () => input?.removeEventListener("change", picking.end)
+  }}
+/>
+```
+
+For a change to more than one value, call `useDesignStore().edit(change)` with a function from the old design to the new one. `domain/edit-design.ts` has the usual ones.
+
+## Load and save designs
+
+`createDesignStore(design, getCatalog)` starts from any design. `store.subscribe(({ design }) => …)` runs after every change of the design, also after undo, and many times during a drag.
