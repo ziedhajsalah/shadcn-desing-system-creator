@@ -6,6 +6,8 @@ export type DesignErrorCode =
   | "unknown-rule"
   | "unknown-style"
   | "unknown-catalog-version"
+  | "damaged-link"
+  | "too-large"
 
 /** Why a design cannot be used. */
 export interface DesignError {
