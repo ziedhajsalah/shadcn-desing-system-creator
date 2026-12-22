@@ -9,6 +9,8 @@ May depend on `domain`, `catalog` and `components`, not on `editor`.
 - `page/` is the iframe's page. All other theme variables are CSS variables that it sets itself, so they show without a compile.
 - `page/page.css` is the page's own stylesheet. The page does not load the app's `styles.css`, and `styles.css` ignores this folder.
 
+`page/fonts.css` has the `@font-face` rules of every font in the catalog, from the npm packages that shadcn's CLI installs too. The browser only downloads the fonts that are used, so nothing else has to choose them. When a font changes, `page/font-switch.ts` first loads the new one, so that text does not show in a system font in between. Chromium does not try a font again that failed to load, until the page reloads.
+
 To show another component, add a file to `page/samples/` and use it in `preview-page.tsx`. Put a `data-sample` attribute around each example, so that tests can find it.
 
 An installed component has all its classes in one list, where `cn` removes the ones that a later class replaces. In the preview each rule is CSS of its own and the browser decides. `rules-to-css.ts` covers the cases where that would look different, except for a component's own layout classes: see `install-test/known-differences.ts`.

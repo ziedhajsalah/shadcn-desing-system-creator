@@ -7,4 +7,5 @@ May depend on small pure libraries only. No React and no other `src` folder (ESL
 - `dropUnchanged` removes edits that equal the starting value. Call it after changing a design.
 - `edit-design` has the changes that the editor makes, as functions from a design to the next one, and tells which variables and rules are edited.
 - `pixels` turns CSS lengths into pixels and back, and keeps them in a range.
+- `readFontChoice` says which of the catalog's fonts the value of a font variable is, or that a heading font follows the body font.
 - `link/packDesign` and `link/unpackDesign` turn a design into the text of a link and back, in the browser and on the server. Unpacking ends with `parseDesign`, so the same warning applies.
