@@ -3,7 +3,7 @@
 @import "../theme.css";
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
-@import "@fontsource-variable/geist";
+@import "./fonts.css";
 
 /* The layout classes that components keep in their own source. */
 @source "../../catalog/*/preview/*.tsx";

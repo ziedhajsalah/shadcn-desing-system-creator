@@ -1,5 +1,6 @@
 import type { ThemeTokens } from "@/domain/catalog"
 import type { ColorScheme } from "@/preview/protocol"
+import { createFontSwitch } from "./font-switch"
 import { themeVariables } from "./theme-variables"
 
 /** The parts of the preview page's look that the editor controls. */
@@ -15,6 +16,7 @@ export function createPreviewSurface(page: Document): PreviewSurface {
   const themeStyle = addStyle(page)
   const root = addRule(themeStyle, ":root")
   const dark = addRule(themeStyle, ".dark")
+  const switchFonts = createFontSwitch(page.fonts, root)
   const componentStyle = addStyle(page)
 
   let shownTheme = ""
@@ -32,6 +34,7 @@ export function createPreviewSurface(page: Document): PreviewSurface {
       const variables = themeVariables(tokens)
       for (const [name, value] of variables.root) root.setProperty(name, value)
       for (const [name, value] of variables.dark) dark.setProperty(name, value)
+      switchFonts(variables.fonts)
       skipTransitions(page)
     },
     setComponentCss(css) {
