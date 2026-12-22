@@ -65,6 +65,16 @@ export const FONT_TOKEN_IDS = [
 
 export type FontTokenId = (typeof FONT_TOKEN_IDS)[number]
 
+/** The shared values that are shadows, from small to large. */
+export const SHADOW_TOKEN_IDS = [
+  "shadow-sm",
+  "shadow-md",
+  "shadow-lg",
+  "shadow-xl",
+] as const satisfies ReadonlyArray<SharedTokenId>
+
+export type ShadowTokenId = (typeof SHADOW_TOKEN_IDS)[number]
+
 export const STATE_IDS = [
   "default",
   "hover",
