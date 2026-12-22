@@ -11,6 +11,7 @@ May depend on small pure libraries only. No React and no other `src` folder (ESL
 - `shadow/shadow-properties` reads and changes one property of a whole shadow, such as its blur, and keeps the proportions of its layers.
 - `findRulesUsing` lists the rules that have a Tailwind utility, such as `shadow-md`.
 - `edit-design` has the changes that the editor makes, as functions from a design to the next one, and tells which variables and rules are edited.
+- `design-name` checks a name that someone typed, and finds a name for a new design that is not taken.
 - `pixels` turns CSS lengths into pixels and back. `number-range` keeps a number in the range of a control.
 - `readFontChoice` says which of the catalog's fonts the value of a font variable is, or that a heading font follows the body font.
 - `link/packDesign` and `link/unpackDesign` turn a design into the text of a link and back, in the browser and on the server. Unpacking ends with `parseDesign`, so the same warning applies.

@@ -3,7 +3,8 @@ const TEXT_FIELD =
   "textarea, [contenteditable], input:not([type=range], [type=color], [type=checkbox], [type=radio], [type=button])"
 
 /** What covers the design. The popover of a colour picker lies next to it. */
-const MODAL = "[role=dialog]:not([data-slot=popover-content])"
+const MODAL =
+  "[role=dialog]:not([data-slot=popover-content]), [role=alertdialog]"
 
 interface UndoActions {
   readonly undo: () => void

@@ -129,6 +129,7 @@ test("every control can be reached with the keyboard", async ({ page }) => {
 
   // Before anything is changed, so also with nothing to undo or reset.
   for (const control of [
+    page.getByRole("button", { name: "Design: My design" }),
     page.getByRole("button", { name: "Undo" }),
     page.getByRole("button", { name: "Redo" }),
     page.getByRole("banner").getByRole("button", { name: "Light" }),
