@@ -1,0 +1,73 @@
+import { COLOR_TOKEN_IDS } from "@/domain/catalog"
+import type { Catalog, CatalogStyle, ColorTokenId } from "@/domain/catalog"
+
+function everyColor(value: string): Record<ColorTokenId, string> {
+  return Object.fromEntries(COLOR_TOKEN_IDS.map((id) => [id, value])) as Record<
+    ColorTokenId,
+    string
+  >
+}
+
+const nova: CatalogStyle = {
+  id: "nova",
+  label: "Nova",
+  tokens: {
+    shared: {
+      radius: "0.625rem",
+      spacing: "0.25rem",
+      "font-heading": "var(--font-sans)",
+      "font-sans": "Geist",
+      "font-mono": "Geist Mono",
+      "shadow-sm": "0 1px 2px rgb(0 0 0 / 0.05)",
+      "shadow-md": "0 4px 6px rgb(0 0 0 / 0.1)",
+      "shadow-lg": "0 10px 15px rgb(0 0 0 / 0.1)",
+      "shadow-xl": "0 20px 25px rgb(0 0 0 / 0.1)",
+    },
+    light: { ...everyColor("oklch(1 0 0)"), primary: "oklch(0.205 0 0)" },
+    dark: { ...everyColor("oklch(0.145 0 0)"), primary: "oklch(0.922 0 0)" },
+  },
+  rules: {
+    "cn-button": "inline-flex items-center rounded-lg",
+    "cn-button-size-default": "h-8 gap-1.5 px-2.5",
+    "cn-card": "rounded-xl py-4",
+  },
+}
+
+/** A small catalog for tests of the domain. */
+export const testCatalog: Catalog = {
+  version: "test-1",
+  styles: [
+    nova,
+    {
+      ...nova,
+      id: "vega",
+      label: "Vega",
+      rules: { ...nova.rules, "cn-card": "rounded-2xl py-6" },
+    },
+  ],
+  components: [
+    {
+      id: "button",
+      label: "Button",
+      parts: [
+        { ruleId: "cn-button", label: "Button", kind: "base" },
+        {
+          ruleId: "cn-button-size-default",
+          label: "Size default",
+          kind: "size",
+        },
+      ],
+      states: ["default", "hover", "focus", "disabled"],
+    },
+    {
+      id: "card",
+      label: "Card",
+      parts: [{ ruleId: "cn-card", label: "Card", kind: "base" }],
+      states: ["default"],
+    },
+  ],
+}
+
+export function findTestCatalog(version: string): Catalog | undefined {
+  return version === testCatalog.version ? testCatalog : undefined
+}

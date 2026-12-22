@@ -1,2 +1,7 @@
 The design document: types, validation, link encoding and contrast. Pure TypeScript.
 May depend on small pure libraries only. No React and no other `src` folder (ESLint enforces this).
+
+- `createDesign` makes a new, unedited design.
+- `parseDesign` reads a design from outside the app. It checks that every style, variable and rule exists, but not what the values contain. Until M3-02 adds those checks, a design from a link is not safe to build or install.
+- `resolveDesign` applies a design to its catalog and returns every variable and every rule. The preview and the export both start here.
+- `dropUnchanged` removes edits that equal the starting value. Call it after changing a design.
