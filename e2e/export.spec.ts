@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test"
-import type { Locator, Page } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
 import { openEditor, openEditorAt } from "./support/editor"
+import { copyFrom, openExport } from "./support/export"
+import { findFont, withFonts } from "./support/fonts"
 
 const unedited = createDesign(currentCatalog, "nova", "Test")
 
@@ -21,10 +22,9 @@ test("the install command installs the edited design", async ({
   await selectPart("Button", "Size lg")
   await page.getByLabel("Classes").fill("  h-14\n px-8 ")
   const dialog = await openExport(page)
-  await dialog.getByRole("button", { name: "Copy command" }).click()
+  const command = await copyFrom(dialog, "Copy command")
   await expect(dialog.getByRole("status")).toHaveText("Copied.")
 
-  const command = await page.evaluate(() => navigator.clipboard.readText())
   const link = /^npx shadcn@latest add "(.+)"$/.exec(command)?.[1] ?? ""
   expect(link).toMatch(`${baseURL}/r/`)
 
@@ -74,7 +74,7 @@ test("a design that is too long has no install command", async ({ page }) => {
   await expect(
     dialog.getByText("This design has too many changes for an install command.")
   ).toBeVisible()
-  await expect(dialog.getByLabel("Install command")).toBeHidden()
+  await expect(dialog.getByLabel("Install the design")).toBeHidden()
 })
 
 test("a class that does not work has to be fixed first", async ({ page }) => {
@@ -89,7 +89,7 @@ test("a class that does not work has to be fixed first", async ({ page }) => {
   await expect(dialog.getByRole("alert")).toContainText(
     `Button, Base: Tailwind does not know the class "rounded-hug".`
   )
-  await expect(dialog.getByLabel("Install command")).toBeHidden()
+  await expect(dialog.getByLabel("Install the design")).toBeHidden()
 
   await page.keyboard.press("Escape")
   await page.getByLabel("Classes").fill("rounded-lg")
@@ -98,10 +98,146 @@ test("a class that does not work has to be fixed first", async ({ page }) => {
     "false"
   )
   await openExport(page)
-  await expect(dialog.getByLabel("Install command")).toBeVisible()
+  await expect(dialog.getByLabel("Install the design")).toBeVisible()
 })
 
-async function openExport(page: Page): Promise<Locator> {
+test("one click copies the CSS of the edited theme", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await openEditorAt(page, "Radius and spacing", {
+    ...unedited,
+    tokens: {
+      shared: { "shadow-md": "4px 4px 0 0 rgb(255 0 0)" },
+      light: { primary: "#ff0000" },
+      dark: {},
+    },
+  })
+  await page.getByRole("slider", { name: "Radius" }).press("ArrowRight")
+  const dialog = await openExport(page, "CSS")
+  const css = await copyFrom(dialog, "Copy CSS")
+
+  await expect(dialog.getByRole("status")).toHaveText("Copied.")
+  expect(css).toMatch(
+    /:root {[^}]*--primary: #ff0000;[^}]*--radius: 0.6875rem;/
+  )
+  // Not #ff0000 here too: the design only changes light.
+  expect(css).toMatch(/\.dark {[^}]*--primary: oklch\(0\.922 0 0\);/)
+  expect(css).toMatch(
+    /@theme inline {[^}]*--shadow-md: 4px 4px 0 0 rgb\(255 0 0\);/
+  )
+  // The fonts are those of a new project, so there is nothing to do for them.
+  expect(css).not.toContain("--font-")
+  await expect(dialog.getByRole("button", { name: /^Copy/ })).toHaveCount(1)
+})
+
+test("the CSS brings the fonts that a design changes", async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"])
+  await openEditor(
+    page,
+    withFonts({
+      "font-sans": findFont("lora").value,
+      "font-mono": findFont("jetbrains-mono").value,
+    })
+  )
+  const dialog = await openExport(page, "CSS")
+
+  expect(await copyFrom(dialog, "Copy command")).toBe(
+    "npm install @fontsource-variable/lora @fontsource-variable/jetbrains-mono"
+  )
+  expect(await copyFrom(dialog, "Copy imports")).toBe(
+    `@import "@fontsource-variable/lora";\n` +
+      `@import "@fontsource-variable/jetbrains-mono";\n`
+  )
+  expect(await copyFrom(dialog, "Copy CSS")).toContain(
+    "--font-sans: 'Lora Variable', serif;"
+  )
+  await expect(
+    dialog.getByLabel("2. Load the fonts")
+  ).toHaveAccessibleDescription(/^Paste this at the very top of your CSS file/)
+  // Every font that the design uses is there, so there is none to add.
+  await expect(dialog.getByRole("checkbox")).toBeHidden()
+})
+
+test("the CSS can bring the starting font to a project without it", async ({
+  page,
+}) => {
+  await openEditor(page)
+  const dialog = await openExport(page, "CSS")
+  const css = dialog.getByLabel("Add the theme")
+  await expect(css).not.toHaveValue(/--font-/)
+
+  await dialog.getByRole("checkbox", { name: "Include Geist" }).click()
+
+  await expect(css).toHaveValue(/--font-sans: 'Geist Variable', sans-serif;/)
+  await expect(dialog.getByLabel("1. Install the font")).toHaveValue(
+    "npm install @fontsource-variable/geist"
+  )
+})
+
+test("the CSS says that component changes are not included", async ({
+  page,
+}) => {
+  const { select } = await openEditor(page)
+  const dialog = await openExport(page, "CSS")
+  await expect(dialog).toContainText("Component changes are not included.")
+  const toInstall = dialog.getByRole("button", {
+    name: "Show the install command",
+  })
+  await expect(toInstall).toBeHidden()
+  await page.keyboard.press("Escape")
+
+  for (const component of ["Button", "Card"]) {
+    await select(component)
+    await page.getByLabel("Classes").fill("p-9")
+  }
+  // The dialog opens with the tab that was used last.
   await page.getByRole("button", { name: "Export" }).click()
-  return page.getByRole("dialog", { name: "Export" })
-}
+  await expect(dialog).toContainText(
+    "Component changes are not included. The CSS is only the theme. This design also changes Button and Card."
+  )
+  await toInstall.press("Enter")
+
+  await expect(dialog.getByLabel("Install the design")).toBeVisible()
+  await expect(
+    dialog.getByRole("tab", { name: "Install command" })
+  ).toBeFocused()
+})
+
+test("the install command says that fonts are not included", async ({
+  page,
+}) => {
+  const { select } = await openEditor(page)
+  const dialog = await openExport(page)
+  await expect(dialog.getByLabel("Install the design")).toBeVisible()
+  await expect(dialog).not.toContainText("Fonts are not included.")
+  await page.keyboard.press("Escape")
+
+  await select("Fonts")
+  await page.getByRole("combobox", { name: "Heading" }).click()
+  await page.getByRole("option", { name: "Lora" }).click()
+  await openExport(page)
+  await expect(dialog).toContainText("Fonts are not included.")
+  await dialog.getByRole("button", { name: "Show the CSS" }).press("Enter")
+
+  await expect(dialog.getByLabel("1. Install the font")).toBeVisible()
+  await expect(dialog.getByRole("tab", { name: "CSS" })).toBeFocused()
+})
+
+// Until M3-02 checks what a link contains, a value can be any text.
+test("the CSS is shown as text only", async ({ page }) => {
+  const value = "red; } </textarea><img src=x onerror=alert(1)>"
+  await openEditor(page, {
+    ...unedited,
+    tokens: { shared: {}, light: { "chart-1": value }, dark: {} },
+  })
+  const dialog = await openExport(page, "CSS")
+
+  const css = await dialog.getByLabel("Add the theme").inputValue()
+  expect(css).toContain(value)
+  await expect(dialog.locator("img")).toHaveCount(0)
+})
