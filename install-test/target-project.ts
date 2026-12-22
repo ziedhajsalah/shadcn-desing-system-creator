@@ -1,5 +1,13 @@
 import { execFile } from "node:child_process"
-import { cp, mkdtemp, rm } from "node:fs/promises"
+import {
+  cp,
+  mkdir,
+  mkdtemp,
+  readFile,
+  readdir,
+  rm,
+  writeFile,
+} from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { fileURLToPath } from "node:url"
@@ -8,6 +16,7 @@ import { preview } from "vite"
 
 const REPOSITORY = fileURLToPath(new URL("..", import.meta.url))
 const TEMPLATE = fileURLToPath(new URL("project", import.meta.url))
+const SAMPLES = join(REPOSITORY, "src/preview/page/samples")
 
 const run = promisify(execFile)
 
@@ -18,7 +27,10 @@ export interface TargetProject {
   add: (link: string) => Promise<string>
   /** Runs a script of the project's package.json. */
   runScript: (name: "typecheck" | "build") => Promise<void>
-  /** Serves the built project. Returns its address. */
+  /**
+   * Serves the built project. Returns its address. `/` uses every component, and
+   * `/samples` shows the examples of the preview page.
+   */
   serve: () => Promise<string>
   /** Stops the server and deletes the folder. */
   remove: () => Promise<void>
@@ -30,6 +42,7 @@ export async function createTargetProject(): Promise<TargetProject> {
   const folder = await mkdtemp(join(tmpdir(), "install-test-"))
   const isSource = (path: string) => !/[\\/](node_modules|dist)$/.test(path)
   await cp(TEMPLATE, folder, { recursive: true, filter: isSource })
+  await copySamples(join(folder, "src/samples"))
   await run("npm", ["ci", "--no-audit", "--no-fund"], { cwd: folder })
 
   const cleanUp = [() => rm(folder, { recursive: true, force: true })]
@@ -67,4 +80,24 @@ export async function createTargetProject(): Promise<TargetProject> {
       for (const step of cleanUp) await step()
     },
   }
+}
+
+/**
+ * Copies the examples of the preview page, so that both pages show the same. Here
+ * they use the installed components.
+ */
+async function copySamples(folder: string): Promise<void> {
+  await mkdir(folder)
+  const names = (await readdir(SAMPLES)).filter((name) =>
+    /(?<!\.test)\.tsx$/.test(name)
+  )
+  await Promise.all(
+    names.map(async (name) => {
+      const source = await readFile(join(SAMPLES, name), "utf8")
+      await writeFile(
+        join(folder, name),
+        source.replaceAll(/@\/catalog\/[^/]+\/preview\//g, "@/components/ui/")
+      )
+    })
+  )
 }

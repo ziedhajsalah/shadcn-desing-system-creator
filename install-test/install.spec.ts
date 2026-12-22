@@ -6,8 +6,8 @@ import { currentCatalog } from "@/catalog"
 import type { ThemeTokens } from "@/domain/catalog"
 import { createDesign } from "@/domain/create-design"
 import type { DesignSystem } from "@/domain/design-schema"
-import { packDesign } from "@/domain/link/pack-design"
 import { resolveDesign } from "@/domain/resolve-design"
+import { payloadOf } from "../e2e/support/editor"
 import { test } from "./test"
 
 const design: DesignSystem = {
@@ -31,7 +31,7 @@ const design: DesignSystem = {
 test.describe.configure({ mode: "default" })
 
 test.beforeAll(async ({ project, baseURL }) => {
-  await project.add(`${baseURL}/r/${toPayload(design)}`)
+  await project.add(`${baseURL}/r/${payloadOf(design)}`)
 })
 
 test("installs every component, with nothing left to replace", async ({
@@ -108,7 +108,7 @@ test("explains a damaged link and changes nothing", async ({
 }) => {
   const source = join(project.folder, "src")
   const before = await readFolder(source)
-  const link = `${baseURL}/r/${toPayload(design).slice(0, -10)}`
+  const link = `${baseURL}/r/${payloadOf(design).slice(0, -10)}`
 
   await expect(project.add(link)).rejects.toMatchObject({
     code: 1,
@@ -116,12 +116,6 @@ test("explains a damaged link and changes nothing", async ({
   })
   expect(await readFolder(source)).toEqual(before)
 })
-
-function toPayload(from: DesignSystem): string {
-  const packed = packDesign(from)
-  if (!packed.ok) throw new Error(packed.error.message)
-  return packed.value.payload
-}
 
 /** The text of each file, by its path in the folder. */
 async function readFolder(folder: string): Promise<Map<string, string>> {

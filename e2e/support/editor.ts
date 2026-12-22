@@ -2,12 +2,15 @@ import { expect } from "@playwright/test"
 import type { FrameLocator, Locator, Page } from "@playwright/test"
 import type { DesignSystem } from "@/domain/design-schema"
 import { packDesign } from "@/domain/link/pack-design"
+import type { ColorScheme } from "@/preview/protocol"
 
 export interface Editor {
   /** The page inside the preview iframe. */
   readonly preview: FrameLocator
   /** A component in the preview, such as `sample("button/outline/lg")`. */
   readonly sample: (name: string) => Locator
+  /** Shows the preview in light or dark. */
+  readonly setColorScheme: (scheme: ColorScheme) => Promise<void>
 }
 
 /**
@@ -23,7 +26,15 @@ export async function openEditor(
   const sample = (name: string) =>
     preview.locator(`[data-sample="${name}"] > *`)
   await expect(sample("button/default/default")).toBeVisible()
-  return { preview, sample }
+  return {
+    preview,
+    sample,
+    setColorScheme: async (scheme) => {
+      const isDark = scheme === "dark"
+      await page.getByRole("radio", { name: isDark ? "Dark" : "Light" }).check()
+      await expect(preview.locator("html")).toHaveClass(isDark ? "dark" : "")
+    },
+  }
 }
 
 /**
@@ -45,7 +56,8 @@ export async function countCompiles(
     page.evaluate(() => performance.getEntriesByName("compile").length)
 }
 
-function payloadOf(design: DesignSystem): string {
+/** The part of a design's link that holds the design. */
+export function payloadOf(design: DesignSystem): string {
   const packed = packDesign(design)
   if (!packed.ok) throw new Error(packed.error.message)
   return packed.value.payload
