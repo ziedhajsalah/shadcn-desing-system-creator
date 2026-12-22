@@ -1,0 +1,22 @@
+The home page. It is rendered on the server, and has to be useful without JavaScript.
+May depend on `domain`, `catalog`, `components`, `saved-designs` and `lib`. Uses storage through its interface only.
+
+- `home-page.tsx` puts the parts below in order. `routes/index.tsx` gives it the catalog and the repository.
+- `your-designs.tsx` lists the saved designs. Someone who has none does not see it.
+- `starting-styles.tsx` offers every style of the catalog. A style that is added there shows here too.
+- `style-picture.tsx` shows a few components in a style.
+- `what-you-can-do.tsx` says what the app does. Only write what it does today.
+
+The name of the app is in `lib/app-name.ts`.
+
+## Why nothing moves when the designs appear
+
+The server cannot know the designs, so its HTML has an empty, hidden list. A small script in that HTML counts them before the browser shows the page, and makes the list visible and as high as it will be. React fills it in later. Someone who comes from the editor gets the designs from the route's loader, so they are there at once.
+
+`e2e/home.spec.ts` compares the page before and after React takes over.
+
+## How the pictures work
+
+The components are the catalog's own. Each gets the classes of its rules, as an install writes them, and the theme is in CSS variables on the element around them. So there is no stylesheet that could change the rest of the page. For this, `styles.css` lets Tailwind read the catalog.
+
+Two things of a style do not show yet, because Nova does not need them: shadows that are not Tailwind's own, and fonts other than Geist, which `styles.css` would have to load.

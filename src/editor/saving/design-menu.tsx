@@ -12,10 +12,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useDesign } from "@/editor/state/editor-context"
+import { SavedDesignRow, savedDesigns } from "@/saved-designs/saved-design-row"
 import type { DesignRepository } from "@/storage/design-repository"
 import { DeleteDialog } from "./delete-dialog"
 import { RenameDialog } from "./rename-dialog"
-import { SavedDesignRow, savedDesigns } from "./saved-design-row"
 import { useSaveState, useSaving } from "./saving-context"
 
 type SavedList = Awaited<ReturnType<DesignRepository["list"]>>

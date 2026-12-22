@@ -1,5 +1,6 @@
 import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router"
 
+import { APP_NAME } from "@/lib/app-name"
 import appCss from "../styles.css?url"
 
 declare module "@tanstack/react-router" {
@@ -20,7 +21,7 @@ export const Route = createRootRoute({
         content: "width=device-width, initial-scale=1",
       },
       {
-        title: "shadcn design system creator",
+        title: APP_NAME,
       },
     ],
     links: matches.some(({ staticData }) => staticData.hasOwnStyles)

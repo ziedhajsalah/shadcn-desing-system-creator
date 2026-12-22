@@ -1,8 +1,9 @@
 import { expect, test } from "@playwright/test"
-import type { Locator, Page } from "@playwright/test"
+import { APP_NAME } from "@/lib/app-name"
+import { collectErrors, waitForHydration } from "./support/hydration"
 
 const routes = [
-  { path: "/", heading: "shadcn design system creator", serverRendered: true },
+  { path: "/", heading: APP_NAME, serverRendered: true },
   { path: "/editor", heading: "Editor", serverRendered: false },
   { path: "/preview", heading: "Preview", serverRendered: false },
 ]
@@ -27,31 +28,4 @@ for (const { path, heading, serverRendered } of routes) {
 
     expect(html.includes(`${heading}</h1>`)).toBe(serverRendered)
   })
-}
-
-/** React reports hydration mismatches as console errors or uncaught errors. */
-function collectErrors(page: Page): Array<string> {
-  const errors: Array<string> = []
-  page.on("console", (message) => {
-    if (message.type() === "error") errors.push(message.text())
-  })
-  page.on("pageerror", (error) => errors.push(error.message))
-  return errors
-}
-
-/**
- * A server-rendered element is visible before React takes it over. React marks
- * each element it owns, and is done once the browser has no work left.
- */
-async function waitForHydration(element: Locator) {
-  await expect
-    .poll(() =>
-      element.evaluate((node) =>
-        Object.keys(node).some((key) => key.startsWith("__reactFiber$"))
-      )
-    )
-    .toBe(true)
-  await element.evaluate(
-    () => new Promise((resolve) => requestIdleCallback(resolve))
-  )
 }

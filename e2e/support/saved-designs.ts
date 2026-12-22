@@ -30,7 +30,7 @@ export async function storeDesigns(
     KEY_START + id,
     typeof design === "string" ? design : recordOf(design, index + 1),
   ])
-  // A page of this app that does not use the storage.
+  // The home page never changes the storage.
   await page.goto("/")
   await page.evaluate((items) => {
     for (const [key = "", text = ""] of items) localStorage.setItem(key, text)

@@ -1,0 +1,43 @@
+import type { Catalog } from "@/domain/catalog"
+import { APP_NAME } from "@/lib/app-name"
+import type { DesignRepository } from "@/storage/design-repository"
+import { StartingStyles } from "./starting-styles"
+import { WhatYouCanDo } from "./what-you-can-do"
+import { YourDesigns } from "./your-designs"
+import type { SavedList } from "./use-saved-list"
+
+interface HomePageProps {
+  readonly catalog: Catalog
+  readonly repository: DesignRepository
+  /** Null on the server, which cannot know the designs of a browser. */
+  readonly saved: SavedList | null
+  readonly countDesignsScript: string
+}
+
+export function HomePage({
+  catalog,
+  repository,
+  saved,
+  countDesignsScript,
+}: HomePageProps) {
+  return (
+    <main className="mx-auto grid max-w-5xl grid-cols-1 gap-12 px-4 py-10 text-sm sm:px-8 sm:py-16">
+      <header className="grid gap-3">
+        <h1 className="text-2xl font-semibold tracking-tight text-balance">
+          {APP_NAME}
+        </h1>
+        <p className="max-w-xl text-base text-pretty text-muted-foreground">
+          Make your own theme for shadcn/ui, and see every change live. Then add
+          it to your project with a command, or paste the CSS.
+        </p>
+      </header>
+      <YourDesigns
+        repository={repository}
+        firstAnswer={saved}
+        countDesignsScript={countDesignsScript}
+      />
+      <StartingStyles catalog={catalog} />
+      <WhatYouCanDo />
+    </main>
+  )
+}
