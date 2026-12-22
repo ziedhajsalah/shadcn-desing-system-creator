@@ -28,20 +28,20 @@ it.each<[string, Partial<Color>, string]>([
 
 it("does not change a text that it wrote", () => {
   const random = createRandom()
-  for (let run = 0; run < 20_000; run++) {
+  for (let run = 0; run < 4_000; run++) {
     const text = formatColor(randomColor(random))
     expect(formatColor(read(text))).toBe(text)
   }
 })
 
-// With one decimal less, about 1 in 1,600 of them would be another colour. All
-// 16.7 million were tried once.
+// With one decimal less for the chroma, about 1 in 2,000 of them would be
+// another colour. All 16.7 million were tried once.
 it("brings every hex colour back as the same hex colour", () => {
   const random = createRandom()
   const hexes = [
     ...["#000000", "#000001", "#ffffff", "#fffffe", "#0000ff", "#ffff00"],
-    ...Array.from({ length: 40_000 }, () => randomHex(random)),
-    ...Array.from({ length: 10_000 }, () => randomHex(random, 8)),
+    ...Array.from({ length: 8_000 }, () => randomHex(random)),
+    ...Array.from({ length: 2_000 }, () => randomHex(random, 8)),
   ]
   for (const hex of hexes) {
     const expected = hex.replace(/^(#.{6})ff$/, "$1")

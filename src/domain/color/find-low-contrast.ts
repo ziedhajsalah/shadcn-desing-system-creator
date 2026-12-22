@@ -20,7 +20,7 @@ export interface LowContrast {
   readonly causes: ReadonlyArray<ColorTokenId>
 }
 
-type ColorScheme = "light" | "dark"
+export type ColorScheme = "light" | "dark"
 
 /**
  * The text and background pairs of a theme that are hard to read, for light and

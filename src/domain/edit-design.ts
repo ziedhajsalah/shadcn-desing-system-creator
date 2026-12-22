@@ -63,6 +63,14 @@ export function hasTokenEdits(
   )
 }
 
+/** Whether any colour of this mode differs from the starting style. */
+export function hasColorEdits(
+  { tokens }: DesignSystem,
+  scheme: "light" | "dark"
+): boolean {
+  return Object.keys(tokens[scheme]).length > 0
+}
+
 /** Whether any of these rules differs from the starting style. */
 export function hasRuleEdits(
   { rules }: DesignSystem,

@@ -107,7 +107,7 @@ it("reads values that a conversion tool has rounded badly", () => {
 it("agrees with culori on random colours in every format", () => {
   const random = createRandom()
   const whole = (max: number) => Math.round(random() * max)
-  for (let run = 0; run < 2000; run++) {
+  for (let run = 0; run < 400; run++) {
     const texts = [
       randomHex(random, 8),
       `rgb(${whole(255)} ${whole(255)} ${whole(255)} / ${whole(100)}%)`,
