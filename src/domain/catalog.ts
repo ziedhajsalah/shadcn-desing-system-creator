@@ -1,0 +1,114 @@
+/**
+ * What the rest of the app knows about a catalog: our versioned copy of
+ * shadcn's style files. `scripts/sync-catalog.ts` creates the data and
+ * `src/catalog` holds it. Everything else depends on these types only.
+ */
+
+/** Theme colours. Each has a light and a dark value. */
+export const COLOR_TOKEN_IDS = [
+  "background",
+  "foreground",
+  "card",
+  "card-foreground",
+  "popover",
+  "popover-foreground",
+  "primary",
+  "primary-foreground",
+  "secondary",
+  "secondary-foreground",
+  "muted",
+  "muted-foreground",
+  "accent",
+  "accent-foreground",
+  "destructive",
+  "border",
+  "input",
+  "ring",
+  "chart-1",
+  "chart-2",
+  "chart-3",
+  "chart-4",
+  "chart-5",
+  "sidebar",
+  "sidebar-foreground",
+  "sidebar-primary",
+  "sidebar-primary-foreground",
+  "sidebar-accent",
+  "sidebar-accent-foreground",
+  "sidebar-border",
+  "sidebar-ring",
+] as const
+
+export type ColorTokenId = (typeof COLOR_TOKEN_IDS)[number]
+
+/** Theme values that are the same in light and dark. */
+export const SHARED_TOKEN_IDS = [
+  "radius",
+  "spacing",
+  "font-heading",
+  "font-sans",
+  "font-mono",
+  "shadow-sm",
+  "shadow-md",
+  "shadow-lg",
+  "shadow-xl",
+] as const
+
+export type SharedTokenId = (typeof SHARED_TOKEN_IDS)[number]
+
+export const STATE_IDS = [
+  "default",
+  "hover",
+  "focus",
+  "disabled",
+  "invalid",
+  "open",
+  "selected",
+] as const
+
+export type StateId = (typeof STATE_IDS)[number]
+
+/** Style and rule ids come from shadcn, so they are checked at run time. */
+export type StyleId = string
+export type RuleId = `cn-${string}`
+
+/** The value of every theme variable, as written in CSS. */
+export interface ThemeTokens {
+  readonly shared: Readonly<Record<SharedTokenId, string>>
+  readonly light: Readonly<Record<ColorTokenId, string>>
+  readonly dark: Readonly<Record<ColorTokenId, string>>
+}
+
+export interface CatalogStyle {
+  readonly id: StyleId
+  readonly label: string
+  readonly tokens: ThemeTokens
+  /**
+   * The class list of every editable rule: one for each part below, and no
+   * others.
+   */
+  readonly rules: Readonly<Record<RuleId, string>>
+}
+
+/** One editable piece of a component, such as "Size default" of Button. */
+export interface CatalogPart {
+  readonly ruleId: RuleId
+  readonly label: string
+  readonly kind: "base" | "part" | "variant" | "size"
+}
+
+export interface CatalogComponent {
+  /** The file name in shadcn, such as "button". */
+  readonly id: string
+  readonly label: string
+  readonly parts: ReadonlyArray<CatalogPart>
+  /** The states this component can be in. Always includes "default". */
+  readonly states: ReadonlyArray<StateId>
+}
+
+export interface Catalog {
+  /** Stored in every design, so old links keep building the same way. */
+  readonly version: string
+  readonly styles: ReadonlyArray<CatalogStyle>
+  readonly components: ReadonlyArray<CatalogComponent>
+}
