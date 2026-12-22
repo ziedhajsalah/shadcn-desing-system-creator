@@ -3,6 +3,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { readShadow } from "@/domain/shadow/read-shadow"
 import type { Shadow } from "@/domain/shadow/shadow"
+import { draftEvents } from "@/editor/controls/draft-events"
 import { useTextDraft } from "@/editor/controls/use-text-draft"
 
 interface ShadowTextFieldProps {
@@ -27,19 +28,7 @@ export function ShadowTextField({ id, value, onCommit }: ShadowTextFieldProps) {
         value={draft.text}
         aria-invalid={draft.problem !== null}
         aria-describedby={descriptionId}
-        onChange={({ currentTarget, nativeEvent }) => {
-          // A pasted shadow is complete, so there is no need to wait for Enter.
-          if (isPaste(nativeEvent)) draft.finish(currentTarget.value)
-          else draft.type(currentTarget.value)
-        }}
-        onBlur={() => draft.finish()}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") draft.cancel()
-          if (event.key !== "Enter") return
-          // Not a new line, which would mean nothing here.
-          event.preventDefault()
-          draft.finish()
-        }}
+        {...draftEvents(draft)}
       />
       <p id={descriptionId} className="text-xs text-muted-foreground">
         {draft.problem === null ? (
@@ -57,11 +46,4 @@ export function ShadowTextField({ id, value, onCommit }: ShadowTextFieldProps) {
 /** Copying a line of CSS takes the property and the semicolon with it. */
 function readPasted(text: string) {
   return readShadow(text.replace(/^\s*[\w-]+\s*:/, "").replace(/;\s*$/, ""))
-}
-
-function isPaste(event: Event): boolean {
-  return (
-    event instanceof InputEvent &&
-    ["insertFromPaste", "insertFromDrop"].includes(event.inputType)
-  )
 }

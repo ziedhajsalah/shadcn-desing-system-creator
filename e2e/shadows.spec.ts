@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
 import type { DesignSystem } from "@/domain/design-schema"
-import { navItem, openEditor } from "./support/editor"
+import { navItem, openEditor, paste } from "./support/editor"
 
 const unedited = createDesign(currentCatalog, "nova", "Test")
 
@@ -210,6 +210,30 @@ test("takes a shadow from somewhere else", async ({ page }) => {
   await expect(number("Blur")).toHaveValue("4")
   await undo.click()
   await expect(css).toHaveValue(NOVA_SM)
+})
+
+test.describe("a new shadow as CSS is one step for the undo keys", () => {
+  test.use({ permissions: ["clipboard-read", "clipboard-write"] })
+
+  for (const how of ["typed", "pasted"] as const) {
+    test(`when it is ${how}`, async ({ page }) => {
+      const { css, undo } = await openShadows(page)
+      if (how === "pasted") await paste(css, "0 0 4px #f00")
+      else {
+        await css.selectText()
+        await page.keyboard.type("0 0 4px #f00")
+        await page.keyboard.press("Enter")
+      }
+      await expect(css).toHaveValue(/^0 0 4px 0 oklch\(/)
+      await expect(css).toBeFocused()
+
+      await page.keyboard.press("Control+z")
+      await expect(css).toHaveValue(NOVA_SM)
+      await expect(undo).toHaveAttribute("aria-disabled", "true")
+      await page.keyboard.press("Control+y")
+      await expect(css).toHaveValue(/^0 0 4px 0 oklch\(/)
+    })
+  }
 })
 
 test("says what is wrong with a shadow, and keeps the old one", async ({

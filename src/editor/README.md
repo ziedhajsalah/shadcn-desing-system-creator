@@ -61,7 +61,7 @@ const picking = useEditGroup()
 />
 ```
 
-For a text field, end the group in `onBlur`. The undo keys belong to a text field from the first key until the browser's `change` event. A field that commits earlier, as `ColorTextField` does after a paste, has to send that event itself.
+For a text field, end the group in `onBlur`. The undo keys belong to a text field from the first key until the browser's `change` event. A field that commits earlier, for example after a paste, has to send that event itself: `useTextDraft` with `draftEvents` does.
 
 For a change to more than one value, call `useDesignStore().edit(change)` with a function from the old design to the new one. `domain/edit-design.ts` has the usual ones.
 

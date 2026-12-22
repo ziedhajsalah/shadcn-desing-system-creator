@@ -84,6 +84,16 @@ export async function closeList(page: Page): Promise<void> {
   await expect(options).toHaveCount(0)
 }
 
+/** Pastes text over what is in a field. The test needs the clipboard permissions. */
+export async function paste(field: Locator, text: string): Promise<void> {
+  await field.evaluate(
+    (_, copied) => navigator.clipboard.writeText(copied),
+    text
+  )
+  await field.selectText()
+  await field.press("ControlOrMeta+v")
+}
+
 /** An item on the left. Its name ends with "changed" when it has a dot. */
 export function navItem(page: Page, label: string): Locator {
   return page

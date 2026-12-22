@@ -4,7 +4,7 @@ import { currentCatalog } from "@/catalog"
 import type { ColorTokenId } from "@/domain/catalog"
 import { createDesign } from "@/domain/create-design"
 import { channel, colorControls, grabChannel } from "./support/colors"
-import { openEditor } from "./support/editor"
+import { openEditor, paste } from "./support/editor"
 
 const unedited = createDesign(currentCatalog, "nova", "Test")
 const BLUE = "oklch(0.546 0.215 262.881)"
@@ -26,13 +26,6 @@ async function openMainColour(page: Page, primary?: string) {
   }
 }
 
-/** Selects the text, as a click in the field does, and pastes over it. */
-async function paste(page: Page, label: string, text: string) {
-  await page.evaluate((copied) => navigator.clipboard.writeText(copied), text)
-  await colorControls(page, label).text.click()
-  await page.keyboard.press("ControlOrMeta+v")
-}
-
 test.describe("pasting", () => {
   test.use({ permissions: ["clipboard-read", "clipboard-write"] })
 
@@ -43,7 +36,7 @@ test.describe("pasting", () => {
   ] as const) {
     test(`changes the colour at once: ${copied.trim()}`, async ({ page }) => {
       const { text, undo } = await openMainColour(page)
-      await paste(page, "Main colour", copied)
+      await paste(text, copied)
       await expect(text).toHaveValue(saved)
 
       // It is one step, for the design and not for the text field.
@@ -59,7 +52,7 @@ test.describe("pasting", () => {
     page,
   }) => {
     const { text, undo, problem } = await openMainColour(page)
-    await paste(page, "Main colour", "var(--brand)")
+    await paste(text, "var(--brand)")
     await expect(problem).toBeVisible()
     await expect(text).toHaveAttribute("aria-invalid", "true")
     await expect(undo).toHaveAttribute("aria-disabled", "true")
