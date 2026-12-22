@@ -8,7 +8,7 @@ May depend on `domain`, `properties`, `catalog` and `components`. Uses the previ
 - `color/` has the colour field and its picker, `shadow/` the parts of the shadow panel.
 - `layout/` has the top bar, the list on the left and the panel on the right.
 - `history/` has the undo buttons and keys.
-- `preview/` compiles the design after each edit, shows it in the iframe, and reports classes that do not work.
+- `preview/` compiles the design after each edit, shows it in the iframe, and reports classes that do not work. Fonts that did not load are in the view store (`failedFonts`), and the Fonts section says so.
 - `export/` has the dialog with the install command.
 
 On the dev server, `/editor#<payload>` opens the design in a link's payload. Browser tests do this with `openEditor` from `e2e/support/editor.ts`.

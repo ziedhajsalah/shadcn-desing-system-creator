@@ -12,11 +12,15 @@ export interface PreviewSurface {
   remove: () => void
 }
 
-export function createPreviewSurface(page: Document): PreviewSurface {
+export function createPreviewSurface(
+  page: Document,
+  /** Called with the value of a font variable. */
+  onFontFailed: (value: string) => void
+): PreviewSurface {
   const themeStyle = addStyle(page)
   const root = addRule(themeStyle, ":root")
   const dark = addRule(themeStyle, ".dark")
-  const switchFonts = createFontSwitch(page.fonts, root)
+  const switchFonts = createFontSwitch(page.fonts, root, onFontFailed)
   const componentStyle = addStyle(page)
 
   let shownTheme = ""

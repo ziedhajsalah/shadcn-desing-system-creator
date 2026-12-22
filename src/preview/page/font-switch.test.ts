@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest"
+import { SAME_AS_BODY } from "@/domain/font-choice"
 import { createFontSwitch } from "./font-switch"
 
 const GEIST = "'Geist Variable', sans-serif"
@@ -67,13 +68,26 @@ describe("createFontSwitch", () => {
     expect(shown("--font-sans")).toBe(LORA)
   })
 
-  it("changes the value even if the font does not load", async () => {
-    const { switchFonts, shown, finish } = createPage()
+  it("changes the value even if the font does not load, and says so", async () => {
+    const { switchFonts, shown, failed, finish } = createPage()
     switchFonts([["--font-sans", GEIST]])
     switchFonts([["--font-sans", LORA]])
+    await finish(GEIST)
+    expect(failed()).toEqual([])
 
-    await finish(LORA, new Error("A network error occurred."))
+    await finish(LORA, new DOMException("No network.", "NetworkError"))
     expect(shown("--font-sans")).toBe(LORA)
+    expect(failed()).toEqual([LORA])
+  })
+
+  it("does not call it a failure when a value names no font", async () => {
+    const { switchFonts, shown, failed, finish } = createPage()
+    switchFonts([["--font-heading", LORA]])
+    switchFonts([["--font-heading", SAME_AS_BODY]])
+
+    await finish(SAME_AS_BODY, new DOMException("No font.", "SyntaxError"))
+    expect(shown("--font-heading")).toBe(SAME_AS_BODY)
+    expect(failed()).toEqual([])
   })
 })
 
@@ -87,6 +101,7 @@ function createPage() {
   const values = new Map<string, string>()
   const loads = new Map<string, Load>()
   const requests: Array<string> = []
+  const failed: Array<string> = []
   let changes = 0
 
   const switchFonts = createFontSwitch(
@@ -104,7 +119,8 @@ function createPage() {
         changes++
         values.set(name, value ?? "")
       },
-    }
+    },
+    (value) => failed.push(value)
   )
   return {
     switchFonts,
@@ -112,6 +128,7 @@ function createPage() {
     /** How often a variable was set. */
     changes: () => changes,
     requested: () => requests,
+    failed: () => failed,
     finish: async (value: string, error?: Error) => {
       const load = loads.get(`1em ${value}`)
       if (!load) throw new Error(`Nothing asked for ${value}`)

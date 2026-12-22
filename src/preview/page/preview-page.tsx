@@ -23,7 +23,9 @@ export function PreviewPage() {
   const [hasComponentCss, setHasComponentCss] = useState(false)
 
   useEffect(() => {
-    const surface = createPreviewSurface(document)
+    const surface = createPreviewSurface(document, (value) =>
+      editor.send({ type: "font-failed", value })
+    )
     const editor = connectToEditor((message) => {
       switch (message.type) {
         case "theme":

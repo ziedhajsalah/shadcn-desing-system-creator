@@ -20,6 +20,8 @@ export interface EditorView {
   /** For the preview. The editor itself has one look. */
   readonly colorScheme: ColorScheme
   readonly previewView: PreviewViewId
+  /** The values of font variables whose font the preview could not load. */
+  readonly failedFonts: ReadonlySet<string>
 }
 
 export type ViewStore = StoreApi<EditorView>
@@ -29,5 +31,6 @@ export function createViewStore(selection: Selection): ViewStore {
     selection,
     colorScheme: "light",
     previewView: "component",
+    failedFonts: new Set(),
   }))
 }

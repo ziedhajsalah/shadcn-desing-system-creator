@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useEffectEvent, useRef, useState } from "react"
 import type { ThemeTokens } from "@/domain/catalog"
 import { connectToPreview } from "@/preview/protocol"
 import type { ColorScheme, EditorMessage } from "@/preview/protocol"
@@ -15,6 +15,11 @@ interface PreviewFrameProps {
    * Listeners on that window go away with the page.
    */
   readonly onLoad?: (preview: Window) => void
+  /**
+   * Called with the values of all font variables whose font did not load. A page
+   * that has just loaded in the iframe tries again, so then there are none.
+   */
+  readonly onFailedFontsChange?: (values: ReadonlySet<string>) => void
 }
 
 /** Shows the design in an iframe, so its theme cannot affect the editor. */
@@ -24,18 +29,31 @@ export function PreviewFrame({
   colorScheme,
   view,
   onLoad,
+  onFailedFontsChange,
 }: PreviewFrameProps) {
   const frame = useRef<HTMLIFrameElement>(null)
   const [preview, setPreview] = useState<ReadyPreview | null>(null)
+  const reportFailedFonts = useEffectEvent((values: ReadonlySet<string>) =>
+    onFailedFontsChange?.(values)
+  )
 
   useEffect(() => {
     const previewWindow = frame.current?.contentWindow
     if (!previewWindow) return
 
-    const connection = connectToPreview(previewWindow, () => {
-      // A new object each time: a page that has reloaded is empty, so the
-      // effects below have to send everything again.
-      setPreview({ send: connection.send })
+    let failedFonts: ReadonlySet<string> = new Set()
+    const connection = connectToPreview(previewWindow, (message) => {
+      switch (message.type) {
+        case "ready":
+          // A new object each time: a page that has reloaded is empty, so the
+          // effects below have to send everything again.
+          setPreview({ send: connection.send })
+          failedFonts = new Set()
+          return reportFailedFonts(failedFonts)
+        case "font-failed":
+          failedFonts = new Set([...failedFonts, message.value])
+          return reportFailedFonts(failedFonts)
+      }
     })
     return connection.close
   }, [])

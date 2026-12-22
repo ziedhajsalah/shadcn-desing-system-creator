@@ -9,6 +9,7 @@ test("lists what can be edited, and shows its controls", async ({ page }) => {
   expect(components).toHaveLength(8)
   await expect(page.getByRole("navigation").getByRole("listitem")).toHaveText([
     "Radius and spacing",
+    "Fonts",
     "Shadows",
     ...components,
   ])
@@ -132,6 +133,7 @@ test("every control can be reached with the keyboard", async ({ page }) => {
     page.getByRole("button", { name: "Share" }),
     page.getByRole("button", { name: "Export" }),
     navItem(page, "Radius and spacing"),
+    navItem(page, "Fonts"),
     navItem(page, "Shadows"),
     ...currentCatalog.components.map(({ label }) => navItem(page, label)),
     page.getByRole("button", { name: "Reset all changes" }),
@@ -169,7 +171,7 @@ for (const width of [1280, 1024, 768, 390]) {
     await page.setViewportSize({ width, height: 720 })
     const { select } = await openEditor(page)
 
-    for (const item of ["Radius and spacing", "Shadows", "Card"]) {
+    for (const item of ["Radius and spacing", "Fonts", "Shadows", "Card"]) {
       await select(item)
       const cutOff = await page.evaluate(() =>
         [...document.querySelectorAll("button, input, textarea, iframe, p")]
