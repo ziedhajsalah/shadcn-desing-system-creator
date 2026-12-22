@@ -5,11 +5,13 @@ import type { DesignSystem } from "@/domain/design-schema"
 import { formatShadow } from "@/domain/shadow/format-shadow"
 import { readShadow } from "@/domain/shadow/read-shadow"
 import { startingStyle } from "@/domain/starting-style"
+import { findFont } from "../e2e/support/fonts"
 
-/**
- * The designs to compare. None changes a font, because an install does not bring
- * fonts yet.
+/*
+ * The designs to compare. Those for the install command do not change a font,
+ * because it does not bring fonts yet.
  */
+
 export const unedited = createDesign(currentCatalog, "nova", "Unedited")
 
 export const edited: DesignSystem = {
@@ -88,6 +90,36 @@ export const overlapping: DesignSystem = {
     "cn-button-size-icon-sm":
       "size-7 rounded-t-none [&>svg]:size-5 [&_svg]:rotate-45",
     "cn-button-size-icon-lg": "size-9 rounded-[7px] bg-[#ff5500]/50 md:size-12",
+  },
+}
+
+/**
+ * For the CSS to paste. It changes every kind of theme variable, and two colours
+ * in one mode only. Nova's Button has one font, so two variants get the others.
+ */
+export const themed: DesignSystem = {
+  ...edited,
+  name: "Themed",
+  tokens: {
+    shared: {
+      ...edited.tokens.shared,
+      // The heading font follows it.
+      "font-sans": findFont("lora").value,
+      "font-mono": findFont("jetbrains-mono").value,
+    },
+    light: { primary: "oklch(0.6 0.2 30)" },
+    dark: { secondary: "oklch(0.4 0.1 200)" },
+  },
+  rules: {
+    ...edited.rules,
+    "cn-button-variant-outline": addTo(
+      "cn-button-variant-outline",
+      "font-heading shadow-sm"
+    ),
+    "cn-button-variant-destructive": addTo(
+      "cn-button-variant-destructive",
+      "font-mono shadow-md"
+    ),
   },
 }
 

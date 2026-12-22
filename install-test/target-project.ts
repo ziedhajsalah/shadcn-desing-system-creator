@@ -1,5 +1,6 @@
-import { execFile } from "node:child_process"
+import { exec, execFile } from "node:child_process"
 import {
+  copyFile,
   cp,
   mkdir,
   mkdtemp,
@@ -19,14 +20,21 @@ const TEMPLATE = fileURLToPath(new URL("project", import.meta.url))
 const SAMPLES = join(REPOSITORY, "src/preview/page/samples")
 
 const run = promisify(execFile)
+const runInShell = promisify(exec)
 
 /** A copy of `project`, which a test can change. */
 export interface TargetProject {
   readonly folder: string
+  /** Its CSS file, which has the theme. */
+  readonly cssFile: string
   /** Runs `shadcn add <link>` and returns what it printed. */
   add: (link: string) => Promise<string>
   /** Runs a script of the project's package.json. */
   runScript: (name: "typecheck" | "build") => Promise<void>
+  /** Runs a command that the app gives to copy, in the project's folder. */
+  runCopied: (command: string) => Promise<void>
+  /** Makes the CSS file what it was in the new project. */
+  resetCss: () => Promise<void>
   /**
    * Serves the built project. Returns its address. `/` uses every component, and
    * `/samples` shows the examples of the preview page.
@@ -45,9 +53,11 @@ export async function createTargetProject(): Promise<TargetProject> {
   await copySamples(join(folder, "src/samples"))
   await run("npm", ["ci", "--no-audit", "--no-fund"], { cwd: folder })
 
+  const cssFile = join(folder, "src/index.css")
   const cleanUp = [() => rm(folder, { recursive: true, force: true })]
   return {
     folder,
+    cssFile,
     add: async (link) => {
       // --no: use the version in our package-lock.json, never download one.
       const command = ["--no", "--", "shadcn", "add", link]
@@ -63,6 +73,10 @@ export async function createTargetProject(): Promise<TargetProject> {
     runScript: async (name) => {
       await run("npm", ["run", name], { cwd: folder })
     },
+    runCopied: async (command) => {
+      await runInShell(command, { cwd: folder })
+    },
+    resetCss: () => copyFile(join(TEMPLATE, "src/index.css"), cssFile),
     serve: async () => {
       const server = await preview({
         root: folder,
