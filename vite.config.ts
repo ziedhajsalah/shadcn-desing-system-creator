@@ -9,5 +9,13 @@ export default defineConfig({
   // shadcn's compiler is Node-only. If Vite pre-bundles it for the browser,
   // the dev server crashes.
   optimizeDeps: { exclude: ["shadcn", "shadcn/utils"] },
-  plugins: [tailwindcss(), tanstackStart(), viteReact()],
+  plugins: [
+    tailwindcss(),
+    tanstackStart({
+      // The build already fails when browser code imports a *.server.ts file.
+      // This does the same for the compiler itself.
+      importProtection: { client: { specifiers: [/^@?shadcn(\/|$)/] } },
+    }),
+    viteReact(),
+  ],
 })

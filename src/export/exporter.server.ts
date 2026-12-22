@@ -1,0 +1,30 @@
+import type { ThemeTokens } from "@/domain/catalog"
+
+/** One component's file, with every rule replaced by its classes. */
+export interface CompiledComponent {
+  /** The component's id in the catalog, such as "button". */
+  readonly id: string
+  /**
+   * The text of its .tsx file, in the form shadcn's CLI expects. The CLI still
+   * has to point the imports at the project and fill in the icons and the
+   * heading font.
+   */
+  readonly source: string
+}
+
+/** A design turned into finished files. Every output is made from this. */
+export interface CompiledDesignSystem {
+  readonly name: string
+  readonly tokens: ThemeTokens
+  readonly components: ReadonlyArray<CompiledComponent>
+  /** The npm packages the components need, apart from React. */
+  readonly dependencies: ReadonlyArray<string>
+}
+
+export type ExporterId = "registry-item"
+
+/** Turns a compiled design into one kind of output. */
+export interface Exporter<TOutput> {
+  readonly id: ExporterId
+  export: (compiled: CompiledDesignSystem) => Promise<TOutput>
+}
