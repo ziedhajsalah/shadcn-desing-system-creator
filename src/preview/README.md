@@ -10,4 +10,6 @@ May depend on `domain`, `catalog` and `components`, not on `editor`.
 
 To show another component, add a file to `page/samples/` and use it in `preview-page.tsx`. Put a `data-sample` attribute around each example, so that tests can find it.
 
-An installed component has all its classes in one list, where `cn` removes the ones that a later class replaces. In the preview each rule is CSS of its own and the browser decides. `rules-to-css.ts` covers the cases where that would look different.
+An installed component has all its classes in one list, where `cn` removes the ones that a later class replaces. In the preview each rule is CSS of its own and the browser decides. `rules-to-css.ts` covers the cases where that would look different, except for a component's own layout classes: see `install-test/known-differences.ts`.
+
+Tailwind's version is pinned because `modifier-order.ts` uses a function that Tailwind calls unstable.
