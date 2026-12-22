@@ -66,6 +66,22 @@ export const testCatalog: Catalog = {
       states: ["default"],
     },
   ],
+  fonts: [
+    {
+      id: "geist",
+      label: "Geist",
+      type: "sans",
+      value: "Geist",
+      packageName: "@fontsource-variable/geist",
+    },
+    {
+      id: "lora",
+      label: "Lora",
+      type: "serif",
+      value: "Lora, serif",
+      packageName: "@fontsource-variable/lora",
+    },
+  ],
 }
 
 export function findTestCatalog(version: string): Catalog | undefined {

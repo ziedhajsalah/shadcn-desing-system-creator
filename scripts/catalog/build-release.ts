@@ -4,6 +4,7 @@ import type {
   RuleId,
 } from "../../src/domain/catalog.ts"
 import { describeComponent } from "./components.ts"
+import { readFonts } from "./fonts.ts"
 import { liftLooks } from "./lift-looks.ts"
 import { toPreviewSource } from "./preview-source.ts"
 import type { Release } from "./release.ts"
@@ -59,6 +60,7 @@ export async function buildRelease(
       version: release.version,
       styles: [{ id: STYLE_ID, label, tokens, rules }],
       components,
+      fonts: readFonts(upstream.fonts),
     })
   )
   return { files, moved }

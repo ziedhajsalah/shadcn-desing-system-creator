@@ -1,0 +1,190 @@
+import { expect, test } from "@playwright/test"
+import { currentCatalog } from "@/catalog"
+import { navItem, openEditor } from "./support/editor"
+
+test("lists what can be edited, and shows its controls", async ({ page }) => {
+  const { select } = await openEditor(page)
+  const components = currentCatalog.components.map(({ label }) => label)
+  const nova = currentCatalog.styles.find(({ id }) => id === "nova")
+  expect(components).toHaveLength(8)
+  await expect(page.getByRole("navigation").getByRole("listitem")).toHaveText([
+    "Radius and spacing",
+    ...components,
+  ])
+  await expect(navItem(page, "Radius and spacing")).toHaveAttribute(
+    "aria-current",
+    "true"
+  )
+
+  for (const { label, parts } of currentCatalog.components) {
+    await select(label)
+    await expect(
+      page.getByRole("region", { name: label, exact: true })
+    ).toBeVisible()
+    await expect(navItem(page, label)).toHaveAttribute("aria-current", "true")
+    const [part] = parts
+    await expect(page.getByLabel("Classes")).toHaveValue(
+      (part && nova?.rules[part.ruleId]) ?? "no such rule"
+    )
+  }
+})
+
+test("light and dark are for the preview only", async ({ page }) => {
+  const { sample, setColorScheme } = await openEditor(page)
+  const button = sample("button/default/default")
+  const editor = page.locator("html")
+  const background = () =>
+    editor.evaluate(({ ownerDocument }) => {
+      const { backgroundColor, colorScheme } = getComputedStyle(
+        ownerDocument.body
+      )
+      return { backgroundColor, colorScheme }
+    })
+  const before = await background()
+  await expect(button).toHaveCSS("background-color", "oklch(0.205 0 0)")
+
+  await setColorScheme("dark")
+  await expect(button).toHaveCSS("background-color", "oklch(0.922 0 0)")
+  await expect(editor).not.toHaveClass(/dark/)
+  expect(await background()).toEqual(before)
+
+  await setColorScheme("light")
+  await expect(button).toHaveCSS("background-color", "oklch(0.205 0 0)")
+})
+
+test("a dot marks what differs from the starting style", async ({ page }) => {
+  const { select, selectPart } = await openEditor(page)
+  const items = page.getByRole("navigation").getByRole("listitem")
+  const changed = items.filter({ hasText: "changed" })
+  await expect(changed).toHaveCount(0)
+
+  await page.getByRole("slider", { name: "Spacing" }).press("ArrowRight")
+  await selectPart("Tabs", "Trigger")
+  await page.getByLabel("Classes").fill("underline")
+
+  // The name is what a screen reader says.
+  await expect(changed).toHaveCount(2)
+  for (const label of ["Radius and spacing", "Tabs"]) {
+    const item = page.getByRole("button", { name: `${label} changed` })
+    await expect(item.locator("[aria-hidden]")).toBeVisible()
+  }
+
+  await page.getByRole("combobox", { name: "Part" }).click()
+  await expect(
+    page.getByRole("option").filter({ hasText: "changed" })
+  ).toHaveText("Triggerchanged")
+  await page.keyboard.press("Escape")
+
+  // Back at the start by hand is the same as never changed.
+  await select("Radius and spacing")
+  await page.getByRole("slider", { name: "Spacing" }).press("ArrowLeft")
+  await expect(changed).toHaveCount(1)
+})
+
+test("the preview can show each example page", async ({ page }) => {
+  const { preview, sample } = await openEditor(page)
+  const button = sample("button/default/default")
+  const views = page.getByRole("group", { name: "Preview", exact: true })
+
+  for (const [view, heading] of [
+    ["Dashboard", "Overview"],
+    ["Settings", "Settings"],
+    ["Sign-in", "Sign in to Tindlebrook"],
+  ] as const) {
+    await views.getByRole("button", { name: view }).click()
+    await expect(
+      preview.getByRole("heading", { level: 1, name: heading })
+    ).toBeVisible()
+    await expect(button).toBeHidden()
+  }
+  await views.getByRole("button", { name: "Component" }).click()
+  await expect(button).toBeVisible()
+})
+
+test("Share says why it does not work yet", async ({ page }) => {
+  await openEditor(page)
+  const share = page.getByRole("button", { name: "Share" })
+
+  await expect(share).toHaveAttribute("aria-disabled", "true")
+  await expect(share).toHaveAccessibleDescription(
+    "Share links are not available yet."
+  )
+  await share.focus()
+  await expect(share).toBeFocused()
+  await share.hover()
+  await expect(
+    page.getByText("Share links are not available yet.").filter({
+      visible: true,
+    })
+  ).toBeVisible()
+})
+
+test("every control can be reached with the keyboard", async ({ page }) => {
+  await openEditor(page)
+  const inspector = page.getByRole("region", { name: "Radius and spacing" })
+
+  // Before anything is changed, so also with nothing to undo or reset.
+  for (const control of [
+    page.getByRole("button", { name: "Undo" }),
+    page.getByRole("button", { name: "Redo" }),
+    page.getByRole("button", { name: "Light" }),
+    page.getByRole("button", { name: "Share" }),
+    page.getByRole("button", { name: "Export" }),
+    navItem(page, "Radius and spacing"),
+    ...currentCatalog.components.map(({ label }) => navItem(page, label)),
+    page.getByRole("button", { name: "Reset all changes" }),
+    inspector.getByRole("button", { name: "Reset" }),
+    inspector.getByRole("textbox", { name: "Radius" }),
+    inspector.getByRole("slider", { name: "Radius" }),
+    inspector.getByRole("textbox", { name: "Spacing" }),
+    inspector.getByRole("slider", { name: "Spacing" }),
+    page.getByRole("button", { name: "Component", exact: true }),
+  ]) {
+    await page.keyboard.press("Tab")
+    await expect(control).toBeFocused()
+  }
+
+  await navItem(page, "Button").press("Enter")
+  await page.getByRole("combobox", { name: "Part" }).press("Tab")
+  await expect(page.getByLabel("Classes")).toBeFocused()
+})
+
+test("the slider shows that it has the focus", async ({ page }) => {
+  await openEditor(page)
+  const thumb = page
+    .getByRole("slider", { name: "Radius" })
+    .locator("..")
+    .and(page.locator("[data-slot=slider-thumb]"))
+  const ring = /0px 0px 0px 3px/
+  await expect(thumb).not.toHaveCSS("box-shadow", ring)
+  await page.getByRole("textbox", { name: "Radius" }).press("Tab")
+
+  await expect(thumb).toHaveCSS("box-shadow", ring)
+})
+
+for (const width of [1280, 1024, 768, 390]) {
+  test(`nothing is cut off at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 720 })
+    const { select } = await openEditor(page)
+
+    for (const item of ["Radius and spacing", "Card"]) {
+      await select(item)
+      const cutOff = await page.evaluate(() =>
+        [...document.querySelectorAll("button, input, textarea, iframe, p")]
+          .filter((element) => {
+            const { left, right } = element.getBoundingClientRect()
+            return left < 0 || right > document.documentElement.clientWidth
+          })
+          .map((element) => element.outerHTML)
+      )
+      expect(cutOff).toEqual([])
+    }
+    // Scrolls to it if it has to, and fails if that does not help.
+    await page.getByLabel("Classes").click()
+    await page.getByRole("button", { name: "Dashboard" }).click()
+    await page.getByRole("button", { name: "Reset all changes" }).hover({
+      // Nothing to reset, and still there.
+      force: true,
+    })
+  })
+}

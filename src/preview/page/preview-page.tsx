@@ -1,8 +1,21 @@
-import { useEffect, useState } from "react"
+import { useEffect, useLayoutEffect, useState } from "react"
+import type { ComponentType } from "react"
 import { connectToEditor } from "@/preview/protocol"
 import type { PreviewViewId } from "@/preview/views"
+import { ComponentPage } from "./component-page"
+import { DashboardPage } from "./examples/dashboard/dashboard-page"
+import { SettingsPage } from "./examples/settings/settings-page"
+import { SignInPage } from "./examples/sign-in/sign-in-page"
 import { createPreviewSurface } from "./preview-surface"
-import { ButtonSample } from "./samples/button"
+import { stayOnPage } from "./stay-on-page"
+
+/** Each one brings its own landmarks and headings. */
+const PAGES: Readonly<Record<PreviewViewId, ComponentType>> = {
+  component: ComponentPage,
+  dashboard: DashboardPage,
+  settings: SettingsPage,
+  "sign-in": SignInPage,
+}
 
 /** The page inside the editor's iframe. It shows what the editor sends. */
 export function PreviewPage() {
@@ -32,11 +45,23 @@ export function PreviewPage() {
     }
   }, [])
 
+  useEffect(() => stayOnPage(document), [])
+
+  // Another page starts at its top, wherever the last one was scrolled to.
+  useLayoutEffect(() => {
+    window.scrollTo(0, 0)
+  }, [view])
+
+  // Without its CSS, a component would show for a moment as plain HTML.
+  if (!hasComponentCss) return <LoadingPage />
+  const Page = PAGES[view]
+  return <Page />
+}
+
+function LoadingPage() {
   return (
-    <main className="p-6">
+    <main>
       <h1 className="sr-only">Preview</h1>
-      {/* Without its CSS, a component would show for a moment as plain HTML. */}
-      {hasComponentCss && view === "component" && <ButtonSample />}
     </main>
   )
 }

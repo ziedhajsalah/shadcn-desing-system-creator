@@ -67,8 +67,7 @@ export function ChannelSlider({
         onKeyUp={onChangeEnd}
         onBlur={onChangeEnd}
         style={style}
-        // shadcn's thumb has a focus ring, but the focus is on the input inside.
-        className="[&_[data-slot=slider-range]]:hidden [&_[data-slot=slider-thumb]]:has-focus-visible:ring-3 [&_[data-slot=slider-track]]:h-3 [&_[data-slot=slider-track]]:inset-ring [&_[data-slot=slider-track]]:inset-ring-foreground/15 [&_[data-slot=slider-track]]:[background:var(--track)]"
+        className="[&_[data-slot=slider-range]]:hidden [&_[data-slot=slider-track]]:h-3 [&_[data-slot=slider-track]]:inset-ring [&_[data-slot=slider-track]]:inset-ring-foreground/15 [&_[data-slot=slider-track]]:[background:var(--track)]"
       />
     </div>
   )

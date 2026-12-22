@@ -1,6 +1,8 @@
 import postcss from "postcss"
 import { COLOR_TOKEN_IDS, SHARED_TOKEN_IDS } from "../../src/domain/catalog.ts"
 import type { SharedTokenId, ThemeTokens } from "../../src/domain/catalog.ts"
+import { SAME_AS_BODY } from "../../src/domain/font-choice.ts"
+import { readFonts } from "./fonts.ts"
 import { readConstant } from "./typescript-source.ts"
 
 interface Preset {
@@ -16,12 +18,6 @@ interface Preset {
 interface Theme {
   readonly name: string
   readonly cssVars: Readonly<Record<"light" | "dark", Record<string, string>>>
-}
-
-interface Font {
-  readonly name: string
-  readonly family: string
-  readonly registryVariable: string
 }
 
 /** The files that together define a style's default theme. */
@@ -47,11 +43,6 @@ export function readStyleTheme(
     sources.themes,
     "THEMES"
   ) as ReadonlyArray<Theme>
-  const fonts = readConstant(
-    "font-definitions.ts",
-    sources.fonts,
-    "FONT_DEFINITIONS"
-  ) as ReadonlyArray<Font>
 
   const preset = presets[styleId]
   if (!preset) throw new Error(`defaults.ts: no preset called ${styleId}`)
@@ -66,9 +57,9 @@ export function readStyleTheme(
   }
 
   const theme = findByName(themes, preset.theme, "themes.ts")
-  const font = findByName(fonts, preset.font, "font-definitions.ts")
-  if (font.registryVariable !== "--font-sans") {
-    throw new Error(`font-definitions.ts: ${font.name} is not a sans font`)
+  const font = readFonts(sources.fonts).find(({ id }) => id === preset.font)
+  if (font?.type !== "sans") {
+    throw new Error(`font-definitions.ts: no sans font called ${preset.font}`)
   }
   const { radius, ...light } = theme.cssVars.light
 
@@ -79,8 +70,8 @@ export function readStyleTheme(
         ...readTailwindDefaults(sources.tailwindTheme),
         radius,
         // What the CLI writes for a heading font set to "inherit".
-        "font-heading": "var(--font-sans)",
-        "font-sans": font.family,
+        "font-heading": SAME_AS_BODY,
+        "font-sans": font.value,
       }),
       light: pick(COLOR_TOKEN_IDS, light),
       dark: pick(COLOR_TOKEN_IDS, theme.cssVars.dark),
