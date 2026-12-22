@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
-import { openEditor } from "./support/editor"
+import { openEditor, openEditorAt } from "./support/editor"
 
 const unedited = createDesign(currentCatalog, "nova", "Test")
 
@@ -13,7 +13,7 @@ test("the install command installs the edited design", async ({
   baseURL,
 }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"])
-  const { selectPart } = await openEditor(page, {
+  const { selectPart } = await openEditorAt(page, "Radius and spacing", {
     ...unedited,
     tokens: { shared: {}, light: {}, dark: { primary: "#ff0000" } },
   })

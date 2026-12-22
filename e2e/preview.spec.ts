@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
 import type { DesignSystem } from "@/domain/design-schema"
-import { countCompiles, openEditor } from "./support/editor"
+import { countCompiles, openEditor, openEditorAt } from "./support/editor"
 
 const unedited = createDesign(currentCatalog, "nova", "Test")
 
@@ -16,7 +16,7 @@ test.describe("isolation", () => {
         dark: {},
       },
     })
-    const reset = page.getByRole("button", { name: "Reset", exact: true })
+    const reset = page.getByRole("button", { name: "Reset light and dark" })
 
     const outline = sample("button/outline/default")
     await expect(outline).toHaveCSS("background-color", "rgb(0, 255, 0)")
@@ -78,7 +78,7 @@ test.describe("isolation", () => {
 test.describe("a variable change", () => {
   test("shows on the next frame, without a compile", async ({ page }) => {
     const compiles = await countCompiles(page)
-    const { sample } = await openEditor(page, {
+    const { sample } = await openEditorAt(page, "Radius and spacing", {
       ...unedited,
       tokens: { shared: {}, light: { primary: "#ff0000" }, dark: {} },
     })

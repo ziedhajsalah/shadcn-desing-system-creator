@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
-import { navItem, openEditor } from "./support/editor"
+import { navItem, openEditor, openEditorAt } from "./support/editor"
 
 test("lists what can be edited, and shows its controls", async ({ page }) => {
   const { select } = await openEditor(page)
@@ -8,13 +8,11 @@ test("lists what can be edited, and shows its controls", async ({ page }) => {
   const nova = currentCatalog.styles.find(({ id }) => id === "nova")
   expect(components).toHaveLength(8)
   await expect(page.getByRole("navigation").getByRole("listitem")).toHaveText([
+    "Colours",
     "Radius and spacing",
     ...components,
   ])
-  await expect(navItem(page, "Radius and spacing")).toHaveAttribute(
-    "aria-current",
-    "true"
-  )
+  await expect(navItem(page, "Colours")).toHaveAttribute("aria-current", "true")
 
   for (const { label, parts } of currentCatalog.components) {
     await select(label)
@@ -53,7 +51,7 @@ test("light and dark are for the preview only", async ({ page }) => {
 })
 
 test("a dot marks what differs from the starting style", async ({ page }) => {
-  const { select, selectPart } = await openEditor(page)
+  const { select, selectPart } = await openEditorAt(page, "Radius and spacing")
   const items = page.getByRole("navigation").getByRole("listitem")
   const changed = items.filter({ hasText: "changed" })
   await expect(changed).toHaveCount(0)
@@ -121,23 +119,41 @@ test("Share says why it does not work yet", async ({ page }) => {
 
 test("every control can be reached with the keyboard", async ({ page }) => {
   await openEditor(page)
-  const inspector = page.getByRole("region", { name: "Radius and spacing" })
+  const inspector = page.getByRole("region", { name: "Colours" })
+  const mainColour = inspector.getByRole("textbox", {
+    name: "Main colour",
+    exact: true,
+  })
 
   // Before anything is changed, so also with nothing to undo or reset.
   for (const control of [
     page.getByRole("button", { name: "Undo" }),
     page.getByRole("button", { name: "Redo" }),
-    page.getByRole("button", { name: "Light" }),
+    page.getByRole("banner").getByRole("button", { name: "Light" }),
     page.getByRole("button", { name: "Share" }),
     page.getByRole("button", { name: "Export" }),
+    navItem(page, "Colours"),
     navItem(page, "Radius and spacing"),
     ...currentCatalog.components.map(({ label }) => navItem(page, label)),
     page.getByRole("button", { name: "Reset all changes" }),
     inspector.getByRole("button", { name: "Reset" }),
-    inspector.getByRole("textbox", { name: "Radius" }),
-    inspector.getByRole("slider", { name: "Radius" }),
-    inspector.getByRole("textbox", { name: "Spacing" }),
-    inspector.getByRole("slider", { name: "Spacing" }),
+    inspector.getByRole("button", { name: "Light", exact: true }),
+    inspector.getByRole("button", { name: "Buttons, links, errors" }),
+    inspector.getByRole("button", { name: /^Main colour: open/ }),
+    mainColour,
+  ]) {
+    await page.keyboard.press("Tab")
+    await expect(control).toBeFocused()
+  }
+
+  await navItem(page, "Radius and spacing").press("Enter")
+  const spacing = page.getByRole("region", { name: "Radius and spacing" })
+  await spacing.getByRole("button", { name: "Reset" }).focus()
+  for (const control of [
+    spacing.getByRole("textbox", { name: "Radius" }),
+    spacing.getByRole("slider", { name: "Radius" }),
+    spacing.getByRole("textbox", { name: "Spacing" }),
+    spacing.getByRole("slider", { name: "Spacing" }),
     page.getByRole("button", { name: "Component", exact: true }),
   ]) {
     await page.keyboard.press("Tab")
@@ -150,7 +166,7 @@ test("every control can be reached with the keyboard", async ({ page }) => {
 })
 
 test("the slider shows that it has the focus", async ({ page }) => {
-  await openEditor(page)
+  await openEditorAt(page, "Radius and spacing")
   const thumb = page
     .getByRole("slider", { name: "Radius" })
     .locator("..")
@@ -167,7 +183,7 @@ for (const width of [1280, 1024, 768, 390]) {
     await page.setViewportSize({ width, height: 720 })
     const { select } = await openEditor(page)
 
-    for (const item of ["Radius and spacing", "Card"]) {
+    for (const item of ["Colours", "Radius and spacing", "Card"]) {
       await select(item)
       const cutOff = await page.evaluate(() =>
         [...document.querySelectorAll("button, input, textarea, iframe, p")]

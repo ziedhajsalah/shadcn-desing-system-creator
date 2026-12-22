@@ -54,11 +54,23 @@ export async function openEditor(
     setColorScheme: async (scheme) => {
       const isDark = scheme === "dark"
       await page
+        .getByRole("group", { name: "Colours of the preview" })
         .getByRole("button", { name: isDark ? "Dark" : "Light" })
         .click()
       await expect(preview.locator("html")).toHaveClass(isDark ? "dark" : "")
     },
   }
+}
+
+/** Opens the editor and selects what to edit, such as "Radius and spacing". */
+export async function openEditorAt(
+  page: Page,
+  item: string,
+  design?: DesignSystem
+): Promise<Editor> {
+  const editor = await openEditor(page, design)
+  await editor.select(item)
+  return editor
 }
 
 /** An item on the left. Its name ends with "changed" when it has a dot. */

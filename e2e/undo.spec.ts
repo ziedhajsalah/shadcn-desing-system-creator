@@ -2,10 +2,14 @@ import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
-import { navItem, openEditor } from "./support/editor"
+import { navItem, openEditorAt } from "./support/editor"
 import { watchRenders } from "./support/rendered-components"
 
 const unedited = createDesign(currentCatalog, "nova", "Test")
+
+function openRadius(page: Page, design = unedited) {
+  return openEditorAt(page, "Radius and spacing", design)
+}
 
 function controlsOf(page: Page) {
   return {
@@ -18,7 +22,7 @@ function controlsOf(page: Page) {
 }
 
 test("the buttons undo and redo every kind of edit", async ({ page }) => {
-  const { sample, selectPart } = await openEditor(page)
+  const { sample, selectPart } = await openRadius(page)
   const { undo, redo, radiusSlider } = controlsOf(page)
   const button = sample("button/default/lg")
   await expect(undo).toHaveAttribute("aria-disabled", "true")
@@ -51,7 +55,7 @@ for (const [undoKey, redoKey] of [
   ["Meta+z", "Meta+Shift+z"],
 ] as const) {
   test(`${undoKey} undoes and ${redoKey} redoes`, async ({ page }) => {
-    await openEditor(page)
+    await openRadius(page)
     const { radius, radiusSlider } = controlsOf(page)
     await radiusSlider.press("ArrowRight")
     await radiusSlider.press("ArrowRight")
@@ -68,7 +72,7 @@ for (const [undoKey, redoKey] of [
 }
 
 test("the keys also work after a click in the preview", async ({ page }) => {
-  const { preview, sample } = await openEditor(page)
+  const { preview, sample } = await openRadius(page)
   const { radius, radiusSlider } = controlsOf(page)
   await radiusSlider.press("ArrowRight")
 
@@ -85,7 +89,7 @@ test("the keys also work after a click in the preview", async ({ page }) => {
 })
 
 test("the keys do nothing behind an open dialog", async ({ page }) => {
-  await openEditor(page)
+  await openRadius(page)
   const { radius, radiusSlider } = controlsOf(page)
   await radiusSlider.press("ArrowRight")
   await page.getByRole("button", { name: "Export" }).click()
@@ -98,7 +102,7 @@ test("the keys do nothing behind an open dialog", async ({ page }) => {
 
 test.describe("one step", () => {
   test("is a drag of a slider", async ({ page }) => {
-    const { sample } = await openEditor(page)
+    const { sample } = await openRadius(page)
     const { undo, radius, radiusSlider } = controlsOf(page)
     const box = await radiusSlider.locator("..").boundingBox()
     if (!box) throw new Error("The slider is not visible.")
@@ -120,7 +124,7 @@ test.describe("one step", () => {
   })
 
   test("is holding down an arrow key", async ({ page }) => {
-    await openEditor(page)
+    await openRadius(page)
     const { undo, radius, radiusSlider } = controlsOf(page)
 
     for (const control of [radiusSlider, radius]) {
@@ -137,7 +141,7 @@ test.describe("one step", () => {
   })
 
   test("is typing in a text field", async ({ page }) => {
-    const { select } = await openEditor(page)
+    const { select } = await openRadius(page)
     const { undo, radius, classes } = controlsOf(page)
 
     await radius.press("Control+a")
@@ -156,7 +160,7 @@ test.describe("one step", () => {
 })
 
 test("while someone types, the keys take back the typing", async ({ page }) => {
-  const { select } = await openEditor(page)
+  const { select } = await openRadius(page)
   const { undo, classes } = controlsOf(page)
   await page.getByRole("slider", { name: "Radius" }).press("ArrowRight")
   await select("Button")
@@ -189,7 +193,7 @@ test.describe("reset", () => {
   test("puts back one section or component, and can be undone", async ({
     page,
   }) => {
-    const { select, selectPart } = await openEditor(page, {
+    const { select, selectPart } = await openRadius(page, {
       ...unedited,
       tokens: {
         shared: { radius: "1rem", spacing: "0.3rem" },
@@ -226,7 +230,7 @@ test.describe("reset", () => {
   })
 
   test("puts back one value, and leaves the focus there", async ({ page }) => {
-    const { select } = await openEditor(page)
+    const { select } = await openRadius(page)
     const { undo, radius, radiusSlider, classes } = controlsOf(page)
     await radiusSlider.press("End")
     await page.getByRole("button", { name: "Reset Radius" }).click()
@@ -247,7 +251,7 @@ test.describe("reset", () => {
   test("of everything removes every change, and can be undone", async ({
     page,
   }) => {
-    const { sample, select } = await openEditor(page)
+    const { sample, select } = await openRadius(page)
     const { undo, radius, radiusSlider, classes } = controlsOf(page)
     const button = sample("button/default/default")
     const items = page.getByRole("navigation").getByRole("listitem")
@@ -271,7 +275,7 @@ test.describe("reset", () => {
 
 test("a drag does not render the whole editor again", async ({ page }) => {
   const renderedSince = await watchRenders(page)
-  await openEditor(page)
+  await openRadius(page)
   const { radius, radiusSlider } = controlsOf(page)
   expect(await renderedSince()).toEqual(
     expect.arrayContaining(["TopBar", "DesignNav", "Inspector", "PixelControl"])

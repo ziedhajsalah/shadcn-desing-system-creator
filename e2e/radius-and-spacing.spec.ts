@@ -1,13 +1,13 @@
 import { expect, test } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
-import { countCompiles, openEditor } from "./support/editor"
+import { countCompiles, openEditorAt } from "./support/editor"
 
 const unedited = createDesign(currentCatalog, "nova", "Test")
 
 test("both show in the preview without a compile", async ({ page }) => {
   const compiles = await countCompiles(page)
-  const { sample } = await openEditor(page)
+  const { sample } = await openEditorAt(page, "Radius and spacing")
   const button = sample("button/default/default")
   const compilesBefore = await compiles()
   expect(compilesBefore).toBeGreaterThan(0)
@@ -47,7 +47,7 @@ for (const { label, property, limits } of [
   },
 ]) {
   test(`${label} stays in its range, also when typed`, async ({ page }) => {
-    const { sample } = await openEditor(page)
+    const { sample } = await openEditorAt(page, "Radius and spacing")
     const field = page.getByRole("textbox", { name: label })
     const slider = page.getByRole("slider", { name: label })
 
@@ -71,7 +71,7 @@ for (const { label, property, limits } of [
 }
 
 test("an empty field keeps the last value", async ({ page }) => {
-  await openEditor(page)
+  await openEditorAt(page, "Radius and spacing")
   const field = page.getByRole("textbox", { name: "Radius" })
   await field.fill("20")
   await field.fill("")
@@ -81,7 +81,7 @@ test("an empty field keeps the last value", async ({ page }) => {
 })
 
 test("a value from outside the range is shown and kept", async ({ page }) => {
-  const { sample } = await openEditor(page, {
+  const { sample } = await openEditorAt(page, "Radius and spacing", {
     ...unedited,
     tokens: {
       shared: { radius: "calc(1rem + 2px)", spacing: "0.5rem" },
