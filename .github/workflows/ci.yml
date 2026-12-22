@@ -25,7 +25,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version-file: package.json
+          node-version: 22
           cache: npm
       - run: npm ci
       - run: npm run ${{ matrix.script }}
@@ -38,7 +38,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version-file: package.json
+          node-version: 22
           cache: npm
       - run: npm ci
       # npx runs the locked Playwright, which picks the matching Chromium. It is
