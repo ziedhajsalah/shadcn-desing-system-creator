@@ -1,11 +1,12 @@
 import { Link } from "@tanstack/react-router"
 import { useEffect, useState } from "react"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { SavedDesignLinks } from "@/saved-designs/saved-design-links"
+import { savedDesigns } from "@/saved-designs/saved-design-row"
+import type { SavedDesign } from "@/saved-designs/saved-design-row"
 import type { DesignRepository } from "@/storage/design-repository"
 import { DeleteDialog } from "./delete-dialog"
 import { DEFAULT_START } from "./new-design"
-import { SavedDesignRow, savedDesigns } from "./saved-design-row"
-import type { SavedDesign } from "./saved-design-row"
 
 interface CannotOpenProps {
   readonly designId: string
@@ -57,19 +58,7 @@ export function CannotOpen({ designId, repository, message }: CannotOpenProps) {
           <h2 id="other-designs" className="font-medium">
             Your other designs
           </h2>
-          <ul className="rounded-lg border p-1">
-            {others.map((design) => (
-              <li key={design.id}>
-                <Link
-                  to="/editor"
-                  search={{ design: design.id }}
-                  className="flex items-center gap-1.5 rounded-md px-1.5 py-1.5 outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50"
-                >
-                  <SavedDesignRow design={design} />
-                </Link>
-              </li>
-            ))}
-          </ul>
+          <SavedDesignLinks designs={others} />
         </section>
       )}
       <DeleteDialog

@@ -1,5 +1,5 @@
 The editor screen: store, panels and controls.
-May depend on `domain`, `properties`, `catalog` and `components`. Uses the preview and storage through interfaces only.
+May depend on `domain`, `properties`, `catalog`, `components` and `saved-designs`. Uses the preview and storage through interfaces only.
 
 `routes/editor.tsx` creates the compiler, and gives it to `DesignEditor` with the repository and the id from the address. `DesignEditor` opens the design, creates its store and shows the `Editor`, or the reason why the design cannot be opened.
 
