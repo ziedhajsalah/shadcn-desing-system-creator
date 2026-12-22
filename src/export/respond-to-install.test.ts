@@ -1,0 +1,39 @@
+import { describe, expect, it } from "vitest"
+import { currentCatalog } from "@/catalog"
+import { createDesign } from "@/domain/create-design"
+import { packDesign } from "@/domain/link/pack-design"
+import { respondToInstall } from "@/export/respond-to-install.server"
+
+const packed = packDesign(createDesign(currentCatalog, "nova", "Acme UI"))
+if (!packed.ok) throw new Error(packed.error.message)
+const { payload } = packed.value
+
+describe("respondToInstall", () => {
+  it.each([payload, `${payload}.json`])(
+    "answers with the item: %s",
+    async (link) => {
+      const response = await respondToInstall(link)
+
+      expect(response.status).toBe(200)
+      expect(response.headers.get("content-type")).toContain("application/json")
+      expect(await response.json()).toMatchObject({
+        type: "registry:style",
+        title: "Acme UI",
+      })
+    }
+  )
+
+  it.each(["", ".json", "xxx", "\0", "../secret", payload.slice(0, -10)])(
+    "answers a bad link with a message that the CLI shows: %j",
+    async (link) => {
+      const response = await respondToInstall(link)
+
+      expect(response.status).toBe(404)
+      expect(response.headers.get("content-type")).toContain("application/json")
+      expect(await response.json()).toEqual({
+        code: "damaged-link",
+        message: "This link is incomplete or damaged.",
+      })
+    }
+  )
+})

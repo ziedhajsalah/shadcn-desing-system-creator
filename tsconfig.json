@@ -1,10 +1,12 @@
 {
   "include": ["**/*.ts", "**/*.tsx"],
   // shadcn's files as they are in its repository. Their imports only work there.
+  // The install test's project has its own settings and packages.
   "exclude": [
     "node_modules",
     "src/catalog/*/upstream",
-    "src/catalog/*/sources"
+    "src/catalog/*/sources",
+    "install-test/project"
   ],
   "compilerOptions": {
     "target": "ES2022",

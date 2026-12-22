@@ -9,6 +9,8 @@
 @source not "./catalog/*/sources";
 @source not "./catalog/**/*.ts";
 @source not "../scripts";
+@source not "../install-test";
+@source not "./export";
 
 @custom-variant dark (&:is(.dark *));
 

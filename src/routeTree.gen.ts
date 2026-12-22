@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as EditorRouteImport } from './routes/editor'
 import { Route as PreviewRouteImport } from './routes/preview'
+import { Route as RPayloadRouteImport } from './routes/r.$payload'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -28,35 +29,44 @@ const PreviewRoute = PreviewRouteImport.update({
   path: '/preview',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RPayloadRoute = RPayloadRouteImport.update({
+  id: '/r/$payload',
+  path: '/r/$payload',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/editor': typeof EditorRoute
   '/preview': typeof PreviewRoute
+  '/r/$payload': typeof RPayloadRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/editor': typeof EditorRoute
   '/preview': typeof PreviewRoute
+  '/r/$payload': typeof RPayloadRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/editor': typeof EditorRoute
   '/preview': typeof PreviewRoute
+  '/r/$payload': typeof RPayloadRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/editor' | '/preview'
+  fullPaths: '/' | '/editor' | '/preview' | '/r/$payload'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/editor' | '/preview'
-  id: '__root__' | '/' | '/editor' | '/preview'
+  to: '/' | '/editor' | '/preview' | '/r/$payload'
+  id: '__root__' | '/' | '/editor' | '/preview' | '/r/$payload'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   EditorRoute: typeof EditorRoute
   PreviewRoute: typeof PreviewRoute
+  RPayloadRoute: typeof RPayloadRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -82,6 +92,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PreviewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/r/$payload': {
+      id: '/r/$payload'
+      path: '/r/$payload'
+      fullPath: '/r/$payload'
+      preLoaderRoute: typeof RPayloadRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -89,6 +106,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   EditorRoute: EditorRoute,
   PreviewRoute: PreviewRoute,
+  RPayloadRoute: RPayloadRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

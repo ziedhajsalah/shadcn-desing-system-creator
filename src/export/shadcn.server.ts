@@ -5,6 +5,9 @@
 import { transformStyle } from "shadcn/utils"
 import type { RuleId } from "@/domain/catalog"
 
+/** What shadcn's CLI expects at the address given to `shadcn add`. */
+export type { RegistryItem } from "shadcn/schema"
+
 /**
  * Replaces the `cn-*` names in a component's source with the classes of their
  * rules. Names without a rule are removed, except the few that shadcn's CLI

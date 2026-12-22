@@ -30,10 +30,14 @@ jobs:
       - run: npm ci
       - run: npm run ${{ matrix.script }}
 
-  e2e:
-    name: test:e2e
+  browser:
+    name: ${{ matrix.script }}
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        script: ["test:e2e", "test:install"]
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -44,4 +48,4 @@ jobs:
       # npx runs the locked Playwright, which picks the matching Chromium. It is
       # not cached because restoring it takes about as long as downloading it.
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:e2e
+      - run: npm run ${{ matrix.script }}

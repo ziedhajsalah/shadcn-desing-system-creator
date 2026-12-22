@@ -13,6 +13,7 @@
     "lint": "eslint .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "test:install": "playwright test --config playwright.install.config.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "sync-catalog": "node --experimental-strip-types scripts/sync-catalog.ts"
