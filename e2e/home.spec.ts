@@ -7,8 +7,10 @@ import {
   chooseInMenu,
   designCalled,
   designMenu,
+  expectRadius,
   openAddress,
   renameTo,
+  showRadius,
   storeDesigns,
 } from "./support/saved-designs"
 
@@ -111,7 +113,7 @@ test("a saved design can be opened again", async ({ page }) => {
 
   await links.first().click()
   await expect(designMenu(page)).toContainText("Acme", { timeout: FIRST_LOAD })
-  await expect(page.getByRole("textbox", { name: "Radius" })).toHaveValue("16")
+  await expectRadius(page, "16")
 
   await page.goBack()
   await links.last().click()
@@ -193,12 +195,13 @@ async function readLayout(page: Page) {
 test.describe("from the editor", () => {
   test("the designs are there as soon as the page shows", async ({ page }) => {
     await openEditor(page)
+    const { slider } = await showRadius(page)
     const home = page.getByRole("link", { name: "Home" })
     // The router already loads the page now, when nothing is saved yet.
     const loaded = page.waitForResponse(/home-page/)
     await home.hover()
     await loaded
-    await page.getByRole("slider", { name: "Radius" }).press("ArrowRight")
+    await slider.press("ArrowRight")
     const firstText = page.evaluate(
       () =>
         new Promise((resolve) => {
@@ -220,8 +223,8 @@ test.describe("from the editor", () => {
   test("leaving asks if the design cannot be saved", async ({ page }) => {
     await blockStorage(page)
     await openEditor(page)
-    const radius = page.getByRole("slider", { name: "Radius" })
-    await radius.press("ArrowRight")
+    const { slider } = await showRadius(page)
+    await slider.press("ArrowRight")
     const home = page.getByRole("link", { name: "Home" })
     const dialog = page.getByRole("alertdialog", {
       name: "Leave without saving?",
@@ -229,7 +232,7 @@ test.describe("from the editor", () => {
 
     await home.click()
     await dialog.getByRole("button", { name: "Stay" }).click()
-    await expect(radius).toHaveValue("11")
+    await expect(slider).toHaveValue("11")
     await home.click()
     await dialog.getByRole("button", { name: "Leave" }).click()
 
