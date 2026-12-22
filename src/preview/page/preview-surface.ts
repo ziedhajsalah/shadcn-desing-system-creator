@@ -12,26 +12,31 @@ export interface PreviewSurface {
   remove: () => void
 }
 
-export function createPreviewSurface(page: Document): PreviewSurface {
+export function createPreviewSurface(
+  page: Document,
+  /** Called with the value of a font variable. */
+  onFontFailed: (value: string) => void
+): PreviewSurface {
   const themeStyle = addStyle(page)
   const root = addRule(themeStyle, ":root")
   const dark = addRule(themeStyle, ".dark")
-  const switchFonts = createFontSwitch(page.fonts, root)
+  const switchFonts = createFontSwitch(page.fonts, root, onFontFailed)
   const componentStyle = addStyle(page)
 
   let shownTheme = ""
 
   return {
     setTheme(tokens) {
+      const variables = themeVariables(tokens)
       // The editor sends the theme on every edit, but setting even the same
-      // values makes the browser style the whole page again.
-      const theme = JSON.stringify(tokens)
+      // values makes the browser style the whole page again. Shadows are not
+      // among the variables, so dragging one does not come past this line.
+      const theme = JSON.stringify(variables)
       if (theme === shownTheme) return
       shownTheme = theme
 
       // Not CSS text: here, a value that is not valid CSS is ignored and cannot
       // break the values after it.
-      const variables = themeVariables(tokens)
       for (const [name, value] of variables.root) root.setProperty(name, value)
       for (const [name, value] of variables.dark) dark.setProperty(name, value)
       switchFonts(variables.fonts)

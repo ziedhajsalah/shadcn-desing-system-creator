@@ -7,8 +7,11 @@ May depend on small pure libraries only. No React and no other `src` folder (ESL
 - `dropUnchanged` removes edits that equal the starting value. Call it after changing a design.
 - `color/readColor` turns text from people or links into a colour, and `color/formatColor` writes it back. A theme stores only what `formatColor` wrote.
 - `color/findLowContrast` lists the text of a theme that is hard to read. `color/contrast-pairs.ts` says which colours it compares.
+- `shadow/readShadow` turns the text of a `box-shadow` into layers, and refuses anything else, such as `var()` or `url()`. `shadow/formatForTheme` writes them back: with the text of the starting value if nothing differs, so that `dropUnchanged` sees it. A theme stores only what `formatForTheme` wrote.
+- `shadow/shadow-properties` reads and changes one property of a whole shadow, such as its blur, and keeps the proportions of its layers.
+- `findRulesUsing` lists the rules that have a Tailwind utility, such as `shadow-md`.
 - `edit-design` has the changes that the editor makes, as functions from a design to the next one, and tells which variables and rules are edited.
 - `design-name` checks a name that someone typed, and finds a name for a new design that is not taken.
-- `pixels` turns CSS lengths into pixels and back, and keeps them in a range.
+- `pixels` turns CSS lengths into pixels and back. `number-range` keeps a number in the range of a control.
 - `readFontChoice` says which of the catalog's fonts the value of a font variable is, or that a heading font follows the body font.
 - `link/packDesign` and `link/unpackDesign` turn a design into the text of a link and back, in the browser and on the server. Unpacking ends with `parseDesign`, so the same warning applies.

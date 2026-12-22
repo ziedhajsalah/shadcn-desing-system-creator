@@ -31,6 +31,7 @@ export function PreviewPanel({ className }: { readonly className?: string }) {
 
 /** On its own, because it renders again on every edit. */
 function LivePreview() {
+  const viewStore = useViewStore()
   const { tokens } = useResolvedDesign()
   const componentCss = useCompiledCss()
   const colorScheme = useView((view) => view.colorScheme)
@@ -43,6 +44,7 @@ function LivePreview() {
       colorScheme={colorScheme}
       view={view}
       onLoad={listenForUndoKeys}
+      onFailedFontsChange={(failedFonts) => viewStore.setState({ failedFonts })}
     />
   )
 }

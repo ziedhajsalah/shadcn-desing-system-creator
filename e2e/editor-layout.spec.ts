@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
-import { navItem, openEditor } from "./support/editor"
+import { closeList, navItem, openEditor } from "./support/editor"
 
 test("lists what can be edited, and shows its controls", async ({ page }) => {
   const { select } = await openEditor(page)
@@ -9,6 +9,8 @@ test("lists what can be edited, and shows its controls", async ({ page }) => {
   expect(components).toHaveLength(8)
   await expect(page.getByRole("navigation").getByRole("listitem")).toHaveText([
     "Radius and spacing",
+    "Fonts",
+    "Shadows",
     ...components,
   ])
   await expect(navItem(page, "Radius and spacing")).toHaveAttribute(
@@ -73,7 +75,7 @@ test("a dot marks what differs from the starting style", async ({ page }) => {
   await expect(
     page.getByRole("option").filter({ hasText: "changed" })
   ).toHaveText("Triggerchanged")
-  await page.keyboard.press("Escape")
+  await closeList(page)
 
   // Back at the start by hand is the same as never changed.
   await select("Radius and spacing")
@@ -132,6 +134,8 @@ test("every control can be reached with the keyboard", async ({ page }) => {
     page.getByRole("button", { name: "Share" }),
     page.getByRole("button", { name: "Export" }),
     navItem(page, "Radius and spacing"),
+    navItem(page, "Fonts"),
+    navItem(page, "Shadows"),
     ...currentCatalog.components.map(({ label }) => navItem(page, label)),
     page.getByRole("button", { name: "Reset all changes" }),
     inspector.getByRole("button", { name: "Reset" }),
@@ -168,7 +172,7 @@ for (const width of [1280, 1024, 768, 390]) {
     await page.setViewportSize({ width, height: 720 })
     const { select } = await openEditor(page)
 
-    for (const item of ["Radius and spacing", "Card"]) {
+    for (const item of ["Radius and spacing", "Fonts", "Shadows", "Card"]) {
       await select(item)
       const cutOff = await page.evaluate(() =>
         [...document.querySelectorAll("button, input, textarea, iframe, p")]

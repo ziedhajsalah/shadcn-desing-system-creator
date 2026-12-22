@@ -1,17 +1,14 @@
-import { NumberField } from "@base-ui/react/number-field"
 import { useId } from "react"
-import type { KeyboardEvent, ReactNode } from "react"
-import {
-  InputGroup,
-  InputGroupAddon,
-  InputGroupInput,
-} from "@/components/ui/input-group"
+import type { ReactNode } from "react"
 import { Label } from "@/components/ui/label"
-import { Slider } from "@/components/ui/slider"
-import { toPixels, toRange, toRem } from "@/domain/pixels"
-import type { PixelRange } from "@/domain/pixels"
+import type { NumberRange } from "@/domain/number-range"
+import { toPixels, toRem } from "@/domain/pixels"
 import type { EditableValue } from "@/editor/state/use-editable-value"
 import { useEditGroup } from "@/editor/state/use-editable-value"
+import { PIXELS } from "./number-control"
+import type { NumberControlProps } from "./number-control"
+import { NumberInput } from "./number-input"
+import { NumberSlider } from "./number-slider"
 import { ResetValueButton } from "./reset-value-button"
 
 interface PixelControlProps {
@@ -19,7 +16,7 @@ interface PixelControlProps {
   readonly description: ReactNode
   /** A length. It is saved in rem, as shadcn does. */
   readonly editable: EditableValue
-  readonly range: PixelRange
+  readonly range: NumberRange
 }
 
 /** A slider and a number field for the same length. */
@@ -32,17 +29,11 @@ export function PixelControl({
   const id = useId()
   const fieldId = `${id}-field`
   const group = useEditGroup()
-  const pixels = toPixels(editable.value)
-  const { min, max, step } = range
-  const steps = { min, max, step, largeStep: step * 4 }
-
-  function change(next: number) {
-    editable.change(toRem(toRange(next, range)), group)
-  }
-
-  /** An arrow key commits on every repeat. Holding it down is one step. */
-  function commit(_: unknown, { reason }: { readonly reason: string }) {
-    if (reason !== "keyboard") group.end()
+  const control: NumberControlProps = {
+    value: toPixels(editable.value),
+    range,
+    onChange: (pixels) => editable.change(toRem(pixels), group),
+    onChangeEnd: group.end,
   }
 
   return (
@@ -50,7 +41,7 @@ export function PixelControl({
       <div className="flex h-7 items-center gap-1">
         <Label id={`${id}-label`} htmlFor={fieldId}>
           {label}
-          <span className="sr-only">in pixels</span>
+          <span className="sr-only">in {PIXELS.name}</span>
         </Label>
         {/* What the CSS will hold. It can be more than the field can show. */}
         <code
@@ -64,62 +55,17 @@ export function PixelControl({
           editable={editable}
           controlId={fieldId}
         />
-        <NumberField.Root
+        <NumberInput
           id={fieldId}
-          value={pixels}
-          {...steps}
-          smallStep={step}
-          // CSS writes 4.5 and not 4,5, whatever the language of the browser.
-          locale="en"
-          format={{ maximumFractionDigits: 2, useGrouping: false }}
-          onValueChange={(next) => {
-            // Null while the field is empty. The last value stays until then.
-            if (next !== null) change(next)
-          }}
-          onValueCommitted={commit}
-        >
-          <InputGroup className="h-7 w-20">
-            <NumberField.Input
-              render={<InputGroupInput />}
-              aria-describedby={`${id}-description`}
-              className="tabular-nums"
-              onKeyDown={commitOnEnter}
-              onKeyUp={({ key }) => {
-                if (key === "ArrowUp" || key === "ArrowDown") group.end()
-              }}
-            />
-            <InputGroupAddon align="inline-end">px</InputGroupAddon>
-          </InputGroup>
-        </NumberField.Root>
+          unit={PIXELS}
+          descriptionId={`${id}-description`}
+          {...control}
+        />
       </div>
-
-      <Slider
-        aria-labelledby={`${id}-label`}
-        // A list, because the slider gets one thumb for each value in it.
-        value={[pixels ?? min]}
-        {...steps}
-        onValueChange={(next) => {
-          const [value = min] = [next].flat()
-          change(value)
-        }}
-        onValueCommitted={commit}
-        onKeyUp={group.end}
-      />
-
+      <NumberSlider labelId={`${id}-label`} {...control} />
       <p id={`${id}-description`} className="text-xs text-muted-foreground">
         {description}
       </p>
     </div>
   )
-}
-
-/** Leaving the field commits it, so Enter leaves it for a moment. */
-function commitOnEnter({
-  key,
-  currentTarget,
-}: KeyboardEvent<HTMLInputElement>) {
-  if (key !== "Enter") return
-  currentTarget.blur()
-  currentTarget.focus()
-  currentTarget.select()
 }

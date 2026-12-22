@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { currentCatalog } from "@/catalog"
 import { COLOR_TOKEN_IDS } from "@/domain/catalog"
+import { formatShadow } from "@/domain/shadow/format-shadow"
+import type { Shadow } from "@/domain/shadow/shadow"
 import type { StyleRules } from "@/preview/preview-compiler"
 import { compileCss } from "./compile-css"
 import type { CompileInput } from "./compile-input"
@@ -69,6 +71,38 @@ describe("compileCss", () => {
       "--tw-shadow: 0 1px 2px var(--tw-shadow-color, rgb(0 0 0 / 0.1)), " +
         "0 3px var(--tw-shadow-color, blue);"
     )
+  })
+
+  it("lets a class change a shadow that the editor wrote", async () => {
+    const shadow: Shadow = [
+      {
+        x: 0,
+        y: 4,
+        blur: 6,
+        spread: -1,
+        color: { lightness: 0.6, chroma: 0.2, hue: 30, alpha: 0.4 },
+        isInset: true,
+      },
+    ]
+    const tokens = { "shadow-md": formatShadow(shadow) }
+
+    expect(await compile({ "cn-button": "shadow-md" }, tokens)).toContain(
+      "--tw-shadow: inset 0 4px 6px -1px " +
+        "var(--tw-shadow-color, oklch(0.6 0.2 30 / 40%));"
+    )
+    expect(await compile({ "cn-button": "shadow-md/50" }, tokens)).toContain(
+      "oklab(from oklch(0.6 0.2 30 / 40%) l a b / 50%)"
+    )
+  })
+
+  it("shows no shadow as one that a ring can go with", async () => {
+    const css = await compile(
+      { "cn-button": "shadow-md ring-2" },
+      { "shadow-md": formatShadow([]) }
+    )
+
+    // "none" in a list with a ring would make the browser drop both.
+    expect(css).toContain("--tw-shadow: 0 0 var(--tw-shadow-color, #0000);")
   })
 
   it.each([

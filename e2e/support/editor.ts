@@ -61,6 +61,17 @@ export async function openEditor(
   }
 }
 
+/**
+ * Closes an open list with Escape. A list shows its options a moment before it
+ * listens to keys, so this waits until one of them has the focus.
+ */
+export async function closeList(page: Page): Promise<void> {
+  const options = page.getByRole("option")
+  await expect(options.and(page.locator(":focus"))).toHaveCount(1)
+  await page.keyboard.press("Escape")
+  await expect(options).toHaveCount(0)
+}
+
 /** An item on the left. Its name ends with "changed" when it has a dot. */
 export function navItem(page: Page, label: string): Locator {
   return page
