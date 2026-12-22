@@ -5,19 +5,28 @@ import { fail, ok } from "@/domain/result"
 import type { Result } from "@/domain/result"
 import type { CompileProblem, StyleRules } from "@/preview/preview-compiler"
 import { isSelfContained } from "./css-text"
+import type { GroupByModifiers } from "./modifier-order"
 
 /**
- * Writes the rules as CSS for Tailwind, in the order of the catalog.
+ * Writes the rules as CSS for Tailwind.
+ *
+ * In an installed component the classes of all rules are in one list. There, a
+ * class with a modifier beats one without, and `dark:` beats `hover:`, whichever
+ * rules they are in. So each rule is split by modifier, and the parts are in
+ * Tailwind's order. Only between classes with the same modifiers does the later
+ * rule win, in the order of the catalog.
  *
  * They go in the components layer, so utility classes still override them, as
  * they do in a real project.
  */
-export function rulesToCss(rules: StyleRules): Result<string, CompileProblem> {
-  const lines: Array<string> = []
+export function rulesToCss(
+  rules: StyleRules,
+  groupByModifiers: GroupByModifiers
+): Result<string, CompileProblem> {
+  const applied: Array<readonly [RuleId, ReadonlyArray<string>]> = []
 
   for (const ruleId of Object.keys(rules).filter(isRuleId)) {
     const classes = splitClasses(rules[ruleId])
-    if (classes.length === 0) continue
 
     for (const className of classes) {
       // Tailwind takes "@apply --name" for a request to the browser. It would
@@ -31,13 +40,26 @@ export function rulesToCss(rules: StyleRules): Result<string, CompileProblem> {
     }
     // As in an installed component, the last of "px-4 px-2" wins. Tailwind would
     // put them in an order of its own.
-    const applied = cn(classes)
-    const reset = classes.some(setsFontSize) ? LINE_HEIGHT_RESET : ""
-    // The space before ";" matters: a class can end in a backslash.
-    lines.push(`.${ruleId} { ${reset}@apply ${applied} ; }`)
+    applied.push([ruleId, splitClasses(cn(classes))])
   }
 
+  const lines = groupByModifiers(applied.flatMap(([, classes]) => classes))
+    .flatMap((group) =>
+      applied.map(
+        ([ruleId, classes]) =>
+          [ruleId, classes.filter((name) => group.has(name))] as const
+      )
+    )
+    .filter(([, classes]) => classes.length > 0)
+    .map(([ruleId, classes]) => writeRule(ruleId, classes))
+
   return ok(`@layer components {\n${lines.join("\n")}\n}`)
+}
+
+function writeRule(ruleId: RuleId, classes: ReadonlyArray<string>): string {
+  const reset = classes.some(setsFontSize) ? LINE_HEIGHT_RESET : ""
+  // The space before ";" matters: a class can end in a backslash.
+  return `.${ruleId} { ${reset}@apply ${classes.join(" ")} ; }`
 }
 
 /**

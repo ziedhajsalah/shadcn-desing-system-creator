@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest"
 import { currentCatalog } from "@/catalog"
-import { findRuleUsing, rulesToCss } from "./rules-to-css"
+import type { StyleRules } from "@/preview/preview-compiler"
+import { loadModifierOrder } from "./modifier-order"
+import { findRuleUsing, rulesToCss as writeCss } from "./rules-to-css"
+
+const groupByModifiers = await loadModifierOrder()
+const rulesToCss = (rules: StyleRules) => writeCss(rules, groupByModifiers)
 
 describe("rulesToCss", () => {
-  it("writes each rule into the components layer, in order", () => {
+  it("writes each rule into the components layer, in the given order", () => {
     const css = rulesToCss({
       "cn-button": "rounded-lg border",
       "cn-button-size-lg": "h-9",
@@ -18,6 +23,21 @@ describe("rulesToCss", () => {
         "}",
       ].join("\n"),
     })
+  })
+
+  it("writes classes with modifiers after all others, in Tailwind's order", () => {
+    const css = rulesToCss({
+      "cn-button": "dark:border md:text-sm hover:border-2",
+      "cn-button-size-lg": "hover:border-4 text-lg",
+    })
+
+    expect(css.ok && css.value.match(/^\..*/gm)).toEqual([
+      expect.stringMatching(/^\.cn-button-size-lg \{ .*@apply text-lg ; \}$/),
+      ".cn-button { @apply hover:border-2 ; }",
+      ".cn-button-size-lg { @apply hover:border-4 ; }",
+      ".cn-button { @apply md:text-sm ; }",
+      ".cn-button { @apply dark:border ; }",
+    ])
   })
 
   it.each([

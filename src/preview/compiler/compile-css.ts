@@ -6,6 +6,7 @@ import type {
   StyleRules,
 } from "@/preview/preview-compiler"
 import type { CompileInput } from "./compile-input"
+import { loadModifierOrder } from "./modifier-order"
 import { findRuleUsing, rulesToCss, unknownClass } from "./rules-to-css"
 import { loadStylesheet } from "./stylesheets"
 import { tokensToCss } from "./tokens-to-css"
@@ -17,10 +18,10 @@ export async function compileCss({
 }: CompileInput): Promise<CompileResult> {
   const theme = tokensToCss(tokens)
   if (!theme.ok) return theme
-  const components = rulesToCss(rules)
-  if (!components.ok) return components
 
   try {
+    const components = rulesToCss(rules, await loadModifierOrder())
+    if (!components.ok) return components
     const source = [
       `@import "./theme.css";`,
       theme.value,

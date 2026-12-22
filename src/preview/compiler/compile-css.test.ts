@@ -7,16 +7,17 @@ import type { CompileInput } from "./compile-input"
 
 describe("compileCss", () => {
   it.each(currentCatalog.styles)(
-    "compiles every rule of $label, in the catalog's order",
+    "compiles every rule of $label",
     async ({ rules }) => {
       const css = await compile(rules)
-      const positions = Object.entries(rules)
+      const ruleIds = Object.entries(rules)
         .filter(([, classes]) => classes !== "")
-        .map(([ruleId]) => css.search(new RegExp(`\\.${ruleId}(?![\\w-])`)))
+        .map(([ruleId]) => ruleId)
 
-      expect(positions.length).toBeGreaterThan(50)
-      expect(positions).not.toContain(-1)
-      expect(positions).toEqual([...positions].sort((a, b) => a - b))
+      expect(ruleIds.length).toBeGreaterThan(50)
+      for (const ruleId of ruleIds) {
+        expect(css).toMatch(new RegExp(`\\.${ruleId}(?![\\w-])`))
+      }
     }
   )
 
@@ -34,7 +35,7 @@ describe("compileCss", () => {
       "cn-button": "dark:bg-input data-open:animate-in no-scrollbar",
     })
 
-    expect(css).toContain("&:is(.dark *)")
+    expect(css).toContain(":is(.dark *)")
     expect(css).toContain(`[data-state="open"]`)
     expect(css).toContain("scrollbar-width: none")
     expect(css).toContain("animation: enter")
