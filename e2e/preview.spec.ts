@@ -83,7 +83,7 @@ test.describe("isolation", () => {
 })
 
 test.describe("a variable change", () => {
-  test("shows on the next frame, without a compile", async ({ page }) => {
+  test("shows at once, without a compile", async ({ page }) => {
     const compiles = await countCompiles(page)
     const { sample } = await openEditorAt(page, "Radius and spacing", {
       ...unedited,
@@ -93,26 +93,27 @@ test.describe("a variable change", () => {
     await expect(button).toHaveCSS("background-color", "rgb(255, 0, 0)")
     const compilesBefore = await compiles()
 
-    const frames = await page.evaluate(async () => {
+    const radius = await page.evaluate(async () => {
       const slider = document.querySelector<HTMLInputElement>("[type=range]")
-      const previewed = document
-        .querySelector("iframe")
-        ?.contentDocument?.querySelector("[data-sample] button")
+      const preview = document.querySelector("iframe")?.contentWindow
+      const previewed = preview?.document.querySelector(
+        "[data-sample='button/default/default'] > *"
+      )
       if (!slider || !previewed) throw new Error("The page is not ready.")
 
-      const before = getComputedStyle(previewed).borderRadius
       slider.stepUp()
       slider.dispatchEvent(new Event("input", { bubbles: true }))
-      for (let frame = 1; frame <= 60; frame++) {
-        await new Promise(requestAnimationFrame)
-        if (getComputedStyle(previewed).borderRadius !== before) return frame
-      }
-      return Infinity
+      // Messages arrive in order. If the editor waits with the edit, this one is
+      // there first.
+      await new Promise<void>((resolve) => {
+        preview?.addEventListener("message", ({ data }) => {
+          if (data === "after the edit") resolve()
+        })
+        preview?.postMessage("after the edit", "*")
+      })
+      return getComputedStyle(previewed).borderRadius
     })
-
-    // The edit can arrive just after a frame has begun, so allow one more.
-    expect(frames).toBeLessThanOrEqual(2)
-    await expect(button).toHaveCSS("border-radius", "11px")
+    expect(radius).toBe("11px")
 
     // A colour, too.
     await page.getByRole("button", { name: "Reset all changes" }).click()
