@@ -10,6 +10,8 @@ May depend on `domain`, `catalog` and `components`, not on `editor`.
 - `page/page.css` is the page's own stylesheet. The page does not load the app's `styles.css`, and `styles.css` ignores this folder.
 - `page/component-page.tsx` shows the components one by one. `page/examples/` has the example pages, a folder for each.
 
+`page/fonts.css` has the `@font-face` rules of every font in the catalog, from the npm packages that shadcn's CLI installs too. The browser only downloads the fonts that are used, so nothing else has to choose them. When a font changes, `page/font-switch.ts` first loads the new one, so that text does not show in a system font in between. Chromium does not try a font again that failed to load, until the page reloads.
+
 To show another component, add a file to `page/samples/` and use it in `component-page.tsx`. Put a `data-sample` attribute around each example, so that tests can find it. `install-test` copies this folder into a real project, so example pages do not belong in it.
 
 To add an example page, add it to `views.ts`. TypeScript then asks for the page in `preview-page.tsx`. An example page:

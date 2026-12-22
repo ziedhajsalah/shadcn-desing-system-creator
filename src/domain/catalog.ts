@@ -56,6 +56,15 @@ export const SHARED_TOKEN_IDS = [
 
 export type SharedTokenId = (typeof SHARED_TOKEN_IDS)[number]
 
+/** The shared values that are fonts. */
+export const FONT_TOKEN_IDS = [
+  "font-heading",
+  "font-sans",
+  "font-mono",
+] as const satisfies ReadonlyArray<SharedTokenId>
+
+export type FontTokenId = (typeof FONT_TOKEN_IDS)[number]
+
 export const STATE_IDS = [
   "default",
   "hover",
@@ -67,6 +76,10 @@ export const STATE_IDS = [
 ] as const
 
 export type StateId = (typeof STATE_IDS)[number]
+
+export const FONT_TYPES = ["sans", "serif", "mono"] as const
+
+export type FontType = (typeof FONT_TYPES)[number]
 
 /** Style and rule ids come from shadcn, so they are checked at run time. */
 export type StyleId = string
@@ -106,9 +119,22 @@ export interface CatalogComponent {
   readonly states: ReadonlyArray<StateId>
 }
 
+/** A font that shadcn offers. */
+export interface CatalogFont {
+  /** shadcn's name for it, such as "geist". */
+  readonly id: string
+  readonly label: string
+  readonly type: FontType
+  /** What a font variable is set to, such as "'Geist Variable', sans-serif". */
+  readonly value: string
+  /** The npm package with its files. Its main stylesheet loads the font. */
+  readonly packageName: string
+}
+
 export interface Catalog {
   /** Stored in every design, so old links keep building the same way. */
   readonly version: string
   readonly styles: ReadonlyArray<CatalogStyle>
   readonly components: ReadonlyArray<CatalogComponent>
+  readonly fonts: ReadonlyArray<CatalogFont>
 }

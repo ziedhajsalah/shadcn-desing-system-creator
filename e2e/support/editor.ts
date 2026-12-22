@@ -11,7 +11,18 @@ export interface Editor {
   readonly sample: (name: string) => Locator
   /** Shows the preview in light or dark. */
   readonly setColorScheme: (scheme: ColorScheme) => Promise<void>
+  /** Selects what to edit, such as "Radius and spacing" or "Button". */
+  readonly select: (item: string) => Promise<void>
+  /** Selects a part of a component, such as "Button" and "Size lg". */
+  readonly selectPart: (component: string, part: string) => Promise<void>
 }
+
+/**
+ * In milliseconds. A dev server that has just started builds the editor, the
+ * preview and Tailwind on the first visit. With other programs running, that can
+ * take longer than the usual 5 seconds.
+ */
+const FIRST_LOAD = 30_000
 
 /**
  * Opens the editor and waits until the preview shows the design: the one given,
@@ -25,16 +36,36 @@ export async function openEditor(
   const preview = page.frameLocator(`iframe[title="Preview"]`)
   const sample = (name: string) =>
     preview.locator(`[data-sample="${name}"] > *`)
-  await expect(sample("button/default/default")).toBeVisible()
+  await expect(sample("button/default/default")).toBeVisible({
+    timeout: FIRST_LOAD,
+  })
+  const select = (item: string) => navItem(page, item).click()
   return {
     preview,
     sample,
+    select,
+    selectPart: async (component, part) => {
+      await select(component)
+      await page.getByRole("combobox", { name: "Part" }).click()
+      await page
+        .getByRole("option", { name: new RegExp(`^${part}( changed)?$`) })
+        .click()
+    },
     setColorScheme: async (scheme) => {
       const isDark = scheme === "dark"
-      await page.getByRole("radio", { name: isDark ? "Dark" : "Light" }).check()
+      await page
+        .getByRole("button", { name: isDark ? "Dark" : "Light" })
+        .click()
       await expect(preview.locator("html")).toHaveClass(isDark ? "dark" : "")
     },
   }
+}
+
+/** An item on the left. Its name ends with "changed" when it has a dot. */
+export function navItem(page: Page, label: string): Locator {
+  return page
+    .getByRole("navigation")
+    .getByRole("button", { name: new RegExp(`^${label}( changed)?$`) })
 }
 
 /**

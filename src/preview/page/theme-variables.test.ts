@@ -8,14 +8,27 @@ describe("themeVariables", () => {
   const tokens = novaTokens()
 
   it("puts shared and light values on :root, and dark values on .dark", () => {
-    const { root, dark } = themeVariables(tokens)
+    const { root, fonts, dark } = themeVariables(tokens)
 
     const shared = SHARED_TOKEN_IDS.filter((id) => !id.startsWith("shadow-"))
-    expect(root).toHaveLength(shared.length + COLOR_TOKEN_IDS.length)
+    expect([...root, ...fonts]).toHaveLength(
+      shared.length + COLOR_TOKEN_IDS.length
+    )
     expect(root).toContainEqual(["--radius", tokens.shared.radius])
     expect(root).toContainEqual(["--primary", tokens.light.primary])
     expect(dark).toHaveLength(COLOR_TOKEN_IDS.length)
     expect(dark).toContainEqual(["--primary", tokens.dark.primary])
+  })
+
+  it("keeps the fonts apart, because they have to load", () => {
+    const { root, fonts } = themeVariables(tokens)
+
+    expect(fonts).toEqual([
+      ["--font-heading", tokens.shared["font-heading"]],
+      ["--font-sans", tokens.shared["font-sans"]],
+      ["--font-mono", tokens.shared["font-mono"]],
+    ])
+    expect(root.filter(([name]) => name.includes("font"))).toEqual([])
   })
 
   it("leaves out the shadows, which the compiler adds", () => {

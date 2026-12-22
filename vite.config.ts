@@ -14,6 +14,11 @@ export default defineConfig({
     // would reload the page.
     include: ["tailwindcss"],
   },
+  build: {
+    // Vite puts small files into the CSS itself. For fonts, that would send
+    // parts of fonts that the page does not use.
+    assetsInlineLimit: (file) => (file.endsWith(".woff2") ? false : undefined),
+  },
   plugins: [
     tailwindcss(),
     tanstackStart({

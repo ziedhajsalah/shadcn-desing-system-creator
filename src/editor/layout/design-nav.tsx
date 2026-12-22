@@ -1,0 +1,145 @@
+import { RotateCcwIcon } from "lucide-react"
+import { useId } from "react"
+import type { ReactNode } from "react"
+import type { CatalogComponent } from "@/domain/catalog"
+import { createDesign } from "@/domain/create-design"
+import { hasRuleEdits, hasTokenEdits } from "@/domain/edit-design"
+import { ActionButton } from "@/editor/controls/action-button"
+import { ChangedDot } from "@/editor/controls/changed-dot"
+import {
+  useDesign,
+  useDesignStore,
+  useView,
+  useViewStore,
+} from "@/editor/state/editor-context"
+import type { Selection } from "@/editor/state/view-store"
+import type { ThemeSection } from "@/editor/theme/theme-section"
+import { themeSections } from "@/editor/theme/theme-sections"
+import { cn } from "@/lib/utils"
+
+/** What can be edited. */
+export function DesignNav({ className }: { readonly className?: string }) {
+  const { catalog } = useDesignStore()
+  return (
+    <nav
+      aria-label="Design"
+      className={cn("flex flex-col gap-5 p-3", className)}
+    >
+      <NavGroup label="Theme">
+        {themeSections.map((section) => (
+          <ThemeItem key={section.id} section={section} />
+        ))}
+      </NavGroup>
+      <NavGroup label="Components">
+        {catalog.components.map((component) => (
+          <ComponentItem key={component.id} component={component} />
+        ))}
+      </NavGroup>
+      <ResetAllButton />
+    </nav>
+  )
+}
+
+function ThemeItem({
+  section: { id, label, tokenIds },
+}: {
+  readonly section: ThemeSection
+}) {
+  return (
+    <NavItem
+      label={label}
+      selection={{ kind: "theme", sectionId: id }}
+      isCurrent={useView(
+        ({ selection }) =>
+          selection.kind === "theme" && selection.sectionId === id
+      )}
+      isChanged={useDesign((design) => hasTokenEdits(design, tokenIds))}
+    />
+  )
+}
+
+function ComponentItem({
+  component: { id, label, parts },
+}: {
+  readonly component: CatalogComponent
+}) {
+  const ruleIds = parts.map(({ ruleId }) => ruleId)
+  return (
+    <NavItem
+      label={label}
+      selection={{ kind: "component", componentId: id }}
+      isCurrent={useView(
+        ({ selection }) =>
+          selection.kind === "component" && selection.componentId === id
+      )}
+      isChanged={useDesign((design) => hasRuleEdits(design, ruleIds))}
+    />
+  )
+}
+
+function NavGroup({
+  label,
+  children,
+}: {
+  readonly label: string
+  readonly children: ReactNode
+}) {
+  const id = useId()
+  return (
+    <section aria-labelledby={id} className="grid gap-1">
+      <h2 id={id} className="px-2 text-xs font-medium text-muted-foreground">
+        {label}
+      </h2>
+      <ul className="grid gap-px">{children}</ul>
+    </section>
+  )
+}
+
+interface NavItemProps {
+  readonly label: string
+  readonly selection: Selection
+  readonly isCurrent: boolean
+  readonly isChanged: boolean
+}
+
+function NavItem({ label, selection, isCurrent, isChanged }: NavItemProps) {
+  const viewStore = useViewStore()
+  return (
+    <li>
+      <button
+        type="button"
+        aria-current={isCurrent}
+        className="flex h-7 w-full items-center justify-between gap-2 rounded-md px-2 text-left text-sm transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=true]:bg-accent aria-[current=true]:font-medium"
+        onClick={() => viewStore.setState({ selection })}
+      >
+        {label}
+        {isChanged && <ChangedDot />}
+      </button>
+    </li>
+  )
+}
+
+function ResetAllButton() {
+  const store = useDesignStore()
+  const isChanged = useDesign(({ tokens, rules }) =>
+    [tokens.shared, tokens.light, tokens.dark, rules].some(
+      (edits) => Object.keys(edits).length > 0
+    )
+  )
+  return (
+    <ActionButton
+      variant="ghost"
+      size="sm"
+      className="mt-auto justify-start text-muted-foreground"
+      disabled={!isChanged}
+      onClick={() =>
+        store.edit(({ style, name }) =>
+          createDesign(store.catalog, style, name)
+        )
+      }
+    >
+      <RotateCcwIcon data-icon="inline-start" />
+      Reset all changes
+    </ActionButton>
+  )
+}
