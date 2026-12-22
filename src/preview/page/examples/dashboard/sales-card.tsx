@@ -87,10 +87,11 @@ function Chart() {
               className="flex w-6 flex-col-reverse gap-[2px] overflow-hidden rounded-t-[min(var(--radius-sm),4px)]"
               style={{ height: percentOfAxis(sum(sales)) }}
             >
-              {CHANNELS.map((channel, index) => (
+              {CHANNELS.map(({ label: channel, color }, index) => (
                 <div
-                  key={channel.label}
-                  className={channel.color}
+                  key={channel}
+                  // Without sales there is no bar, so there is no gap either.
+                  className={`${color} ${sales[index] ? "" : "hidden"}`}
                   style={{ flex: sales[index] }}
                 />
               ))}

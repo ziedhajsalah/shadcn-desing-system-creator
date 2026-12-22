@@ -19,8 +19,8 @@ export function ComponentPanel({ component, part }: FoundPart) {
     <>
       {isMissing && (
         <p className="rounded-lg bg-muted px-3 py-2 text-xs">
-          The Component preview does not show {component.label} yet. Your
-          changes are still part of the design.
+          The Component preview does not show {component.label} yet. Look at the
+          example pages, such as Dashboard, to see your changes.
         </p>
       )}
       <div className="grid gap-2">

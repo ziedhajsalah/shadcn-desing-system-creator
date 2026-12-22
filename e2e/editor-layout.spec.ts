@@ -81,13 +81,23 @@ test("a dot marks what differs from the starting style", async ({ page }) => {
   await expect(changed).toHaveCount(1)
 })
 
-test("the preview can show another page", async ({ page }) => {
-  const { sample } = await openEditor(page)
+test("the preview can show each example page", async ({ page }) => {
+  const { preview, sample } = await openEditor(page)
   const button = sample("button/default/default")
+  const views = page.getByRole("group", { name: "Preview", exact: true })
 
-  await page.getByRole("button", { name: "Dashboard" }).click()
-  await expect(button).toBeHidden()
-  await page.getByRole("button", { name: "Component", exact: true }).click()
+  for (const [view, heading] of [
+    ["Dashboard", "Overview"],
+    ["Settings", "Settings"],
+    ["Sign-in", "Sign in to Tindlebrook"],
+  ] as const) {
+    await views.getByRole("button", { name: view }).click()
+    await expect(
+      preview.getByRole("heading", { level: 1, name: heading })
+    ).toBeVisible()
+    await expect(button).toBeHidden()
+  }
+  await views.getByRole("button", { name: "Component" }).click()
   await expect(button).toBeVisible()
 })
 
