@@ -1,11 +1,32 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { createIsomorphicFn } from "@tanstack/react-start"
+import { currentCatalog } from "@/catalog"
+import { HomePage } from "@/home/home-page"
+import { countDesignsScript, designRepository } from "./-design-repository"
 
-export const Route = createFileRoute("/")({ component: HomePage })
+/** The server cannot know them. */
+const listDesigns = createIsomorphicFn()
+  .server(() => null)
+  .client(() => designRepository.list())
 
-function HomePage() {
+export const Route = createFileRoute("/")({
+  loader: {
+    // For someone who comes from the editor: the designs are there as soon as
+    // the page shows.
+    handler: () => listDesigns(),
+    // An older list would show first otherwise, without the latest changes.
+    staleReloadMode: "blocking",
+  },
+  component: Home,
+})
+
+function Home() {
   return (
-    <main className="p-6">
-      <h1 className="text-lg font-medium">shadcn design system creator</h1>
-    </main>
+    <HomePage
+      catalog={currentCatalog}
+      repository={designRepository}
+      saved={Route.useLoaderData()}
+      countDesignsScript={countDesignsScript}
+    />
   )
 }

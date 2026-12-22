@@ -17,7 +17,7 @@ export type TextStorage = Pick<
 >
 
 /** Other apps on localhost share the storage, so the key says whose it is. */
-const KEY_START = "shadcn-design-system-creator/design/"
+export const KEY_START = "shadcn-design-system-creator/design/"
 
 /**
  * Keeps each design under a key of its own, so that damage to one leaves the

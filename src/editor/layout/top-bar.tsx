@@ -12,12 +12,15 @@ import { DesignMenu } from "@/editor/saving/design-menu"
 import { SaveStatus } from "@/editor/saving/save-status"
 import { useView, useViewStore } from "@/editor/state/editor-context"
 import type { ColorScheme } from "@/preview/protocol"
+import { HomeLink } from "./home-link"
 
 export function TopBar() {
   return (
     <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b px-3 py-2">
       <h1 className="sr-only">Editor</h1>
-      <div className="flex max-w-full min-w-0 flex-1 basis-40 items-center gap-1.5">
+      {/* On a phone the name gets a row of its own. */}
+      <div className="flex max-w-full min-w-0 flex-1 basis-full items-center gap-1.5 sm:basis-40">
+        <HomeLink />
         <DesignMenu />
         <SaveStatus />
       </div>
@@ -25,7 +28,7 @@ export function TopBar() {
         <UndoButtons />
         <ColorSchemeSwitch />
       </div>
-      <div className="flex flex-1 basis-40 justify-end gap-2">
+      <div className="flex flex-1 justify-end gap-2 sm:basis-40">
         <ShareButton />
         <ExportDialog />
       </div>

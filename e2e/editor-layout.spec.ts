@@ -127,6 +127,7 @@ test("every control can be reached with the keyboard", async ({ page }) => {
 
   // Before anything is changed, so also with nothing to undo or reset.
   for (const control of [
+    page.getByRole("link", { name: "Home" }),
     page.getByRole("button", { name: "Design: My design" }),
     page.getByRole("button", { name: "Undo" }),
     page.getByRole("button", { name: "Redo" }),
@@ -167,10 +168,14 @@ test("the slider shows that it has the focus", async ({ page }) => {
   await expect(thumb).toHaveCSS("box-shadow", ring)
 })
 
-for (const width of [1280, 1024, 768, 390]) {
+for (const width of [1280, 1024, 768, 390, 360]) {
   test(`nothing is cut off at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 720 })
     const { select } = await openEditor(page)
+    const isWhole = await page
+      .getByTitle("My design")
+      .evaluate((name) => name.scrollWidth <= name.clientWidth)
+    expect(isWhole).toBe(true)
 
     for (const item of ["Radius and spacing", "Fonts", "Shadows", "Card"]) {
       await select(item)

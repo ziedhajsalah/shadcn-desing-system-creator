@@ -6,6 +6,7 @@ May depend on `domain` only. No React, and no other `src` folder.
 - `memory/` keeps them in memory, for tests.
 - `design-repository-suite.ts` has the tests that every repository must pass.
 - `create-id.ts` makes the id of a new design.
+- `browser/count-designs-script.ts` counts the designs from a script in the HTML of a page, before the app has loaded.
 
 `routes/-design-repository.ts` creates the one that the app uses. Routes import it from there and pass it on.
 
@@ -31,7 +32,7 @@ if (saved.ok) {
 }
 ```
 
-Call it in the browser, for example in an effect. On the server the answer is the error "unavailable". These links open the editor:
+Call it in the browser, for example in an effect. On the server the answer is the error "unavailable". `saved-designs/` shows the answer as a list, and `home/your-designs.tsx` does so without moving the page. These links open the editor:
 
 ```tsx
 <Link to="/editor" search={{ design: id }} />
