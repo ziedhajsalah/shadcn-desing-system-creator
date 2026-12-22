@@ -18,6 +18,13 @@ export interface Editor {
 }
 
 /**
+ * In milliseconds. A dev server that has just started builds the editor, the
+ * preview and Tailwind on the first visit. With other programs running, that can
+ * take longer than the usual 5 seconds.
+ */
+const FIRST_LOAD = 30_000
+
+/**
  * Opens the editor and waits until the preview shows the design: the one given,
  * or an unedited one.
  */
@@ -29,7 +36,9 @@ export async function openEditor(
   const preview = page.frameLocator(`iframe[title="Preview"]`)
   const sample = (name: string) =>
     preview.locator(`[data-sample="${name}"] > *`)
-  await expect(sample("button/default/default")).toBeVisible()
+  await expect(sample("button/default/default")).toBeVisible({
+    timeout: FIRST_LOAD,
+  })
   const select = (item: string) => navItem(page, item).click()
   return {
     preview,
