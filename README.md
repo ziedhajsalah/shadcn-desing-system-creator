@@ -17,6 +17,7 @@ npm run dev # http://localhost:3000
 | `npm run test`         | Run the unit tests (Vitest)                               |
 | `npm run test:e2e`     | Run the browser tests (Playwright). Starts its own server |
 | `npm run build`        | Build for production. `npm run preview` serves the result |
+| `npm run sync-catalog` | Copy shadcn's files again. See `scripts/README.md`        |
 
 The first time you run the browser tests, install the browser with `npx playwright install chromium`. The tests use port 3100. Set `E2E_PORT` to use another one.
 

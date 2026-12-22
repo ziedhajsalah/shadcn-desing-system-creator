@@ -3,6 +3,13 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
+/* The catalog holds hundreds of class names as data. Without these lines,
+   Tailwind would generate CSS for all of them. */
+@source not "./catalog/*/upstream";
+@source not "./catalog/*/sources";
+@source not "./catalog/**/*.ts";
+@source not "../scripts";
+
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
