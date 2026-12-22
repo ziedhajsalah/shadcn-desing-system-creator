@@ -14,7 +14,9 @@ export type EditorMessage =
 
 export type PreviewMessage =
   /** The page has loaded. It shows nothing until it gets every message above. */
-  { readonly type: "ready" }
+  | { readonly type: "ready" }
+  /** The font of a font variable with this value did not load. */
+  | { readonly type: "font-failed"; readonly value: string }
 
 export interface Connection<TMessage> {
   send: (message: TMessage) => void
