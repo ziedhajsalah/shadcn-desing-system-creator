@@ -1,0 +1,349 @@
+import { expect, test } from "@playwright/test"
+import { currentCatalog } from "@/catalog"
+import { createDesign } from "@/domain/create-design"
+import type { DesignSystem } from "@/domain/design-schema"
+import { countCompiles, openEditor } from "./support/editor"
+
+const unedited = createDesign(currentCatalog, "nova", "Test")
+
+test.describe("isolation", () => {
+  test("the previewed theme does not reach the editor", async ({ page }) => {
+    const { sample } = await openEditor(page, {
+      ...unedited,
+      tokens: {
+        shared: { radius: "0rem", spacing: "1rem" },
+        light: { background: "#00ff00", border: "#ff0000" },
+        dark: {},
+      },
+    })
+    const reset = page.getByRole("button", { name: "Reset all changes" })
+
+    const outline = sample("button/outline/default")
+    await expect(outline).toHaveCSS("background-color", "rgb(0, 255, 0)")
+    await expect(outline).toHaveCSS("border-radius", "0px")
+    await expect(outline).toHaveCSS("height", "128px")
+
+    // The editor's own button has the same variant and size.
+    await expect(reset).toHaveCSS("background-color", "oklch(1 0 0)")
+    await expect(reset).toHaveCSS("border-radius", "10px")
+    await expect(reset).toHaveCSS("height", "32px")
+  })
+
+  test("the app and the preview do not get each other's stylesheet", async ({
+    request,
+  }) => {
+    const appCss = `href="/src/styles.css"`
+    const previewCss = `href="/src/preview/page/page.css"`
+    const app = await (await request.get("/editor")).text()
+    const preview = await (await request.get("/preview")).text()
+
+    expect(app).toContain(appCss)
+    expect(app).not.toContain(previewCss)
+    expect(preview).toContain(previewCss)
+    expect(preview).not.toContain(appCss)
+  })
+
+  test("the preview takes no orders from other websites", async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    // Chromium does not let just any website open a page from localhost.
+    await context.grantPermissions(["local-network-access"])
+    const order = JSON.stringify({
+      designPreviewFrom: "editor",
+      message: { type: "color-scheme", scheme: "dark" },
+    })
+    const otherSite = "http://other.localhost/"
+    await page.route(otherSite, (route) =>
+      route.fulfill({
+        contentType: "text/html",
+        body: `
+          <iframe src="${baseURL}/preview" allow="local-network-access *">
+          </iframe>
+          <script>
+            setInterval(() => frames[0].postMessage(${order}, "*"), 10)
+          </script>`,
+      })
+    )
+    await page.goto(otherSite)
+    const preview = page.frameLocator("iframe")
+    await expect(preview.getByRole("heading", { level: 1 })).toBeAttached()
+    await page.waitForTimeout(500)
+
+    await expect(preview.locator("html")).not.toHaveClass("dark")
+  })
+})
+
+test.describe("a variable change", () => {
+  test("shows on the next frame, without a compile", async ({ page }) => {
+    const compiles = await countCompiles(page)
+    const { sample } = await openEditor(page)
+    const compilesBefore = await compiles()
+
+    const frames = await page.evaluate(async () => {
+      const slider = document.querySelector<HTMLInputElement>("[type=range]")
+      const button = document
+        .querySelector("iframe")
+        ?.contentDocument?.querySelector("[data-sample] button")
+      if (!slider || !button) throw new Error("The page is not ready.")
+
+      const before = getComputedStyle(button).borderRadius
+      slider.stepUp()
+      slider.dispatchEvent(new Event("input", { bubbles: true }))
+      for (let frame = 1; frame <= 60; frame++) {
+        await new Promise(requestAnimationFrame)
+        if (getComputedStyle(button).borderRadius !== before) return frame
+      }
+      return Infinity
+    })
+
+    // The edit can arrive just after a frame has begun, so allow one more.
+    expect(frames).toBeLessThanOrEqual(2)
+    await expect(sample("button/default/default")).toHaveCSS(
+      "border-radius",
+      "10.4px"
+    )
+
+    await page.getByLabel("Primary colour (light)").fill("#ff0000")
+    await expect(sample("button/default/default")).toHaveCSS(
+      "background-color",
+      "rgb(255, 0, 0)"
+    )
+
+    expect(compilesBefore).toBeGreaterThan(0)
+    expect(await compiles()).toBe(compilesBefore)
+  })
+
+  test("works for every kind of variable, also shadows", async ({ page }) => {
+    const { sample } = await openEditor(page, {
+      ...unedited,
+      tokens: {
+        shared: {
+          radius: "1rem",
+          spacing: "5px",
+          "font-sans": "Georgia, serif",
+          "font-mono": "Courier, monospace",
+          "font-heading": "Verdana, sans-serif",
+          "shadow-sm": "0 0 1px 0 rgb(1 1 1)",
+          "shadow-md": "0 0 2px 0 rgb(2 2 2)",
+          "shadow-lg": "0 0 3px 0 rgb(3 3 3)",
+          "shadow-xl": "0 0 4px 0 rgb(4 4 4)",
+        },
+        light: { primary: "#0000ff" },
+        dark: { primary: "#ffff00" },
+      },
+      rules: {
+        "cn-button-size-xs": "shadow-sm",
+        "cn-button-size-sm": "shadow-md font-mono",
+        "cn-button-size-default": "h-8 shadow-lg",
+        "cn-button-size-lg": "shadow-xl font-heading",
+      },
+    })
+
+    const base = sample("button/default/default")
+    await expect(base).toHaveCSS("border-radius", "16px")
+    await expect(base).toHaveCSS("height", "40px")
+    await expect(base).toHaveCSS("font-family", "Georgia, serif")
+    await expect(base).toHaveCSS("background-color", "rgb(0, 0, 255)")
+    await expect(sample("button/default/sm")).toHaveCSS(
+      "font-family",
+      "Courier, monospace"
+    )
+    await expect(sample("button/default/lg")).toHaveCSS(
+      "font-family",
+      "Verdana, sans-serif"
+    )
+    for (const [size, px] of [
+      ["xs", 1],
+      ["sm", 2],
+      ["default", 3],
+      ["lg", 4],
+    ] as const) {
+      await expect(sample(`button/default/${size}`)).toHaveCSS(
+        "box-shadow",
+        new RegExp(`rgb\\(${px}, ${px}, ${px}\\) 0px 0px ${px}px 0px$`)
+      )
+    }
+
+    await page.getByLabel("Dark").check()
+    await expect(base).toHaveCSS("background-color", "rgb(255, 255, 0)")
+  })
+})
+
+test("a class can recolour a shadow, as in an installed component", async ({
+  page,
+}) => {
+  const { sample } = await openEditor(page, {
+    ...unedited,
+    tokens: {
+      shared: { "shadow-md": "0 4px 6px 0 rgb(1 1 1), 0 2px 4px 0 rgb(2 2 2)" },
+      light: {},
+      dark: {},
+    },
+    rules: { "cn-button-size-default": "h-8 shadow-md shadow-[#ff0000]" },
+  })
+
+  // Tailwind mixes the colour in oklab. This is #ff0000.
+  const red = "oklab(0.627966 0.22488 0.125859)"
+  await expect
+    .poll(() =>
+      sample("button/default/default").evaluate(
+        (button) => getComputedStyle(button).boxShadow
+      )
+    )
+    .toMatch(`${red} 0px 4px 6px 0px, ${red} 0px 2px 4px 0px`)
+})
+
+test.describe("a rule change", () => {
+  test("shows in the preview", async ({ page }) => {
+    const { sample } = await openEditor(page)
+    await page.getByLabel("Button rule").selectOption("cn-button-size-lg")
+    await page.getByLabel("Classes").fill("h-14 px-8")
+
+    await expect(sample("button/default/lg")).toHaveCSS("height", "56px")
+    await expect(sample("button/default/default")).toHaveCSS("height", "32px")
+  })
+
+  // If the build kept a stylesheet from the worker, only these would notice.
+  test("can use what shadcn adds to Tailwind", async ({ page }) => {
+    const { sample } = await openEditor(page, {
+      ...unedited,
+      rules: { "cn-button": "no-scrollbar animate-in" },
+    })
+    const button = sample("button/default/default")
+
+    await expect(button).toHaveCSS("scrollbar-width", "none")
+    await expect(button).toHaveCSS("animation-name", "enter")
+  })
+
+  test("does not beat a utility class", async ({ page }) => {
+    // Button has the utilities inline-flex and whitespace-nowrap.
+    const { sample } = await openEditor(page, {
+      ...unedited,
+      rules: { "cn-button": "block whitespace-pre underline" },
+    })
+    const button = sample("button/default/default")
+
+    await expect(button).toHaveCSS("text-decoration-line", "underline")
+    await expect(button).toHaveCSS("display", "inline-flex")
+    await expect(button).toHaveCSS("white-space", "nowrap")
+  })
+
+  test("shows at once, although buttons have transitions", async ({ page }) => {
+    const { preview, sample } = await openEditor(page)
+    await page.getByLabel("Button rule").selectOption("cn-button-size-lg")
+    await page.getByLabel("Classes").fill("h-14 duration-[10s]")
+    await expect(sample("button/default/lg")).toHaveCSS("height", "56px")
+
+    await page.getByLabel("Classes").fill("h-20 duration-[10s]")
+    await expect(sample("button/default/lg")).toHaveCSS("height", "80px")
+    await page.getByLabel("Dark").check()
+    await expect(preview.locator("html")).toHaveClass("dark")
+    expect(
+      await preview
+        .locator("html")
+        .evaluate(({ ownerDocument }) => ownerDocument.getAnimations().length)
+    ).toBe(0)
+  })
+
+  test("never goes back to an older edit", async ({ page }) => {
+    await openEditor(page, {
+      ...unedited,
+      rules: { "cn-button-size-default": "h-1" },
+    })
+    await page.getByLabel("Button rule").selectOption("cn-button-size-default")
+
+    const heights = await page.evaluate(async () => {
+      const classes = document.querySelector("textarea")
+      const button = document
+        .querySelector("iframe")
+        ?.contentDocument?.querySelector(
+          `[data-sample="button/default/default"] button`
+        )
+      const setValue = Object.getOwnPropertyDescriptor(
+        HTMLTextAreaElement.prototype,
+        "value"
+      )?.set
+      if (!classes || !button || !setValue) throw new Error("Not ready.")
+
+      const seen: Array<number> = []
+      const look = () =>
+        seen.push(Number.parseFloat(getComputedStyle(button).height))
+      // Two edits per frame: faster than they can be compiled.
+      for (let height = 2; height <= 80; height++) {
+        setValue.call(classes, `h-${height}`)
+        classes.dispatchEvent(new Event("input", { bubbles: true }))
+        if (height % 2 === 0) await new Promise(requestAnimationFrame)
+        look()
+      }
+      for (let wait = 0; wait < 120 && seen.at(-1) !== 320; wait++) {
+        await new Promise(requestAnimationFrame)
+        look()
+      }
+      return seen
+    })
+
+    expect(heights).toEqual([...heights].sort((a, b) => a - b))
+    expect(heights.at(-1)).toBe(320)
+  })
+})
+
+test.describe("a class that does not work", () => {
+  test("is reported, and the preview keeps the last good look", async ({
+    page,
+  }) => {
+    const { sample } = await openEditor(page)
+    const classes = page.getByLabel("Classes")
+    const command = page.getByLabel("Install command")
+    const button = sample("button/default/lg")
+    await page.getByLabel("Button rule").selectOption("cn-button-size-lg")
+    await classes.fill("h-14")
+    await expect(button).toHaveCSS("height", "56px")
+    await expect(command).toBeVisible()
+
+    await classes.fill("h-20 rounded-hug")
+    await expect(page.getByRole("alert")).toContainText(
+      `Size lg: Tailwind does not know the class "rounded-hug".`
+    )
+    await expect(classes).toHaveAttribute("aria-invalid", "true")
+    await expect(button).toHaveCSS("height", "56px")
+    await expect(command).toBeHidden()
+
+    await classes.fill("h-20 rounded-lg")
+    await expect(button).toHaveCSS("height", "80px")
+    await expect(page.getByRole("alert")).toBeEmpty()
+    await expect(command).toBeVisible()
+  })
+
+  test("cannot write CSS of its own", async ({ page }) => {
+    const { preview } = await openEditor(page)
+    await page
+      .getByLabel("Classes")
+      .fill("h-8; } body { display: none } .x { color: red")
+
+    await expect(page.getByRole("alert")).toContainText(
+      `Base: "h-8;" is not a complete class.`
+    )
+    await expect(preview.locator("body")).toHaveCSS("display", "block")
+  })
+})
+
+test("a preview that reloads shows the design again", async ({ page }) => {
+  const design: DesignSystem = {
+    ...unedited,
+    tokens: { shared: {}, light: {}, dark: { primary: "#00ffff" } },
+    rules: { "cn-button-size-default": "h-14" },
+  }
+  const { preview, sample } = await openEditor(page, design)
+  await page.getByLabel("Dark").check()
+  await sample("button/default/default").evaluate((button) => {
+    button.id = "before-reload"
+  })
+  await preview.locator("html").evaluate(() => window.location.reload())
+
+  await expect(preview.locator("#before-reload")).toHaveCount(0)
+  const button = sample("button/default/default")
+  await expect(button).toHaveCSS("height", "56px")
+  await expect(button).toHaveCSS("background-color", "rgb(0, 255, 255)")
+})

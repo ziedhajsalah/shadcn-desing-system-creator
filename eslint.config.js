@@ -4,6 +4,7 @@ import { fileURLToPath } from "node:url"
 import { tanstackConfig } from "@tanstack/eslint-config"
 import { defineConfig, includeIgnoreFile } from "eslint/config"
 import { createNodeResolver } from "eslint-plugin-import-x"
+import reactHooks from "eslint-plugin-react-hooks"
 
 export default defineConfig([
   includeIgnoreFile(fileURLToPath(new URL(".gitignore", import.meta.url))),
@@ -18,8 +19,10 @@ export default defineConfig([
     ],
   },
   ...tanstackConfig,
+  reactHooks.configs.flat.recommended,
   {
     rules: {
+      "react-hooks/exhaustive-deps": "error",
       "import/no-cycle": "off",
       "import/order": "off",
       "import/consistent-type-specifier-style": "off",

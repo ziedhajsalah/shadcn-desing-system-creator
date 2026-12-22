@@ -2,8 +2,15 @@ import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router"
 
 import appCss from "../styles.css?url"
 
+declare module "@tanstack/react-router" {
+  interface StaticDataRouteOption {
+    /** For a page that brings its own stylesheet instead of the app's. */
+    readonly hasOwnStyles?: boolean
+  }
+}
+
 export const Route = createRootRoute({
-  head: () => ({
+  head: ({ matches }) => ({
     meta: [
       {
         charSet: "utf-8",
@@ -16,12 +23,9 @@ export const Route = createRootRoute({
         title: "shadcn design system creator",
       },
     ],
-    links: [
-      {
-        rel: "stylesheet",
-        href: appCss,
-      },
-    ],
+    links: matches.some(({ staticData }) => staticData.hasOwnStyles)
+      ? []
+      : [{ rel: "stylesheet", href: appCss }],
   }),
   notFoundComponent: () => (
     <main className="p-6">

@@ -5,5 +5,7 @@ export default defineConfig({
   resolve: { tsconfigPaths: true },
   test: {
     include: ["src/**/*.test.{ts,tsx}", "scripts/**/*.test.ts"],
+    // Vitest empties every CSS file by default, even one imported as text.
+    css: { include: /\?raw$/ },
   },
 })

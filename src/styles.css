@@ -4,11 +4,12 @@
 @import "@fontsource-variable/geist";
 
 /* The catalog holds hundreds of class names as data. Without these lines,
-   Tailwind would generate CSS for all of them. */
-@source not "./catalog/*/upstream";
-@source not "./catalog/*/sources";
-@source not "./catalog/**/*.ts";
+   Tailwind would generate CSS for all of them. The preview has its own
+   stylesheet: preview/page/page.css. */
+@source not "./catalog";
+@source not "./preview";
 @source not "../scripts";
+@source not "../e2e";
 @source not "../install-test";
 @source not "./export";
 

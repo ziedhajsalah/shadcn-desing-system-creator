@@ -1,0 +1,29 @@
+/* Everything on the preview page that does not depend on the design. The theme's
+   values and the component rules are added while it runs. */
+@import "../theme.css";
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "@fontsource-variable/geist";
+
+/* The layout classes that components keep in their own source. */
+@source "../../catalog/*/preview/*.tsx";
+@source "./**/*.tsx";
+
+/* In a real project the shadcn CLI turns this name into the font-heading class
+   during the install. */
+@utility cn-font-heading {
+  @apply font-heading;
+}
+
+/* The base styles shadcn adds to a project. */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
