@@ -3,9 +3,8 @@ import type { DesignSystem } from "@/domain/design-schema"
 import { payloadOf } from "../e2e/support/editor"
 import { button } from "./compare/button"
 import { compareComponent } from "./compare/compare-component"
-import type { Comparison, Difference } from "./compare/compare-component"
-import type { ComparedComponent } from "./compare/component"
-import { describeDifferences } from "./compare/describe-differences"
+import type { Difference } from "./compare/compare-component"
+import { expectNoDifferences } from "./compare/expect-no-differences"
 import { openInstalled, openPreview } from "./compare/open-pages"
 import type { SamplePage } from "./compare/sample-page"
 import { edited, overlapping, unedited } from "./designs"
@@ -18,7 +17,8 @@ import { test as base } from "./test"
  * every computed CSS property of every sample, in every state, on both pages.
  *
  * Not compared:
- * - Fonts that a design changes, because an install does not bring fonts yet.
+ * - Fonts that a design changes, because an install does not bring fonts yet. See
+ *   paste-css.spec.ts for those.
  * - CSS variables, because they only matter through the properties that use them.
  * - Pseudo-elements such as ::before, because Button has none.
  * - Icons in buttons with text, because the preview page has no such example.
@@ -92,16 +92,4 @@ test("Button differs after an install only where we know it does", async ({
 
 function isOf(difference: Difference, known: KnownDifference): boolean {
   return known.isIn(difference.sample) && known.property === difference.property
-}
-
-function expectNoDifferences(
-  comparison: Comparison,
-  component: ComparedComponent,
-  { name }: DesignSystem
-): void {
-  if (comparison.differences.length === 0) return
-  throw new Error(
-    `The preview of the design "${name}" does not match its install. ` +
-      describeDifferences(comparison, component)
-  )
 }
