@@ -43,7 +43,7 @@ export function Inspector({ className }: { readonly className?: string }) {
 }
 
 function SelectedSection({
-  section: { label, tokenIds, Panel },
+  section: { label, tokenIds, resetLabel, Panel },
 }: {
   readonly section: ThemeSection
 }) {
@@ -51,6 +51,7 @@ function SelectedSection({
   return (
     <InspectorPanel
       title={label}
+      resetLabel={resetLabel}
       isChanged={useDesign((design) => hasTokenEdits(design, tokenIds))}
       onReset={() => store.edit(resetTokens(tokenIds))}
     >
@@ -75,6 +76,7 @@ function SelectedComponent({ component, part }: FoundPart) {
 
 interface InspectorPanelProps {
   readonly title: string
+  readonly resetLabel?: string
   readonly isChanged: boolean
   readonly onReset: () => void
   readonly children: ReactNode
@@ -82,6 +84,7 @@ interface InspectorPanelProps {
 
 function InspectorPanel({
   title,
+  resetLabel = "Reset",
   isChanged,
   onReset,
   children,
@@ -101,7 +104,7 @@ function InspectorPanel({
           onClick={onReset}
         >
           <RotateCcwIcon data-icon="inline-start" />
-          Reset
+          {resetLabel}
         </ActionButton>
       </div>
       <div className="grid gap-6 p-4">{children}</div>

@@ -5,12 +5,11 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 import { ActionButton } from "@/editor/controls/action-button"
-import { SegmentedControl } from "@/editor/controls/segmented-control"
+import { ColorSchemeSwitch } from "@/editor/controls/color-scheme-switch"
 import { ExportDialog } from "@/editor/export/export-dialog"
 import { UndoButtons } from "@/editor/history/undo-buttons"
-import { useDesign, useView, useViewStore } from "@/editor/state/editor-context"
+import { useDesign } from "@/editor/state/editor-context"
 import { cn } from "@/lib/utils"
-import type { ColorScheme } from "@/preview/protocol"
 
 export function TopBar({ className }: { readonly className?: string }) {
   const name = useDesign((design) => design.name)
@@ -30,30 +29,13 @@ export function TopBar({ className }: { readonly className?: string }) {
       </p>
       <div className="flex items-center gap-4">
         <UndoButtons />
-        <ColorSchemeSwitch />
+        <ColorSchemeSwitch label="Colours of the preview" />
       </div>
       <div className="flex flex-1 basis-40 justify-end gap-2">
         <ShareButton />
         <ExportDialog />
       </div>
     </header>
-  )
-}
-
-const COLOR_SCHEMES = [
-  { id: "light", label: "Light" },
-  { id: "dark", label: "Dark" },
-] as const satisfies ReadonlyArray<{ id: ColorScheme; label: string }>
-
-function ColorSchemeSwitch() {
-  const viewStore = useViewStore()
-  return (
-    <SegmentedControl
-      label="Colours of the preview"
-      options={COLOR_SCHEMES}
-      value={useView(({ colorScheme }) => colorScheme)}
-      onChange={(colorScheme) => viewStore.setState({ colorScheme })}
-    />
   )
 }
 

@@ -5,6 +5,8 @@ import { readColor } from "@/domain/color/read-color"
 
 interface ColorTextFieldProps {
   readonly id: string
+  /** The id of text that describes the field. */
+  readonly descriptionId?: string
   readonly value: string
   /** Called with a complete colour, never with text that is half typed. */
   readonly onCommit: (value: string) => void
@@ -22,19 +24,26 @@ interface Draft {
  * until the field loses focus, because the start of a colour is often a colour
  * too: `#1e40` on the way to `#1e40af` is a see-through green.
  */
-export function ColorTextField({ id, value, onCommit }: ColorTextFieldProps) {
+export function ColorTextField({
+  id,
+  descriptionId,
+  value,
+  onCommit,
+}: ColorTextFieldProps) {
   const [latestDraft, setDraft] = useState<Draft | null>(null)
   const draft = latestDraft?.replaces === value ? latestDraft : null
   const problem = draft?.isFinished ? problemWith(draft.text) : null
   const problemId = `${id}-problem`
 
-  function finish(text: string) {
+  function finish(text: string, field: HTMLInputElement) {
     const color = readColor(text)
     if (color.ok) {
       setDraft(null)
       onCommit(formatColor(color.value))
+      endTyping(field)
     } else if (text.trim() === "") {
       setDraft(null)
+      endTyping(field)
     } else {
       setDraft({ text, replaces: value, isFinished: true })
     }
@@ -49,21 +58,25 @@ export function ColorTextField({ id, value, onCommit }: ColorTextFieldProps) {
         autoComplete="off"
         autoCapitalize="off"
         aria-invalid={problem !== null}
-        aria-describedby={problem === null ? undefined : problemId}
+        aria-describedby={problem === null ? descriptionId : problemId}
         className="font-mono text-xs text-ellipsis md:text-xs"
         onFocus={(event) => event.currentTarget.select()}
         onChange={(event) => {
-          const text = event.currentTarget.value
-          if (isPaste(event.nativeEvent)) finish(text)
+          const field = event.currentTarget
+          const text = field.value
+          if (isPaste(event.nativeEvent)) finish(text, field)
           else setDraft({ text, replaces: value, isFinished: false })
         }}
-        onBlur={() => {
-          if (draft) finish(draft.text)
+        onBlur={({ currentTarget }) => {
+          if (draft) finish(draft.text, currentTarget)
         }}
-        onKeyDown={(event) => {
+        onKeyDown={({ key, currentTarget }) => {
           if (!draft) return
-          if (event.key === "Enter") finish(draft.text)
-          if (event.key === "Escape") setDraft(null)
+          if (key === "Enter") finish(draft.text, currentTarget)
+          if (key === "Escape") {
+            setDraft(null)
+            endTyping(currentTarget)
+          }
         }}
       />
       {problem !== null && (
@@ -82,6 +95,14 @@ export function ColorTextField({ id, value, onCommit }: ColorTextFieldProps) {
 function problemWith(text: string): string | null {
   const color = readColor(text)
   return color.ok ? null : color.error.message
+}
+
+/**
+ * Says what the browser says when someone leaves a field: the text is no longer
+ * half typed. From then on, the undo keys are for the design.
+ */
+function endTyping(field: HTMLInputElement) {
+  field.dispatchEvent(new Event("change", { bubbles: true }))
 }
 
 /** A pasted colour is complete, so there is no need to wait for Enter. */

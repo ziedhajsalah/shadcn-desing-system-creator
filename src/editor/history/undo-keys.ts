@@ -2,6 +2,9 @@
 const TEXT_FIELD =
   "textarea, [contenteditable], input:not([type=range], [type=color], [type=checkbox], [type=radio], [type=button])"
 
+/** What covers the design. The popover of a colour picker lies next to it. */
+const MODAL = "[role=dialog]:not([data-slot=popover-content])"
+
 interface UndoActions {
   readonly undo: () => void
   readonly redo: () => void
@@ -42,7 +45,7 @@ export function listenForUndoKeys(
     const focused = page.document.activeElement
     const isTyping = focused === typedIn && focused?.matches(TEXT_FIELD)
     // An open dialog covers the design, so nobody would see what changes.
-    if (isTyping || focused?.closest("[role=dialog]")) return
+    if (isTyping || focused?.closest(MODAL)) return
 
     // Also when there is nothing to undo. The browser would otherwise take back
     // typing in a field that was left long ago.

@@ -10,6 +10,8 @@ export interface ThemeSection {
    * as changed and to reset it. A colour counts in both light and dark.
    */
   readonly tokenIds: ReadonlyArray<TokenId>
+  /** What the reset button says, if "Reset" is not clear enough. */
+  readonly resetLabel?: string
   /** The controls. The editor adds the title and the reset button. */
   readonly Panel: ComponentType
 }
