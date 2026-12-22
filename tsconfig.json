@@ -1,5 +1,11 @@
 {
   "include": ["**/*.ts", "**/*.tsx"],
+  // shadcn's files as they are in its repository. Their imports only work there.
+  "exclude": [
+    "node_modules",
+    "src/catalog/*/upstream",
+    "src/catalog/*/sources"
+  ],
   "compilerOptions": {
     "target": "ES2022",
     "jsx": "react-jsx",
