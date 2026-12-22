@@ -42,7 +42,9 @@ export function listenForUndoKeys(
     const focused = page.document.activeElement
     const isTyping = focused === typedIn && focused?.matches(TEXT_FIELD)
     // An open dialog covers the design, so nobody would see what changes.
-    if (isTyping || focused?.closest("[role=dialog]")) return
+    if (isTyping || focused?.closest("[role=dialog], [role=alertdialog]")) {
+      return
+    }
 
     // Also when there is nothing to undo. The browser would otherwise take back
     // typing in a field that was left long ago.

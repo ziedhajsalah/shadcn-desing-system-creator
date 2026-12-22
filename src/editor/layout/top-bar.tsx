@@ -8,26 +8,19 @@ import { ActionButton } from "@/editor/controls/action-button"
 import { SegmentedControl } from "@/editor/controls/segmented-control"
 import { ExportDialog } from "@/editor/export/export-dialog"
 import { UndoButtons } from "@/editor/history/undo-buttons"
-import { useDesign, useView, useViewStore } from "@/editor/state/editor-context"
-import { cn } from "@/lib/utils"
+import { DesignMenu } from "@/editor/saving/design-menu"
+import { SaveStatus } from "@/editor/saving/save-status"
+import { useView, useViewStore } from "@/editor/state/editor-context"
 import type { ColorScheme } from "@/preview/protocol"
 
-export function TopBar({ className }: { readonly className?: string }) {
-  const name = useDesign((design) => design.name)
+export function TopBar() {
   return (
-    <header
-      className={cn(
-        "flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b px-3 py-2",
-        className
-      )}
-    >
+    <header className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2 border-b px-3 py-2">
       <h1 className="sr-only">Editor</h1>
-      <p
-        className="max-w-full min-w-0 flex-1 basis-40 truncate px-2 text-sm font-medium"
-        title={name}
-      >
-        {name}
-      </p>
+      <div className="flex max-w-full min-w-0 flex-1 basis-40 items-center gap-1.5">
+        <DesignMenu />
+        <SaveStatus />
+      </div>
       <div className="flex items-center gap-4">
         <UndoButtons />
         <ColorSchemeSwitch />

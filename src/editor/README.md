@@ -1,16 +1,22 @@
 The editor screen: store, panels and controls.
 May depend on `domain`, `properties`, `catalog` and `components`. Uses the preview and storage through interfaces only.
 
-`routes/editor.tsx` creates the design store and the compiler, and gives them to `Editor`.
+`routes/editor.tsx` creates the compiler, and gives it to `DesignEditor` with the repository and the id from the address. `DesignEditor` opens the design, creates its store and shows the `Editor`, or the reason why the design cannot be opened.
 
 - `state/` holds the design with its undo history (`createDesignStore`), what the editor shows (`createViewStore`), and the hooks to read and change both.
 - `theme/` has the theme sections, `rules/` the panel for components, `controls/` the controls they share.
 - `layout/` has the top bar, the list on the left and the panel on the right.
+- `saving/` opens and saves designs. It has the menu at the name and the messages when saving fails.
 - `history/` has the undo buttons and keys.
 - `preview/` compiles the design after each edit, shows it in the iframe, and reports classes that do not work.
 - `export/` has the dialog with the install command.
 
-On the dev server, `/editor#<payload>` opens the design in a link's payload. Browser tests do this with `openEditor` from `e2e/support/editor.ts`.
+## The address
+
+- `/editor?design=<id>` opens a saved design.
+- `/editor?style=<style>` starts a new design. It gets an id at once, but is only stored when someone edits it.
+- `/editor` opens the design that was edited last. If there is none, it starts a new one.
+- `/editor#<payload>` starts a new design from a link, so it never overwrites a saved one. This works on the dev server only. Browser tests do it with `openEditor` from `e2e/support/editor.ts`.
 
 ## Add a theme section
 
@@ -60,6 +66,13 @@ For a text field, end the group in `onBlur`. A native colour input says that it 
 
 For a change to more than one value, call `useDesignStore().edit(change)` with a function from the old design to the new one. `domain/edit-design.ts` has the usual ones.
 
-## Load and save designs
+## How a design is saved
 
-`createDesignStore(design, getCatalog)` starts from any design. `store.subscribe(({ design }) => …)` runs after every change of the design, also after undo, and many times during a drag.
+`createAutosave` in `saving/` saves at most twice a second while the design changes. `saveWithPage` also saves when the page closes or goes to the background, and makes the browser ask first if that fails.
+
+A tab never overwrites a version that it has not seen:
+
+- When someone comes back to a tab without unsaved edits, it takes over the newest version. That is one undo step.
+- When both tabs have edits, the second one stops saving and says so. The person can save a copy or go on with the other version.
+
+`createDesignStore(design, getCatalog)` starts from any design. `store.subscribe(({ design }) => …)` runs after every change of the design, also after undo, and many times during a drag. `useSaving()` gives the id of the design, the repository and the autosave.

@@ -4,6 +4,7 @@ import { currentCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
 import { navItem, openEditor } from "./support/editor"
 import { watchRenders } from "./support/rendered-components"
+import { chooseInMenu } from "./support/saved-designs"
 
 const unedited = createDesign(currentCatalog, "nova", "Test")
 
@@ -90,6 +91,11 @@ test("the keys do nothing behind an open dialog", async ({ page }) => {
   await radiusSlider.press("ArrowRight")
   await page.getByRole("button", { name: "Export" }).click()
   await expect(page.getByRole("dialog")).toBeVisible()
+  await page.keyboard.press("Control+z")
+  await page.keyboard.press("Escape")
+
+  await chooseInMenu(page, "Delete this design…")
+  await expect(page.getByRole("alertdialog")).toBeVisible()
   await page.keyboard.press("Control+z")
   await page.keyboard.press("Escape")
 
