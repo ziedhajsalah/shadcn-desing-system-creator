@@ -22,7 +22,7 @@ export interface Editor {
  * preview and Tailwind on the first visit. With other programs running, that can
  * take longer than the usual 5 seconds.
  */
-const FIRST_LOAD = 30_000
+export const FIRST_LOAD = 30_000
 
 /**
  * Opens the editor and waits until the preview shows the design: the one given,
