@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest"
-import { toPixels, toRange, toRem } from "@/domain/pixels"
+import { toPixels, toRem } from "@/domain/pixels"
 
 describe("toPixels", () => {
   it.each([
@@ -35,23 +35,5 @@ describe("toRem", () => {
       const pixels = hundredths / 100
       expect(toPixels(toRem(pixels))).toBe(pixels)
     }
-  })
-})
-
-describe("toRange", () => {
-  const range = { min: 3, max: 6, step: 0.25 }
-
-  it.each([
-    [4.25, 4.25],
-    [4.123456, 4.12],
-    [3, 3],
-    [6, 6],
-    [2.99, 3],
-    [-5, 3],
-    [6.01, 6],
-    [1e9, 6],
-    [Infinity, 6],
-  ])("turns %f into %f", (pixels, expected) => {
-    expect(toRange(pixels, range)).toBe(expected)
   })
 })

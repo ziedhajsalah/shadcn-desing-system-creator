@@ -2,7 +2,12 @@ import { expect, test } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
 import type { DesignSystem } from "@/domain/design-schema"
-import { countCompiles, openEditor, openEditorAt } from "./support/editor"
+import {
+  countCompiles,
+  FIRST_LOAD,
+  openEditor,
+  openEditorAt,
+} from "./support/editor"
 
 const unedited = createDesign(currentCatalog, "nova", "Test")
 
@@ -68,7 +73,9 @@ test.describe("isolation", () => {
     )
     await page.goto(otherSite)
     const preview = page.frameLocator("iframe")
-    await expect(preview.getByRole("heading", { level: 1 })).toBeAttached()
+    await expect(preview.getByRole("heading", { level: 1 })).toBeAttached({
+      timeout: FIRST_LOAD,
+    })
     await page.waitForTimeout(500)
 
     await expect(preview.locator("html")).not.toHaveClass("dark")

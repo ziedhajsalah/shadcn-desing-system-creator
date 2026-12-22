@@ -22,17 +22,3 @@ export function toRem(pixels: number): string {
   // Six decimals are exact for every hundredth of a pixel.
   return `${Number((pixels / PIXELS_PER_REM).toFixed(6))}rem`
 }
-
-/** The lengths that a control offers, in pixels. */
-export interface PixelRange {
-  readonly min: number
-  readonly max: number
-  /** The distance between two positions of a slider. */
-  readonly step: number
-}
-
-/** The nearest length in the range, in whole hundredths of a pixel. */
-export function toRange(pixels: number, { min, max }: PixelRange): number {
-  const rounded = Math.round(pixels * 100) / 100
-  return Math.min(Math.max(rounded, min), max)
-}

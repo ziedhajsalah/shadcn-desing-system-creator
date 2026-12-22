@@ -1,7 +1,7 @@
-import { useState } from "react"
 import { Input } from "@/components/ui/input"
 import { formatColor } from "@/domain/color/format-color"
 import { readColor } from "@/domain/color/read-color"
+import { useTextDraft } from "@/editor/controls/use-text-draft"
 
 interface ColorTextFieldProps {
   readonly id: string
@@ -10,13 +10,6 @@ interface ColorTextFieldProps {
   readonly value: string
   /** Called with a complete colour, never with text that is half typed. */
   readonly onCommit: (value: string) => void
-}
-
-interface Draft {
-  readonly text: string
-  /** The value it was typed over. If that changes, the draft is out of date. */
-  readonly replaces: string
-  readonly isFinished: boolean
 }
 
 /**
@@ -30,71 +23,53 @@ export function ColorTextField({
   value,
   onCommit,
 }: ColorTextFieldProps) {
-  const [latestDraft, setDraft] = useState<Draft | null>(null)
-  const draft = latestDraft?.replaces === value ? latestDraft : null
-  const problem = draft?.isFinished ? problemWith(draft.text) : null
+  const draft = useTextDraft({
+    text: value,
+    read: readColor,
+    onCommit: (color) => onCommit(formatColor(color)),
+  })
   const problemId = `${id}-problem`
 
-  function finish(text: string, field: HTMLInputElement) {
-    const color = readColor(text)
-    if (color.ok) {
-      setDraft(null)
-      onCommit(formatColor(color.value))
-      endTyping(field)
-    } else if (text.trim() === "") {
-      setDraft(null)
-      endTyping(field)
-    } else {
-      setDraft({ text, replaces: value, isFinished: true })
-    }
+  function finish(field: HTMLInputElement, text?: string) {
+    if (draft.finish(text)) endTyping(field)
   }
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-1.5">
       <Input
         id={id}
-        value={draft?.text ?? value}
+        value={draft.text}
         spellCheck={false}
         autoComplete="off"
         autoCapitalize="off"
-        aria-invalid={problem !== null}
-        aria-describedby={problem === null ? descriptionId : problemId}
+        aria-invalid={draft.problem !== null}
+        aria-describedby={draft.problem === null ? descriptionId : problemId}
         className="font-mono text-xs text-ellipsis md:text-xs"
         onFocus={(event) => event.currentTarget.select()}
-        onChange={(event) => {
-          const field = event.currentTarget
-          const text = field.value
-          if (isPaste(event.nativeEvent)) finish(text, field)
-          else setDraft({ text, replaces: value, isFinished: false })
+        onChange={({ currentTarget, nativeEvent }) => {
+          if (isPaste(nativeEvent)) finish(currentTarget, currentTarget.value)
+          else draft.type(currentTarget.value)
         }}
-        onBlur={({ currentTarget }) => {
-          if (draft) finish(draft.text, currentTarget)
-        }}
+        onBlur={() => draft.finish()}
         onKeyDown={({ key, currentTarget }) => {
-          if (!draft) return
-          if (key === "Enter") finish(draft.text, currentTarget)
+          if (key === "Enter") finish(currentTarget)
           if (key === "Escape") {
-            setDraft(null)
+            draft.cancel()
             endTyping(currentTarget)
           }
         }}
       />
-      {problem !== null && (
+      {draft.problem !== null && (
         <p
           id={problemId}
           role="alert"
           className="text-xs wrap-anywhere text-destructive"
         >
-          {problem}
+          {draft.problem}
         </p>
       )}
     </div>
   )
-}
-
-function problemWith(text: string): string | null {
-  const color = readColor(text)
-  return color.ok ? null : color.error.message
 }
 
 /**

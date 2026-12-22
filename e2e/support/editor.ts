@@ -22,7 +22,7 @@ export interface Editor {
  * preview and Tailwind on the first visit. With other programs running, that can
  * take longer than the usual 5 seconds.
  */
-const FIRST_LOAD = 30_000
+export const FIRST_LOAD = 30_000
 
 /**
  * Opens the editor and waits until the preview shows the design: the one given,
@@ -71,6 +71,17 @@ export async function openEditorAt(
   const editor = await openEditor(page, design)
   await editor.select(item)
   return editor
+}
+
+/**
+ * Closes an open list with Escape. A list shows its options a moment before it
+ * listens to keys, so this waits until one of them has the focus.
+ */
+export async function closeList(page: Page): Promise<void> {
+  const options = page.getByRole("option")
+  await expect(options.and(page.locator(":focus"))).toHaveCount(1)
+  await page.keyboard.press("Escape")
+  await expect(options).toHaveCount(0)
 }
 
 /** An item on the left. Its name ends with "changed" when it has a dot. */

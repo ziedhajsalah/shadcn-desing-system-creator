@@ -5,10 +5,10 @@ May depend on `domain`, `properties`, `catalog` and `components`. Uses the previ
 
 - `state/` holds the design with its undo history (`createDesignStore`), what the editor shows (`createViewStore`), and the hooks to read and change both.
 - `theme/` has the theme sections, `rules/` the panel for components, `controls/` the controls they share.
-- `color/` has `ColorField`, which edits any one colour with a picker and as text.
+- `color/` has `ColorField`, which edits any one colour with a picker and as text. `shadow/` has the parts of the shadow panel.
 - `layout/` has the top bar, the list on the left and the panel on the right.
 - `history/` has the undo buttons and keys.
-- `preview/` compiles the design after each edit, shows it in the iframe, and reports classes that do not work.
+- `preview/` compiles the design after each edit, shows it in the iframe, and reports classes that do not work. Fonts that did not load are in the view store (`failedFonts`), and the Fonts section says so.
 - `export/` has the dialog with the install command.
 
 On the dev server, `/editor#<payload>` opens the design in a link's payload. Browser tests do this with `openEditor` from `e2e/support/editor.ts`.
@@ -21,7 +21,7 @@ Add a file in `theme/`, and a line in `theme/theme-sections.ts`:
 export const shadows: ThemeSection = {
   id: "shadows",
   label: "Shadows",
-  tokenIds: ["shadow-sm", "shadow-md", "shadow-lg", "shadow-xl"],
+  tokenIds: SHADOW_TOKEN_IDS,
   Panel: ShadowsPanel,
 }
 ```
