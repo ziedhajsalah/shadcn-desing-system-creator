@@ -534,5 +534,189 @@ export const catalog: Catalog = {
         "selected"
       ]
     }
+  ],
+  "fonts": [
+    {
+      "id": "geist",
+      "label": "Geist",
+      "type": "sans",
+      "value": "'Geist Variable', sans-serif",
+      "packageName": "@fontsource-variable/geist"
+    },
+    {
+      "id": "inter",
+      "label": "Inter",
+      "type": "sans",
+      "value": "'Inter Variable', sans-serif",
+      "packageName": "@fontsource-variable/inter"
+    },
+    {
+      "id": "noto-sans",
+      "label": "Noto Sans",
+      "type": "sans",
+      "value": "'Noto Sans Variable', sans-serif",
+      "packageName": "@fontsource-variable/noto-sans"
+    },
+    {
+      "id": "nunito-sans",
+      "label": "Nunito Sans",
+      "type": "sans",
+      "value": "'Nunito Sans Variable', sans-serif",
+      "packageName": "@fontsource-variable/nunito-sans"
+    },
+    {
+      "id": "figtree",
+      "label": "Figtree",
+      "type": "sans",
+      "value": "'Figtree Variable', sans-serif",
+      "packageName": "@fontsource-variable/figtree"
+    },
+    {
+      "id": "roboto",
+      "label": "Roboto",
+      "type": "sans",
+      "value": "'Roboto Variable', sans-serif",
+      "packageName": "@fontsource-variable/roboto"
+    },
+    {
+      "id": "raleway",
+      "label": "Raleway",
+      "type": "sans",
+      "value": "'Raleway Variable', sans-serif",
+      "packageName": "@fontsource-variable/raleway"
+    },
+    {
+      "id": "dm-sans",
+      "label": "DM Sans",
+      "type": "sans",
+      "value": "'DM Sans Variable', sans-serif",
+      "packageName": "@fontsource-variable/dm-sans"
+    },
+    {
+      "id": "public-sans",
+      "label": "Public Sans",
+      "type": "sans",
+      "value": "'Public Sans Variable', sans-serif",
+      "packageName": "@fontsource-variable/public-sans"
+    },
+    {
+      "id": "outfit",
+      "label": "Outfit",
+      "type": "sans",
+      "value": "'Outfit Variable', sans-serif",
+      "packageName": "@fontsource-variable/outfit"
+    },
+    {
+      "id": "oxanium",
+      "label": "Oxanium",
+      "type": "sans",
+      "value": "'Oxanium Variable', sans-serif",
+      "packageName": "@fontsource-variable/oxanium"
+    },
+    {
+      "id": "manrope",
+      "label": "Manrope",
+      "type": "sans",
+      "value": "'Manrope Variable', sans-serif",
+      "packageName": "@fontsource-variable/manrope"
+    },
+    {
+      "id": "space-grotesk",
+      "label": "Space Grotesk",
+      "type": "sans",
+      "value": "'Space Grotesk Variable', sans-serif",
+      "packageName": "@fontsource-variable/space-grotesk"
+    },
+    {
+      "id": "montserrat",
+      "label": "Montserrat",
+      "type": "sans",
+      "value": "'Montserrat Variable', sans-serif",
+      "packageName": "@fontsource-variable/montserrat"
+    },
+    {
+      "id": "ibm-plex-sans",
+      "label": "IBM Plex Sans",
+      "type": "sans",
+      "value": "'IBM Plex Sans Variable', sans-serif",
+      "packageName": "@fontsource-variable/ibm-plex-sans"
+    },
+    {
+      "id": "source-sans-3",
+      "label": "Source Sans 3",
+      "type": "sans",
+      "value": "'Source Sans 3 Variable', sans-serif",
+      "packageName": "@fontsource-variable/source-sans-3"
+    },
+    {
+      "id": "instrument-sans",
+      "label": "Instrument Sans",
+      "type": "sans",
+      "value": "'Instrument Sans Variable', sans-serif",
+      "packageName": "@fontsource-variable/instrument-sans"
+    },
+    {
+      "id": "jetbrains-mono",
+      "label": "JetBrains Mono",
+      "type": "mono",
+      "value": "'JetBrains Mono Variable', monospace",
+      "packageName": "@fontsource-variable/jetbrains-mono"
+    },
+    {
+      "id": "geist-mono",
+      "label": "Geist Mono",
+      "type": "mono",
+      "value": "'Geist Mono Variable', monospace",
+      "packageName": "@fontsource-variable/geist-mono"
+    },
+    {
+      "id": "noto-serif",
+      "label": "Noto Serif",
+      "type": "serif",
+      "value": "'Noto Serif Variable', serif",
+      "packageName": "@fontsource-variable/noto-serif"
+    },
+    {
+      "id": "roboto-slab",
+      "label": "Roboto Slab",
+      "type": "serif",
+      "value": "'Roboto Slab Variable', serif",
+      "packageName": "@fontsource-variable/roboto-slab"
+    },
+    {
+      "id": "merriweather",
+      "label": "Merriweather",
+      "type": "serif",
+      "value": "'Merriweather Variable', serif",
+      "packageName": "@fontsource-variable/merriweather"
+    },
+    {
+      "id": "lora",
+      "label": "Lora",
+      "type": "serif",
+      "value": "'Lora Variable', serif",
+      "packageName": "@fontsource-variable/lora"
+    },
+    {
+      "id": "playfair-display",
+      "label": "Playfair Display",
+      "type": "serif",
+      "value": "'Playfair Display Variable', serif",
+      "packageName": "@fontsource-variable/playfair-display"
+    },
+    {
+      "id": "eb-garamond",
+      "label": "EB Garamond",
+      "type": "serif",
+      "value": "'EB Garamond Variable', serif",
+      "packageName": "@fontsource-variable/eb-garamond"
+    },
+    {
+      "id": "instrument-serif",
+      "label": "Instrument Serif",
+      "type": "serif",
+      "value": "'Instrument Serif', serif",
+      "packageName": "@fontsource/instrument-serif"
+    }
   ]
 }

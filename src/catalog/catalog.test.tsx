@@ -7,7 +7,8 @@ import { Button } from "@/catalog/2026-12/preview/button"
 import { Checkbox } from "@/catalog/2026-12/preview/checkbox"
 import { Tabs, TabsList } from "@/catalog/2026-12/preview/tabs"
 import { getComponentSources } from "@/catalog/sources.server"
-import type { StateId } from "@/domain/catalog"
+import type { FontTokenId, StateId } from "@/domain/catalog"
+import { readFontChoice } from "@/domain/font-choice"
 
 describe("getCatalog", () => {
   it("finds a catalog by its version", () => {
@@ -31,7 +32,7 @@ describe("getComponentSources", () => {
 })
 
 describe("the current catalog", () => {
-  const { components, styles } = currentCatalog
+  const { components, styles, fonts } = currentCatalog
   const parts = components.flatMap((component) => component.parts)
 
   it.each(styles)("has one rule for each part in $label", ({ rules }) => {
@@ -63,6 +64,28 @@ describe("the current catalog", () => {
       expect(component.states).toEqual(expect.arrayContaining(used))
     }
   )
+
+  it("tells its fonts apart by id, label and value", () => {
+    expect(fonts).toHaveLength(26)
+    for (const key of ["id", "label", "value"] as const) {
+      expect(new Set(fonts.map((font) => font[key])).size, key).toBe(26)
+    }
+  })
+
+  it.each(styles)("knows the fonts $label starts with", ({ tokens }) => {
+    const read = (id: FontTokenId) => readFontChoice(tokens.shared[id], fonts)
+
+    expect(read("font-sans").kind).toBe("catalog")
+    expect(read("font-heading").kind).not.toBe("other")
+  })
+
+  it("starts Nova with system fonts for code", () => {
+    const nova = styles.find(({ id }) => id === "nova")
+
+    expect(
+      readFontChoice(nova?.tokens.shared["font-mono"] ?? "", fonts)
+    ).toEqual({ kind: "other" })
+  })
 
   it("labels parts by what they are", () => {
     expect(parts).toContainEqual({
