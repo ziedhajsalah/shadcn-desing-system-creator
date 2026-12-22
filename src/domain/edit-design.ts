@@ -37,6 +37,11 @@ export function setRule(id: RuleId, classes: string): DesignChange {
   return (design) => ({ ...design, rules: { ...design.rules, [id]: classes } })
 }
 
+/** Takes a name that `readDesignName` has accepted. */
+export function rename(name: string): DesignChange {
+  return (design) => ({ ...design, name })
+}
+
 /** Gives these variables their starting value: a colour in light and in dark. */
 export function resetTokens(ids: ReadonlyArray<TokenId>): DesignChange {
   return (design) => ({

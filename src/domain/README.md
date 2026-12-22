@@ -8,6 +8,7 @@ May depend on small pure libraries only. No React and no other `src` folder (ESL
 - `color/readColor` turns text from people or links into a colour, and `color/formatColor` writes it back. A theme stores only what `formatColor` wrote.
 - `color/findLowContrast` lists the text of a theme that is hard to read. `color/contrast-pairs.ts` says which colours it compares.
 - `edit-design` has the changes that the editor makes, as functions from a design to the next one, and tells which variables and rules are edited.
+- `design-name` checks a name that someone typed, and finds a name for a new design that is not taken.
 - `pixels` turns CSS lengths into pixels and back, and keeps them in a range.
 - `readFontChoice` says which of the catalog's fonts the value of a font variable is, or that a heading font follows the body font.
 - `link/packDesign` and `link/unpackDesign` turn a design into the text of a link and back, in the browser and on the server. Unpacking ends with `parseDesign`, so the same warning applies.
