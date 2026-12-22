@@ -107,6 +107,7 @@ export function TrialEditor({
           tokens={tokens}
           componentCss={css}
           colorScheme={colorScheme}
+          view="component"
         />
       </div>
     </main>

@@ -2,12 +2,14 @@ import { useEffect, useRef, useState } from "react"
 import type { ThemeTokens } from "@/domain/catalog"
 import { connectToPreview } from "@/preview/protocol"
 import type { ColorScheme, EditorMessage } from "@/preview/protocol"
+import type { PreviewViewId } from "@/preview/views"
 
 interface PreviewFrameProps {
   readonly tokens: ThemeTokens
   /** Null while there is nothing to show yet. */
   readonly componentCss: string | null
   readonly colorScheme: ColorScheme
+  readonly view: PreviewViewId
 }
 
 /** Shows the design in an iframe, so its theme cannot affect the editor. */
@@ -15,6 +17,7 @@ export function PreviewFrame({
   tokens,
   componentCss,
   colorScheme,
+  view,
 }: PreviewFrameProps) {
   const frame = useRef<HTMLIFrameElement>(null)
   const [preview, setPreview] = useState<ReadyPreview | null>(null)
@@ -38,6 +41,10 @@ export function PreviewFrame({
   useEffect(() => {
     preview?.send({ type: "color-scheme", scheme: colorScheme })
   }, [preview, colorScheme])
+
+  useEffect(() => {
+    preview?.send({ type: "view", view })
+  }, [preview, view])
 
   useEffect(() => {
     if (componentCss === null) return

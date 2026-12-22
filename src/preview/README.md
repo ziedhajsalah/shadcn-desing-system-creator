@@ -2,6 +2,7 @@ The page inside the preview iframe, and the web worker that compiles its CSS.
 May depend on `domain`, `catalog` and `components`, not on `editor`.
 
 - `preview-compiler.ts` is the interface the editor uses: a design goes in, the CSS of its components comes out.
+- `views.ts` lists what the preview can show: the components, or an example page.
 - `protocol.ts` has the messages between the editor and the iframe.
 - `theme.css` is the theme of a shadcn project. The page and the compiler both use it.
 - `compiler/` implements the interface with Tailwind in a web worker. Only the rules and the shadows need it.

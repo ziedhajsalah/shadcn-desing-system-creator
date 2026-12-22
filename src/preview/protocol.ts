@@ -1,4 +1,5 @@
 import type { ThemeTokens } from "@/domain/catalog"
+import type { PreviewViewId } from "@/preview/views"
 
 /** The messages between the editor and the preview page in its iframe. */
 
@@ -9,6 +10,7 @@ export type EditorMessage =
   | { readonly type: "theme"; readonly tokens: ThemeTokens }
   | { readonly type: "component-css"; readonly css: string }
   | { readonly type: "color-scheme"; readonly scheme: ColorScheme }
+  | { readonly type: "view"; readonly view: PreviewViewId }
 
 export type PreviewMessage =
   /** The page has loaded. It shows nothing until it gets every message above. */
