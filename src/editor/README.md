@@ -5,6 +5,7 @@ May depend on `domain`, `properties`, `catalog` and `components`. Uses the previ
 
 - `state/` holds the design with its undo history (`createDesignStore`), what the editor shows (`createViewStore`), and the hooks to read and change both.
 - `theme/` has the theme sections, `rules/` the panel for components, `controls/` the controls they share.
+- `color/` has the colour field and its picker, `shadow/` the parts of the shadow panel.
 - `layout/` has the top bar, the list on the left and the panel on the right.
 - `history/` has the undo buttons and keys.
 - `preview/` compiles the design after each edit, shows it in the iframe, and reports classes that do not work.
@@ -20,7 +21,7 @@ Add a file in `theme/`, and a line in `theme/theme-sections.ts`:
 export const shadows: ThemeSection = {
   id: "shadows",
   label: "Shadows",
-  tokenIds: ["shadow-sm", "shadow-md", "shadow-lg", "shadow-xl"],
+  tokenIds: SHADOW_TOKEN_IDS,
   Panel: ShadowsPanel,
 }
 ```

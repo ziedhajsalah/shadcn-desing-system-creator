@@ -2,6 +2,8 @@ import { currentCatalog } from "@/catalog"
 import type { RuleId } from "@/domain/catalog"
 import { createDesign } from "@/domain/create-design"
 import type { DesignSystem } from "@/domain/design-schema"
+import { formatShadow } from "@/domain/shadow/format-shadow"
+import { readShadow } from "@/domain/shadow/read-shadow"
 import { startingStyle } from "@/domain/starting-style"
 
 /**
@@ -17,7 +19,10 @@ export const edited: DesignSystem = {
     shared: {
       radius: "1.25rem",
       spacing: "0.3125rem",
-      "shadow-md": "4px 4px 0 0 rgb(255 0 0)",
+      "shadow-sm": shadow("0 1px 3px #0f08, 0 2px 6px -1px #00f4"),
+      "shadow-md": shadow("4px 4px 0 rgb(255 0 0 / 40%)"),
+      "shadow-lg": shadow("inset 0 2px 4px #0003, -3px 10px 15px -3px #0004"),
+      "shadow-xl": shadow("none"),
     },
     light: { primary: "oklch(0.6 0.2 30)" },
     dark: { primary: "oklch(0.8 0.1 200)" },
@@ -25,6 +30,17 @@ export const edited: DesignSystem = {
   rules: {
     "cn-button": addTo("cn-button", "border-2 font-semibold tracking-wide"),
     "cn-button-variant-default": "bg-primary/90 text-background shadow-md",
+    "cn-button-variant-outline": addTo(
+      "cn-button-variant-outline",
+      "shadow-sm"
+    ),
+    "cn-button-variant-secondary": addTo(
+      "cn-button-variant-secondary",
+      "shadow-lg shadow-red-500 hover:shadow-md"
+    ),
+    // No shadow, but still a ring when it has the focus.
+    "cn-button-variant-ghost": addTo("cn-button-variant-ghost", "shadow-xl"),
+    "cn-button-variant-link": addTo("cn-button-variant-link", "shadow-sm/50"),
     "cn-button-size-default": "h-11 gap-2 px-6",
   },
 }
@@ -79,4 +95,11 @@ export const overlapping: DesignSystem = {
 export function addTo(ruleId: RuleId, ...classes: Array<string>): string {
   const { rules } = startingStyle(unedited, currentCatalog)
   return [rules[ruleId], ...classes].join(" ")
+}
+
+/** A shadow as the editor writes it into a design. */
+function shadow(text: string): string {
+  const result = readShadow(text)
+  if (!result.ok) throw new Error(result.error.message)
+  return formatShadow(result.value)
 }

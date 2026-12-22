@@ -5,7 +5,7 @@ import type { EditableValue } from "@/editor/state/use-editable-value"
 interface ResetValueButtonProps {
   /** What it resets, such as "Radius". */
   readonly label: string
-  readonly editable: EditableValue
+  readonly editable: Pick<EditableValue, "isChanged" | "reset">
   /** The id of the control that shows the value. */
   readonly controlId: string
 }
