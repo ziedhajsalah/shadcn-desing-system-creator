@@ -29,7 +29,8 @@ export function CopyButton({ label, text }: CopyButtonProps) {
   }
 
   return (
-    <div className="flex items-center gap-3">
+    <div className="ml-auto flex flex-wrap items-center justify-end gap-x-3 gap-y-1">
+      <span role="status">{MESSAGES[state]}</span>
       <Button size="sm" onClick={copy}>
         {state === "copied" ? (
           <CheckIcon data-icon="inline-start" />
@@ -38,7 +39,6 @@ export function CopyButton({ label, text }: CopyButtonProps) {
         )}
         {label}
       </Button>
-      <span role="status">{MESSAGES[state]}</span>
     </div>
   )
 }

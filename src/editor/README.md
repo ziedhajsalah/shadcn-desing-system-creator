@@ -10,7 +10,7 @@ May depend on `domain`, `properties`, `catalog` and `components`. Uses the previ
 - `saving/` opens and saves designs. It has the menu at the name and the messages when saving fails.
 - `history/` has the undo buttons and keys.
 - `preview/` compiles the design after each edit, shows it in the iframe, and reports classes that do not work. Fonts that did not load are in the view store (`failedFonts`), and the Fonts section says so.
-- `export/` has the dialog with the install command.
+- `export/` has the dialog with a tab for each output: the install command, and the theme as CSS to paste.
 
 ## The address
 
@@ -66,6 +66,20 @@ For a text field, end the group in `onBlur`. A native colour input says that it 
 ```
 
 For a change to more than one value, call `useDesignStore().edit(change)` with a function from the old design to the new one. `domain/edit-design.ts` has the usual ones.
+
+## Add an output to the export dialog
+
+Add a file in `export/`, and a line in `export/export-outputs.ts`:
+
+```tsx
+export const zipOutput: ExportOutput = {
+  id: "zip",
+  label: "Zip",
+  Panel: ZipOutput,
+}
+```
+
+`Panel` only exists while its tab is open. `CopyField` shows a text with its copy button. When an output lacks something that the design has, say so with `LeftOutNotice` before the text to copy, and open the tab that has it with the panel's `showOutput(id)`.
 
 ## How a design is saved
 
