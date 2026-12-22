@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
-import { navItem, openEditor } from "./support/editor"
+import { closeList, navItem, openEditor } from "./support/editor"
 
 test("lists what can be edited, and shows its controls", async ({ page }) => {
   const { select } = await openEditor(page)
@@ -75,7 +75,7 @@ test("a dot marks what differs from the starting style", async ({ page }) => {
   await expect(
     page.getByRole("option").filter({ hasText: "changed" })
   ).toHaveText("Triggerchanged")
-  await page.keyboard.press("Escape")
+  await closeList(page)
 
   // Back at the start by hand is the same as never changed.
   await select("Radius and spacing")

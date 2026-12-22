@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
-import { countCompiles, navItem, openEditor } from "./support/editor"
+import { closeList, countCompiles, navItem, openEditor } from "./support/editor"
 import {
   findFont,
   fontsReady,
@@ -70,8 +70,7 @@ test("looking at the fonts does not download them", async ({ page }) => {
     await page.evaluate(async () => {
       await document.fonts.ready
     })
-    await page.keyboard.press("Escape")
-    await expect(options).toHaveCount(0)
+    await closeList(page)
   }
   await fontsReady(preview)
 
@@ -91,7 +90,7 @@ test("the lists have the fonts by type", async ({ page }) => {
     const group = page.getByRole("group", { name: type, exact: true })
     await expect(group.getByRole("option")).toHaveCount(count)
   }
-  await page.keyboard.press("Escape")
+  await closeList(page)
 
   await selectFor(page, "Code").click()
   await expect(page.getByRole("option")).toHaveText([
@@ -190,7 +189,7 @@ test("a font that is not in the list is shown and kept", async ({ page }) => {
 
   await body.click()
   await expect(page.getByRole("option", { selected: true })).toHaveText(other)
-  await page.keyboard.press("Escape")
+  await closeList(page)
   await expect(chosen(page, "Body")).toHaveText(other)
   const undo = page.getByRole("button", { name: "Undo" })
   await expect(undo).toHaveAttribute("aria-disabled", "true")

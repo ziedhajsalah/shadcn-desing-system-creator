@@ -49,3 +49,7 @@ jobs:
       # not cached because restoring it takes about as long as downloading it.
       - run: npx playwright install --with-deps chromium
       - run: npm run ${{ matrix.script }}
+      # What the page looked like, as text. A failure that only happens here, and
+      # rarely, cannot be explained without it.
+      - if: failure()
+        run: find test-results -name error-context.md -exec cat {} +
