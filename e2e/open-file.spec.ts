@@ -191,6 +191,10 @@ test.describe("a file that cannot be opened", () => {
       // Safari does not focus a button that is clicked.
       await openFileButton(page).blur()
     })
+    // Before that, Escape would do nothing, and the dialog would open after it.
+    await expect(
+      fileProblem(page).getByRole("button", { name: "Close" })
+    ).toBeFocused()
 
     await page.keyboard.press("Escape")
 
