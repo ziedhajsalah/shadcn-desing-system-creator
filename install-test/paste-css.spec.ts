@@ -2,9 +2,7 @@ import { expect } from "@playwright/test"
 import { readFile, writeFile } from "node:fs/promises"
 import { payloadOf } from "../e2e/support/editor"
 import { copyFrom, openExport } from "../e2e/support/export"
-import { button } from "./compare/button"
-import { compareComponent } from "./compare/compare-component"
-import { expectNoDifferences } from "./compare/expect-no-differences"
+import { expectSameLook } from "./compare/expect-same-look"
 import { openInstalled, openPreview } from "./compare/open-pages"
 import { themed, unedited } from "./designs"
 import { test } from "./test"
@@ -42,8 +40,11 @@ test("The pasted CSS gives a new project the theme of the preview", async ({
 
   await project.runScript("build")
   const address = await project.serve()
-  const pasted = await openInstalled(await context.newPage(), address, preview)
-  const comparison = await compareComponent(button, preview, pasted)
+  const installed = await openInstalled(
+    await context.newPage(),
+    address,
+    preview
+  )
 
-  expectNoDifferences(comparison, button, themed)
+  await expectSameLook(themed, { preview, installed })
 })

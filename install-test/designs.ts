@@ -44,6 +44,59 @@ export const edited: DesignSystem = {
     "cn-button-variant-ghost": addTo("cn-button-variant-ghost", "shadow-xl"),
     "cn-button-variant-link": addTo("cn-button-variant-link", "shadow-sm/50"),
     "cn-button-size-default": "h-11 gap-2 px-6",
+
+    // Every rule of Select and of Dialog, and a look for every state.
+    "cn-select-trigger": addTo(
+      "cn-select-trigger",
+      "border-2 shadow-sm data-[size=default]:h-11 data-[size=sm]:px-4",
+      "hover:border-primary aria-expanded:border-ring data-placeholder:italic"
+    ),
+    "cn-select-trigger-icon": "size-5 data-popup-open:rotate-180",
+    "cn-select-value": "flex flex-1 text-right tracking-wide",
+    "cn-select-content": addTo(
+      "cn-select-content",
+      "rounded-2xl border-2 border-primary bg-muted shadow-lg"
+    ),
+    // On the same element as the rule above, and it wins.
+    "cn-select-content-logical": addTo("cn-select-content-logical", "ring-4"),
+    "cn-select-group": "scroll-my-2 p-3",
+    "cn-select-label": "px-3 py-2 text-sm font-semibold uppercase",
+    "cn-select-item": addTo(
+      "cn-select-item",
+      "rounded-none py-2.5 focus:bg-primary focus:text-background",
+      "aria-selected:font-semibold data-disabled:line-through",
+      "[&_svg:not([class*='size-'])]:size-5"
+    ),
+    "cn-select-item-text": "flex flex-1 gap-4 tracking-wide",
+    "cn-select-item-indicator":
+      "pointer-events-none absolute left-1 flex size-6 text-primary",
+    "cn-select-separator": "mx-2 my-3 h-0.5 bg-ring",
+    "cn-select-scroll-up-button": addTo(
+      "cn-select-scroll-up-button",
+      "py-2 text-primary hover:bg-accent"
+    ),
+    "cn-select-scroll-down-button": addTo(
+      "cn-select-scroll-down-button",
+      "justify-end hover:text-primary"
+    ),
+
+    "cn-dialog-overlay": addTo(
+      "cn-dialog-overlay",
+      "bg-primary/40 supports-backdrop-filter:backdrop-blur-md"
+    ),
+    "cn-dialog-content": addTo(
+      "cn-dialog-content",
+      "gap-6 rounded-3xl border-2 p-8 shadow-xl sm:max-w-md"
+    ),
+    // The close button is a Button too, so these meet Button's own rules.
+    "cn-dialog-close": "absolute top-4 left-4 size-10 rounded-full",
+    "cn-dialog-header": "gap-4 text-center",
+    "cn-dialog-footer": "-mx-8 -mb-8 gap-4 bg-accent p-6",
+    "cn-dialog-title": "text-2xl leading-tight font-bold",
+    "cn-dialog-description": addTo(
+      "cn-dialog-description",
+      "text-base *:[a]:text-primary"
+    ),
   },
 }
 
@@ -72,7 +125,8 @@ export const overlapping: DesignSystem = {
       "border-t-4 hover:border-primary"
     ),
     "cn-button-variant-secondary": "",
-    "cn-button-variant-ghost": "bg-accent! hover:bg-muted",
+    // The first class always wins, so the underline is all that hover changes.
+    "cn-button-variant-ghost": "bg-accent! hover:bg-muted hover:underline",
     "cn-button-variant-link": addTo(
       "cn-button-variant-link",
       "size-16 [&:hover]:text-ring"

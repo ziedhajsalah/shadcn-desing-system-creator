@@ -1,4 +1,6 @@
+import type { DesignSystem } from "@/domain/design-schema"
 import type { ColorScheme } from "@/preview/protocol"
+import { checkSelectors } from "./check-selectors"
 import type { ComparedComponent, ComponentState } from "./component"
 import { trackCoverage } from "./coverage"
 import { findDifferences } from "./find-differences"
@@ -21,18 +23,25 @@ export interface Comparison {
 
 export const COLOR_SCHEMES: ReadonlyArray<ColorScheme> = ["light", "dark"]
 
+/** The same design in the preview and in the project that it is installed in. */
+export interface BothPages {
+  readonly preview: SamplePage
+  readonly installed: SamplePage
+}
+
 /** Compares every sample in every state, in light and dark. */
 export async function compareComponent(
   component: ComparedComponent,
-  preview: SamplePage,
-  installed: SamplePage
+  design: DesignSystem,
+  { preview, installed }: BothPages
 ): Promise<Comparison> {
+  await checkSelectors(preview, component)
   const [readPreview, readInstalled] = await Promise.all([
     createReader(component, preview),
     createReader(component, installed),
   ])
   const differences: Array<Difference> = []
-  const coverage = trackCoverage(component)
+  const coverage = trackCoverage(component, design)
   let compared = 0
 
   for (const scheme of COLOR_SCHEMES) {

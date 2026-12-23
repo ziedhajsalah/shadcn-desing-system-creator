@@ -2,14 +2,14 @@ import type { ComparedComponent, ComponentState } from "./component"
 import type { SamplePage } from "./sample-page"
 
 /**
- * Puts the samples of a component into a state. The other samples on the page stay
- * as they are, because some show a state of their own.
+ * Puts the elements of a component that can have states into one. The other samples
+ * on the page stay as they are, because some show a state of their own.
  */
 export type StateSwitch = (state: ComponentState) => Promise<void>
 
 export async function createStateSwitch(
   { page, html }: SamplePage,
-  { samples, states }: ComparedComponent
+  { samples, stateful, states }: ComparedComponent
 ): Promise<StateSwitch> {
   const allAttributes = states.flatMap(({ attributes }) =>
     Object.keys(attributes)
@@ -23,9 +23,15 @@ export async function createStateSwitch(
     depth: -1,
     pierce: true,
   })
-  const nodeIds = findSamples(tree, new Set(samples)).map(
-    ({ nodeId }) => nodeId
+  const found = await Promise.all(
+    findSamples(tree, new Set(samples)).map(({ nodeId }) =>
+      devTools.send("DOM.querySelectorAll", {
+        nodeId,
+        selector: stateful.selector,
+      })
+    )
   )
+  const nodeIds = found.flatMap((sample) => sample.nodeIds)
 
   return async ({ pseudoClasses, attributes }) => {
     await Promise.all(
@@ -37,17 +43,20 @@ export async function createStateSwitch(
       )
     )
     await html.evaluate(
-      (root, [sampleNames, names, values]) => {
-        for (const element of root.querySelectorAll("[data-sample] > *")) {
-          const sample = element.parentElement?.dataset.sample ?? ""
-          if (!sampleNames.includes(sample)) continue
+      (root, [sampleNames, selector, names, values]) => {
+        const elements = sampleNames.flatMap((sample) => [
+          ...(root
+            .querySelector(`[data-sample="${sample}"]`)
+            ?.querySelectorAll(selector) ?? []),
+        ])
+        for (const element of elements) {
           for (const name of names) element.removeAttribute(name)
           for (const [name, value] of Object.entries(values)) {
             element.setAttribute(name, value)
           }
         }
       },
-      [samples, allAttributes, attributes] as const
+      [samples, stateful.selector, allAttributes, attributes] as const
     )
   }
 }
@@ -60,16 +69,17 @@ interface DomNode {
   readonly contentDocument?: DomNode
 }
 
-/** The components in these samples, on the page and in its iframes. */
+/** The samples with these names, on the page and in its iframes. */
 function findSamples(
-  { attributes = [], children = [], contentDocument }: DomNode,
+  node: DomNode,
   names: ReadonlySet<string>
 ): Array<DomNode> {
+  const { attributes = [], children = [], contentDocument } = node
   // Names and values take turns.
   const name = attributes[attributes.indexOf("data-sample") + 1]
   if (attributes.includes("data-sample")) {
-    return name !== undefined && names.has(name) ? [...children] : []
+    return name !== undefined && names.has(name) ? [node] : []
   }
   const inner = contentDocument ? [contentDocument] : []
-  return [...children, ...inner].flatMap((node) => findSamples(node, names))
+  return [...children, ...inner].flatMap((one) => findSamples(one, names))
 }

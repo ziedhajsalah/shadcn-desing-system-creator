@@ -23,16 +23,15 @@ export async function readStyles(
   const read = await html.evaluate(
     (root, [names, selectors]) => {
       const page = root.ownerDocument
-      const findTransitions = () =>
-        page.getAnimations().filter((item) => item instanceof CSSTransition)
 
-      // A new state starts transitions, which would show values in between. More
-      // than once: when an element gets its final colour, an element inside it
-      // that inherits the colour can start a transition of its own.
-      let running = findTransitions()
+      // A new state starts transitions, and a popup that opens has an animation.
+      // Both would show values in between. More than once: when an element gets
+      // its final colour, an element inside it that inherits the colour can start
+      // a transition of its own.
+      let running = page.getAnimations()
       while (running.length > 0) {
-        for (const transition of running) transition.cancel()
-        running = findTransitions()
+        for (const animation of running) animation.cancel()
+        running = page.getAnimations()
       }
 
       // Without the CSS variables that Tailwind declares with @property. They
