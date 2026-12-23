@@ -9,7 +9,6 @@ import {
   useView,
   useViewStore,
 } from "@/editor/state/editor-context"
-import { hasSample } from "@/preview/page/samples"
 import { PROPERTIES } from "@/properties/property-groups"
 import { hasDarkValue, statesOf } from "@/properties/states"
 import { classesOf } from "./class-lists"
@@ -31,9 +30,6 @@ export function ComponentPanel({ component, part }: FoundPart) {
   const states = statesOf(ruleId)
   // The same object each time, because they all come from one table.
   const state = useView(({ selection }) => selectedState(selection, ruleId))
-  const isMissing =
-    useView(({ previewView }) => previewView === "component") &&
-    !hasSample(component.id)
   const hasDark = useDesign((design) => {
     const classes = classesOf(design, catalog, ruleId)
     return PROPERTIES.some((property) => hasDarkValue(property, classes, state))
@@ -47,12 +43,6 @@ export function ComponentPanel({ component, part }: FoundPart) {
 
   return (
     <>
-      {isMissing && (
-        <p className="rounded-lg bg-muted px-3 py-2 text-xs">
-          The Component preview does not show {component.label} yet. Look at the
-          example pages, such as Dashboard, to see your changes.
-        </p>
-      )}
       <div className="grid gap-2">
         <Choice label="Part" id={`${id}-part`}>
           <PartSelect

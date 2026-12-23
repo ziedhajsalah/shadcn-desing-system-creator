@@ -4,7 +4,8 @@ import {
   DialogContent,
   DialogPortal,
 } from "@/catalog/2026-12/preview/dialog"
-import { PopupPlace, stayAsItIs } from "./held-open"
+import { PopupPlace } from "./held-open"
+import { stayAsItIs } from "./stay-as-it-is"
 
 interface HeldDialogProps {
   /** Gets the dialog itself. */

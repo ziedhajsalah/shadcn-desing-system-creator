@@ -17,7 +17,9 @@ export function SampleSection({ title, note, children }: SampleSectionProps) {
         {title}
       </h2>
       {note && <p className="mt-1 text-xs text-muted-foreground">{note}</p>}
-      <div className="mt-4 flex flex-wrap gap-x-12 gap-y-8">{children}</div>
+      <div className="mt-4 flex flex-wrap items-start gap-x-12 gap-y-8">
+        {children}
+      </div>
     </section>
   )
 }

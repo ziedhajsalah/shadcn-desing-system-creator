@@ -4,7 +4,16 @@ import { currentCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
 import { openEditor, openEditorAt } from "./support/editor"
 
-const COMPONENTS = ["Button", "Input", "Card", "Badge", "Select", "Dialog"]
+const COMPONENTS = [
+  "Button",
+  "Input",
+  "Card",
+  "Badge",
+  "Select",
+  "Dialog",
+  "Tabs",
+  "Checkbox",
+]
 
 test("shows the selected component, or all of them", async ({ page }) => {
   const { preview, select } = await openEditor(page)
@@ -18,18 +27,6 @@ test("shows the selected component, or all of them", async ({ page }) => {
   }
   await select("Radius and spacing")
   await expect(titles).toHaveText(COMPONENTS)
-})
-
-test("says so when it does not show a component yet", async ({ page }) => {
-  const { select } = await openEditor(page)
-  const notice = page.getByText("The Component preview does not show")
-
-  await select("Tabs")
-  await expect(notice).toContainText("Tabs yet")
-  for (const component of COMPONENTS) {
-    await select(component)
-    await expect(notice).toHaveCount(0)
-  }
 })
 
 test("starts at the top when it shows something else", async ({ page }) => {

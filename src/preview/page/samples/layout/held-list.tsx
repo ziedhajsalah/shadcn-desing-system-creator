@@ -2,7 +2,8 @@ import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { useState } from "react"
 import type { ReactNode } from "react"
 import { Select, SelectContent } from "@/catalog/2026-12/preview/select"
-import { PopupPlace, stayAsItIs } from "./held-open"
+import { PopupPlace } from "./held-open"
+import { stayAsItIs } from "./stay-as-it-is"
 
 interface HeldListProps {
   /** The value of the selected item. */

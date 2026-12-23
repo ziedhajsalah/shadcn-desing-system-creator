@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test"
 import type { FrameLocator, Page } from "@playwright/test"
+import { currentCatalog } from "@/catalog"
 import {
   navItem,
   openEditor,
@@ -94,7 +95,7 @@ test("open samples leave the rest of the page alone", async ({ page }) => {
   await expect(preview.getByRole("listbox")).toHaveCount(3)
 
   // By role, so that this only finds what screen readers find too.
-  for (const name of ["Button", "Input", "Card", "Badge", "Select", "Dialog"]) {
+  for (const { label: name } of currentCatalog.components) {
     await expect(preview.getByRole("heading", { name })).toBeVisible()
   }
   await expect(
@@ -234,6 +235,36 @@ test("the Tab key goes through the samples in order", async ({ page }) => {
   await sample("select/list").getByRole("option", { name: "Item" }).click()
   await page.keyboard.press("Shift+Tab")
   expect(await focusedSample(preview)).toBe("Value in select/sm-value/open")
+})
+
+test("the keyboard goes through tabs and checkboxes, and changes none", async ({
+  page,
+}) => {
+  const { preview, sample, select } = await openEditorAt(page, "Tabs")
+  const bar = sample("tabs/default/horizontal")
+
+  await bar.getByRole("tab", { name: "Selected" }).focus()
+  // After the last one comes the first.
+  for (const name of ["Icon", "Default", "Hover"]) {
+    await page.keyboard.press("ArrowRight")
+    await expect(bar.getByRole("tab", { name })).toBeFocused()
+    await page.keyboard.press("Enter")
+    await expect(bar.getByRole("tab", { selected: true })).toHaveText(
+      "Selected"
+    )
+  }
+  await page.keyboard.press("Tab")
+  await expect(bar.getByRole("tabpanel")).toBeFocused()
+
+  await select("Checkbox")
+  const checkboxes = preview.getByRole("checkbox")
+  await checkboxes.first().focus()
+  for (let index = 0; index < 3; index += 1) {
+    await expect(checkboxes.nth(index)).toBeFocused()
+    await page.keyboard.press("Space")
+    await expect(checkboxes.nth(index)).not.toBeChecked()
+    await page.keyboard.press("Tab")
+  }
 })
 
 async function expectSelected(page: Page, component: string): Promise<void> {

@@ -11,12 +11,12 @@ import {
   SelectValue,
 } from "@/catalog/2026-12/preview/select"
 import { HeldList } from "./layout/held-list"
-import { stayAsItIs } from "./layout/held-open"
 import { LabelledSample } from "./layout/labelled-sample"
 import { SampleSection } from "./layout/sample-section"
 import { SampleTable } from "./layout/sample-table"
 import { showState } from "./layout/shown-state"
 import type { ShownState } from "./layout/shown-state"
+import { stayAsItIs } from "./layout/stay-as-it-is"
 
 const STATES = [
   "default",

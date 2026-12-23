@@ -1,20 +1,11 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
-import type { CatalogComponent, CatalogPart, StateId } from "@/domain/catalog"
+import type { CatalogPart, StateId } from "@/domain/catalog"
 import { statesOf } from "@/properties/states"
 import { openEditor } from "./support/editor"
 
 // In a browser and not in Vitest: without a page, a popup shows nothing at all.
-
-const SHOWN_COMPONENTS = [
-  "button",
-  "input",
-  "card",
-  "badge",
-  "select",
-  "dialog",
-] as const
 
 /** An element in a sample that has rules. */
 interface ShownElement {
@@ -29,13 +20,13 @@ test("show every part and every state in the catalog", async ({ page }) => {
   await openEditor(page)
   const elements = await visibleElements(page)
 
-  for (const id of SHOWN_COMPONENTS) {
-    const component = componentOf(id)
+  for (const component of currentCatalog.components) {
+    const { id } = component
     const shown = elements.filter(({ sample }) => sample.startsWith(`${id}/`))
     const missing = component.parts.flatMap((part) => {
       const states = shown
         .filter(({ classes }) => classes.includes(part.ruleId))
-        .map(({ state }) => state)
+        .map(({ state }) => stateOfPart(part, state))
       if (states.length === 0) return [part.ruleId]
       return statesToShow(part)
         .filter((state) => !states.includes(state))
@@ -57,27 +48,25 @@ test("each have a name of their own", async ({ page }) => {
 
   expect(new Set(names).size).toBe(names.length)
   expect(new Set(names.map((name) => name.split("/")[0]))).toEqual(
-    new Set(SHOWN_COMPONENTS)
+    new Set(currentCatalog.components.map(({ id }) => id))
   )
 })
 
-function componentOf(id: string): CatalogComponent {
-  const component = currentCatalog.components.find(
-    (candidate) => candidate.id === id
-  )
-  if (!component) throw new Error(`There is no component ${id}`)
-  return component
+/**
+ * An element has the rules of its variant, its size and its base. Its states only
+ * have to be there once, so not for each variant and size.
+ */
+function statesToShow({ ruleId, kind }: CatalogPart): ReadonlyArray<StateId> {
+  const isInOthers = kind === "variant" || kind === "size"
+  return isInOthers ? [] : statesOf(ruleId).map(({ id }) => id)
 }
 
 /**
- * An element has the rules of its variant, its size and its base. Its states only
- * have to be there once, so not for each variant and size. A part without states
- * can be inside one that has some, such as the tick of the selected item.
+ * A part can be inside one with more states, such as the tick of a checkbox that
+ * is checked. In a state that it does not have, it looks as usual.
  */
-function statesToShow({ ruleId, kind }: CatalogPart): ReadonlyArray<StateId> {
-  const states = statesOf(ruleId).map(({ id }) => id)
-  const isInOthers = kind === "variant" || kind === "size"
-  return isInOthers || states.length === 1 ? [] : states
+function stateOfPart({ ruleId }: CatalogPart, state: string): string {
+  return statesOf(ruleId).some(({ id }) => id === state) ? state : "default"
 }
 
 function visibleElements(page: Page): Promise<ReadonlyArray<ShownElement>> {

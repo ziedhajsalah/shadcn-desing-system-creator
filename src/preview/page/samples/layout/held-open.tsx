@@ -40,14 +40,3 @@ function keepTabOrder(place: HTMLElement): () => void {
     place.removeEventListener("focusout", hideFromPopup, true)
   }
 }
-
-/**
- * Keeps a popup as it is, whatever someone presses or clicks. For `onOpenChange`
- * next to `open`: without an answer, Base UI waits for `open` to change.
- */
-export function stayAsItIs(
-  _isOpen: boolean,
-  change: { readonly cancel: () => void }
-): void {
-  change.cancel()
-}
