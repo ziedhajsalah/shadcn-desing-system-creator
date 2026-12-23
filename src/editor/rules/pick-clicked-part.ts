@@ -1,6 +1,6 @@
 import type { Catalog, CatalogPart, RuleId } from "@/domain/catalog"
-import { findPart } from "./find-part"
-import type { FoundPart } from "./find-part"
+import { findPart } from "@/domain/find-part"
+import type { FoundPart } from "@/domain/find-part"
 
 /** What says most about one element, first. */
 const KINDS: ReadonlyArray<CatalogPart["kind"]> = [

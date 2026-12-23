@@ -5,6 +5,7 @@ import { designSystemSchema } from "@/domain/design-schema"
 import type { DesignSystem } from "@/domain/design-schema"
 import { describeShapeError, unknownRule } from "@/domain/design-shape-error"
 import { dropUnchanged } from "@/domain/drop-unchanged"
+import { readValues } from "@/domain/read-values"
 import { fail, ok } from "@/domain/result"
 import type { Result } from "@/domain/result"
 import { findStyle } from "@/domain/starting-style"
@@ -12,10 +13,12 @@ import { findStyle } from "@/domain/starting-style"
 export type FindCatalog = (version: string) => Catalog | undefined
 
 /**
- * Reads a design from a link, a file or browser storage.
+ * Reads a design from a link, a file or browser storage. This is the one place
+ * that decides what a design can contain.
  *
- * This checks that everything the design names exists. It does NOT check the
- * design name, CSS values or class names, so the result is still untrusted text.
+ * Everything that the result names exists, and every text in it is safe to write
+ * into someone's project. The text can differ from what came in: a colour, for
+ * example, is written again the way this app writes it.
  */
 export function parseDesign(
   input: unknown,
@@ -48,9 +51,7 @@ export function parseDesign(
   )
   if (unknownRuleId !== undefined) return fail(unknownRule(unknownRuleId))
 
-  // M3-02 goes here: check the name, every CSS value and every class name, and
-  // replace CSS values with our own formatted ones. It must run before
-  // dropUnchanged, which compares values as text.
-
-  return ok(dropUnchanged(design, catalog))
+  const values = readValues(design, catalog)
+  // After that, because it compares values as text.
+  return values.ok ? ok(dropUnchanged(values.value, catalog)) : values
 }

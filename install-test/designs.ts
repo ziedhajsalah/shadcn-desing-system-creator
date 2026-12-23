@@ -105,7 +105,7 @@ export const overlapping: DesignSystem = {
  */
 export const conflicting: DesignSystem = {
   ...unedited,
-  name: "Conflicts with the components' own classes",
+  name: "Conflicts with the classes of components",
   rules: {
     ...editsFor("conflicting"),
     "cn-button": addTo(

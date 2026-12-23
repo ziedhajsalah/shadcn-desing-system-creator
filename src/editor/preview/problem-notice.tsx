@@ -1,7 +1,7 @@
 import { TriangleAlertIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { useGoToPart } from "@/editor/layout/use-go-to-part"
-import { findPart, nameOf } from "@/editor/rules/find-part"
+import { findPart, nameOf } from "@/domain/find-part"
 import { findSelectedPart } from "@/editor/rules/selected-part"
 import { useDesignStore, useView } from "@/editor/state/editor-context"
 import { useSettled } from "@/editor/state/use-settled"

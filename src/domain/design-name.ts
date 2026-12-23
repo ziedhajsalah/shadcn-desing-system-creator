@@ -2,6 +2,8 @@ import { fail, ok } from "@/domain/result"
 import type { Result } from "@/domain/result"
 
 const MAX_LENGTH = 60
+/** To clean up the text of a link, which can hold 256 KB, can take half a minute. */
+const MAX_TEXT_LENGTH = 1000
 
 /**
  * Letters and digits of any language, and punctuation that is harmless in code.
@@ -17,15 +19,10 @@ const SIGNS = "- _ . , & + ( )".replaceAll(" ", "\u00a0")
  * people, what is wrong with it.
  */
 export function readDesignName(text: string): Result<string, string> {
+  if (text.length > MAX_TEXT_LENGTH) return tooLong(text)
   const name = text.normalize("NFC").trim().replace(/\s+/g, " ")
   if (name === "") return fail("Enter a name.")
-
-  const { length } = [...name]
-  if (length > MAX_LENGTH) {
-    return fail(
-      `A name can have ${MAX_LENGTH} characters. This one has ${length}.`
-    )
-  }
+  if ([...name].length > MAX_LENGTH) return tooLong(name)
 
   const character = NOT_PLAIN.exec(name)?.[0]
   if (character !== undefined) {
@@ -36,6 +33,13 @@ export function readDesignName(text: string): Result<string, string> {
     )
   }
   return ok(name)
+}
+
+function tooLong(name: string): Result<never, string> {
+  const { length } = [...name]
+  return fail(
+    `A name can have ${MAX_LENGTH} characters. This one has ${length}.`
+  )
 }
 
 /** The wanted name, with a number after it if that name is taken. */

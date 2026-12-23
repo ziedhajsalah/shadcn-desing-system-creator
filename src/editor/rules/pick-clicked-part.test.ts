@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { currentCatalog } from "@/catalog"
 import type { RuleId } from "@/domain/catalog"
-import { findPart } from "./find-part"
+import { findPart } from "@/domain/find-part"
 import { pickClickedPart } from "./pick-clicked-part"
 
 const LARGE_OUTLINE_BUTTON: ReadonlyArray<RuleId> = [

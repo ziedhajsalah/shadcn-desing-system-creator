@@ -1,7 +1,7 @@
 import type { RuleId } from "@/domain/catalog"
 import { quote } from "@/domain/design-error"
 import type { CompileProblem, StyleRules } from "@/preview/preview-compiler"
-import { isSelfContained } from "./css-text"
+import { isSelfContained } from "@/domain/css-text"
 import type { IsKnownClass } from "./known-classes"
 
 export interface UsedClass {

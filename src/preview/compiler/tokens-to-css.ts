@@ -3,7 +3,7 @@ import { fail, ok } from "@/domain/result"
 import type { Result } from "@/domain/result"
 import type { CompileProblem } from "@/preview/preview-compiler"
 import type { CompileInput } from "./compile-input"
-import { isSelfContained } from "./css-text"
+import { isSelfContained } from "@/domain/css-text"
 
 /** Writes the variables where an install writes them: in `@theme inline`. */
 export function tokensToCss(

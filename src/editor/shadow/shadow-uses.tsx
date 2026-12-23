@@ -1,7 +1,7 @@
 import type { ShadowTokenId } from "@/domain/catalog"
 import { findRulesUsing } from "@/domain/find-rules-using"
 import { resolveDesign } from "@/domain/resolve-design"
-import { findPart } from "@/editor/rules/find-part"
+import { findPart } from "@/domain/find-part"
 import { useDesign, useDesignStore } from "@/editor/state/editor-context"
 
 /** Says which parts of the components have this shadow. */

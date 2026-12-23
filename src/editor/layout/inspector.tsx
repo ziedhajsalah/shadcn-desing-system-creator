@@ -8,7 +8,7 @@ import {
 } from "@/domain/edit-design"
 import { ActionButton } from "@/editor/controls/action-button"
 import { ComponentPanel } from "@/editor/rules/component-panel"
-import type { FoundPart } from "@/editor/rules/find-part"
+import type { FoundPart } from "@/domain/find-part"
 import { findSelectedPart } from "@/editor/rules/selected-part"
 import {
   useDesign,

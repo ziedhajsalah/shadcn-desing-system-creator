@@ -15,7 +15,10 @@ export function describeDesignRepository(
   createPlace: () => () => DesignRepository
 ) {
   const acme = { ...design, name: "Acme" }
-  const edited = { ...acme, tokens: { ...acme.tokens, light: { ring: "red" } } }
+  const edited = {
+    ...acme,
+    tokens: { ...acme.tokens, light: { ring: "oklch(0.6 0.2 250)" } },
+  }
 
   describe(`${name}, as every repository,`, () => {
     beforeEach(() => void vi.useFakeTimers({ toFake: ["Date"] }))

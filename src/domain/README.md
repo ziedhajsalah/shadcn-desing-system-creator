@@ -2,7 +2,7 @@ The design document: types, validation, link encoding and contrast. Pure TypeScr
 May depend on small pure libraries only. No React and no other `src` folder (ESLint enforces this).
 
 - `createDesign` makes a new, unedited design.
-- `parseDesign` reads a design from outside the app. It checks that every style, variable and rule exists, but not what the values contain. Until M3-02 adds those checks, a design from a link is not safe to build or install.
+- `parseDesign` reads a design from outside the app: a link, a file or browser storage. It is the one place that decides what a design can contain, so what it returns is safe to build and install. "What a design can contain" below has the rules.
 - `resolveDesign` applies a design to its catalog and returns every variable and every rule. The preview and the export both start here.
 - `dropUnchanged` removes edits that equal the starting value. Call it after changing a design.
 - `color/readColor` turns text from people or links into a colour, and `color/formatColor` writes it back. A theme stores only what `formatColor` wrote.
@@ -14,5 +14,34 @@ May depend on small pure libraries only. No React and no other `src` folder (ESL
 - `design-name` checks a name that someone typed, and finds a name for a new design that is not taken.
 - `pixels` turns CSS lengths into pixels and back. `number-range` keeps a number in the range of a control.
 - `readFontChoice` says which of the catalog's fonts the value of a font variable is, or that a heading font follows the body font.
-- `themeCss` writes a design's theme as CSS to paste into a project, and `fontImports` the lines that load its fonts. It has every variable, but only the fonts that the design changes: the comments there and in `theme-fonts.ts` say why. It writes values as they are, so the warning at `parseDesign` applies.
-- `link/packDesign` and `link/unpackDesign` turn a design into the text of a link and back, in the browser and on the server. Unpacking ends with `parseDesign`, so the same warning applies.
+- `themeCss` writes a design's theme as CSS to paste into a project, and `fontImports` the lines that load its fonts. It has every variable, but only the fonts that the design changes: the comments there and in `theme-fonts.ts` say why. It writes values as they are, and trusts `parseDesign` to have read them.
+- `link/packDesign` and `link/unpackDesign` turn a design into the text of a link and back, in the browser and on the server. Unpacking ends with `parseDesign`.
+- `findPart` finds the component and the part that a rule belongs to, and `nameOf` gives their name for people.
+
+## What a design can contain
+
+Anyone can make a link by hand, and its text ends up in the project of the person who installs the design: in TypeScript strings, in JSX attributes and in CSS. shadcn's compiler does not make that text safe. So `parseDesign` says what is allowed, and refuses the rest. `read-values.ts` has the parts together.
+
+| Text                    | Rule                                                               |
+| ----------------------- | ------------------------------------------------------------------ |
+| Style, variables, rules | Only those of the catalog                                          |
+| Name                    | `readDesignName`: up to 60 letters, digits and a few signs         |
+| Colours, shadows        | Read, and written again by `formatColor` and `formatForTheme`      |
+| Radius, spacing         | A length in rem or px from 0 to 100px, written again in rem        |
+| Fonts                   | The values of the catalog's fonts, and for headings "same as body" |
+| Classes                 | `classes/findClassProblem`, see below                              |
+
+A value that equals the starting value is always fine.
+
+A class stays as it was typed, because Tailwind has too many to list. These rules make it harmless:
+
+- Only plain ASCII, without double quotes, backslashes, braces, semicolons and backticks. `$` and `<` only where they compare, as in `[href$=pdf]` and `(width<=40rem)`.
+- Brackets and single quotes are complete, and there are no comments.
+- Only the functions and at-rules in `classes/allowed-names.ts`. None of them loads anything. A list of forbidden ones would not do: `image-set('https://…')` loads a picture without `url()`.
+- Up to 500 characters.
+
+Whether Tailwind knows a class is another question. The preview answers it, and an unknown class does nothing.
+
+The editor uses `findClassProblem` for "Other classes", so it never makes a design that `parseDesign` refuses. A new control that writes text of its own needs the same care: `src/properties/property-suite.ts` checks what the controls write.
+
+`src/export/unsafe-links.test.ts` has the links that must be refused, and `src/export/real-designs.test.ts` the designs that must come back letter by letter.

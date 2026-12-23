@@ -8,7 +8,7 @@ const unedited = createDesign(testCatalog, "nova", "Acme")
 const edited: DesignSystem = {
   ...unedited,
   tokens: {
-    shared: { radius: "1rem", "font-sans": "Inter" },
+    shared: { radius: "1rem", "font-sans": "Lora, serif" },
     light: { primary: "oklch(0.6 0.2 250)" },
     dark: { background: "oklch(0.1 0 0)" },
   },

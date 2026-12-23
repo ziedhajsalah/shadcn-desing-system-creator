@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button"
 import { useGoToPart } from "@/editor/layout/use-go-to-part"
-import { nameOf } from "@/editor/rules/find-part"
+import { nameOf } from "@/domain/find-part"
 import { STATE_LABELS } from "@/editor/rules/state-labels"
 import { cn } from "@/lib/utils"
 import type { ClickedPart } from "./use-click-to-select"

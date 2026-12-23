@@ -2,7 +2,7 @@ import type { Catalog, RuleId, StateId } from "@/domain/catalog"
 import type { Selection } from "@/editor/state/view-store"
 import { statesOf } from "@/properties/states"
 import type { PartState } from "@/properties/states"
-import type { FoundPart } from "./find-part"
+import type { FoundPart } from "@/domain/find-part"
 
 /** The part whose controls are shown, or undefined for a theme section. */
 export function findSelectedPart(

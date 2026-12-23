@@ -8,7 +8,7 @@ import { statesOf } from "@/properties/states"
 import type { PartState } from "@/properties/states"
 import { classesOf, startingClassesOf } from "./class-lists"
 import { elementRulesOf } from "./element-rules"
-import type { FoundPart } from "./find-part"
+import type { FoundPart } from "@/domain/find-part"
 import { PropertyRow } from "./property-row"
 
 interface PropertyPanelProps extends FoundPart {

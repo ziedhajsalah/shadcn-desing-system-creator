@@ -11,7 +11,7 @@ import { ringColor } from "@/properties/ring-color"
 import { statesOf } from "@/properties/states"
 import { TEST_RULES } from "@/properties/test-rules"
 import { elementRulesOf } from "./element-rules"
-import { findPart } from "./find-part"
+import { findPart } from "@/domain/find-part"
 import { describeStrongerValues } from "./stronger-values"
 
 const [usual, ...others] = statesOf("cn-button")

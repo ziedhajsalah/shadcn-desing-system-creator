@@ -6,6 +6,8 @@ export type DesignErrorCode =
   | "unknown-rule"
   | "unknown-style"
   | "unknown-catalog-version"
+  /** The name, a theme variable or a class that is not safe or not possible. */
+  | "invalid-value"
   | "damaged-link"
   | "too-large"
 

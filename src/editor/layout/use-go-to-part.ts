@@ -1,4 +1,4 @@
-import type { FoundPart } from "@/editor/rules/find-part"
+import type { FoundPart } from "@/domain/find-part"
 import { selectionOf, stateIdOf } from "@/editor/rules/selected-part"
 import { useViewStore } from "@/editor/state/editor-context"
 import { focusControls } from "./controls-focus"

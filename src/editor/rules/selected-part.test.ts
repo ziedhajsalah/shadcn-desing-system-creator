@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest"
 import { currentCatalog } from "@/catalog"
-import { findPart } from "./find-part"
+import { findPart } from "@/domain/find-part"
 import { selectedState, selectionOf } from "./selected-part"
 
 const button = findPart(currentCatalog, "cn-button-size-lg")!

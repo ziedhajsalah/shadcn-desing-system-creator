@@ -12,7 +12,7 @@ import {
 import { PROPERTIES } from "@/properties/property-groups"
 import { hasDarkValue, statesOf } from "@/properties/states"
 import { classesOf } from "./class-lists"
-import type { FoundPart } from "./find-part"
+import type { FoundPart } from "@/domain/find-part"
 import { OtherClassesField } from "./other-classes-field"
 import { PartSelect } from "./part-select"
 import { PropertyPanel } from "./property-panel"

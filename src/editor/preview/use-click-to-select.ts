@@ -1,6 +1,6 @@
 import { useState } from "react"
 import type { StateId } from "@/domain/catalog"
-import type { FoundPart } from "@/editor/rules/find-part"
+import type { FoundPart } from "@/domain/find-part"
 import { pickClickedPart } from "@/editor/rules/pick-clicked-part"
 import {
   findSelectedPart,

@@ -18,6 +18,8 @@ describe("readDesignName", () => {
     ["", "Enter a name."],
     [" \t\n", "Enter a name."],
     ["x".repeat(61), "60 characters. This one has 61."],
+    // Takes half a minute if it is cleaned up first.
+    ["a" + "\u0301\u0323".repeat(120_000), "This one has 240001."],
     [`Acme "UI"`, `cannot have " in it. Use letters`],
     ["Acme's", "cannot have ' in it"],
     ["</style>", "cannot have < in it"],

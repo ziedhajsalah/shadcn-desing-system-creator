@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest"
+import { readClassList } from "@/domain/classes/read-class-list"
+import { ok } from "@/domain/result"
 import { compileCss } from "@/preview/compiler/compile-css"
 import { splitClassList } from "./class-list"
 import type { ClassList } from "./class-list"
@@ -54,6 +56,17 @@ export function describeProperty<TValue>(
       expect(await compileCss({ tokens: {}, rules })).toMatchObject({
         ok: true,
       })
+    })
+
+    // A design with any other class could not be opened or installed again.
+    it("writes classes that a design can contain", () => {
+      for (const [classes, state] of CASES) {
+        for (const value of [...samples, null]) {
+          const written = write(classes, state, value)
+          const spaced = splitClassList(written).join(" ")
+          expect(readClassList(written)).toEqual(ok(spaced))
+        }
+      }
     })
 
     it("goes back to the start without a trace", () => {

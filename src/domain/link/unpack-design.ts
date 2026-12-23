@@ -19,10 +19,8 @@ const TOO_LARGE: DesignError = {
 }
 
 /**
- * Reads a design from the payload of a link. Never throws.
- *
- * The result has passed `parseDesign`, and no more than that: its values are
- * still untrusted text.
+ * Reads a design from the payload of a link. Never throws. `parseDesign` says
+ * what the result can contain.
  */
 export function unpackDesign(
   payload: string,

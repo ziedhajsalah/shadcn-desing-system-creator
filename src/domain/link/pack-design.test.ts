@@ -14,12 +14,17 @@ const unedited = createDesign(testCatalog, "nova", "Acme")
 const edited: DesignSystem = {
   ...unedited,
   tokens: {
-    shared: { radius: "1rem", "font-sans": "Inter" },
+    shared: { radius: "1rem", "font-sans": "Lora, serif" },
     light: { primary: "oklch(0.6 0.2 250)", ring: "oklch(0.7 0.1 250)" },
     dark: { background: "oklch(0.1 0 0)" },
   },
   rules: { "cn-button-size-default": "h-11 gap-2 px-6", "cn-card": "" },
 }
+
+const withNoise = (length: number, seed?: number): DesignSystem => ({
+  ...edited,
+  rules: { "cn-button": noise(length, seed) },
+})
 
 function pack(design: DesignSystem) {
   const result = packDesign(design)
@@ -41,8 +46,7 @@ describe("packDesign", () => {
   it.each<[string, DesignSystem]>([
     ["an unedited design", unedited],
     ["an edited design", edited],
-    ["a name in other scripts", { ...unedited, name: 'تصميم 設計 🎨 "é"' }],
-    ["half of an emoji in the name", { ...unedited, name: "\ud83c" }],
+    ["a name in other scripts", { ...unedited, name: "تصميم 設計 é" }],
   ])("round-trips %s", (_case, design) => {
     const { payload } = pack(design)
 
@@ -55,7 +59,7 @@ describe("packDesign", () => {
   it("uses only characters that are safe in a URL", () => {
     const payloads = Array.from(
       { length: 50 },
-      (_, seed) => pack({ ...edited, name: noise(40, seed) }).payload
+      (_, seed) => pack(withNoise(40, seed)).payload
     )
 
     expect(payloads.join("")).toMatch(/^[A-Za-z0-9_-]+$/)
@@ -72,7 +76,7 @@ describe("packDesign", () => {
     const fits = new Set<boolean>()
 
     for (let length = 6400; length < 6900; length += 5) {
-      const design = { ...edited, name: noise(length) }
+      const design = withNoise(length)
       const { payload, fitsInstallCommand } = pack(design)
 
       expect(fitsInstallCommand).toBe(
@@ -90,13 +94,12 @@ describe("packDesign", () => {
   })
 
   it("packs the largest design allowed, even if it barely compresses", () => {
-    const emptyName = JSON.stringify({ ...edited, name: "" }).length
-    const largest = { ...edited, name: noise(MAX_DESIGN_BYTES - emptyName) }
+    const length = MAX_DESIGN_BYTES - JSON.stringify(withNoise(0)).length
 
-    const { payload } = pack(largest)
+    const { payload } = pack(withNoise(length))
 
     expect(unpackDesign(payload, findTestCatalog).ok).toBe(true)
-    expect(packDesign({ ...largest, name: `${largest.name}x` })).toMatchObject({
+    expect(packDesign(withNoise(length + 1))).toMatchObject({
       ok: false,
       error: { code: "too-large" },
     })
