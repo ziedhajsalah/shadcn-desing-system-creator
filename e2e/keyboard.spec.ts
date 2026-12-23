@@ -326,6 +326,7 @@ test.describe("the focus goes on", () => {
     await fillStorage(page)
     await slider.press("ArrowRight")
     const tryAgain = page.getByRole("button", { name: "Try again" })
+    await expect(tryAgain).toBeVisible()
     await enter(page, tryAgain, "Shift+Tab")
     await expect(tryAgain).toBeFocused()
 
