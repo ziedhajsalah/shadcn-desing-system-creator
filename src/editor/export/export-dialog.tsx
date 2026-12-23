@@ -43,13 +43,14 @@ export function ExportDialog() {
           value={outputId}
           onValueChange={setOutputId}
         >
-          <TabsList>
+          {/* On a narrow screen the tabs need a second line. */}
+          <TabsList className="max-w-full flex-wrap justify-start group-data-horizontal/tabs:h-auto">
             {exportOutputs.map((output) => (
               <TabsTrigger
                 key={output.id}
                 id={tabId(output.id)}
                 value={output.id}
-                className="px-3 text-foreground/75"
+                className="h-6.5 flex-none px-3 text-foreground/75"
               >
                 {output.label}
               </TabsTrigger>

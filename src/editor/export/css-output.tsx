@@ -1,8 +1,6 @@
-import type { Catalog } from "@/domain/catalog"
-import type { DesignSystem } from "@/domain/design-schema"
-import { hasRuleEdits } from "@/domain/edit-design"
 import { fontImports, themeCss } from "@/domain/theme-css"
 import { useDesign, useDesignStore } from "@/editor/state/editor-context"
+import { changedComponents } from "./changed-components"
 import { CopyField } from "./copy-field"
 import type { ExportOutput, OutputPanelProps } from "./export-output"
 import { LeftOutNotice } from "./left-out-notice"
@@ -87,19 +85,4 @@ function CssOutput({
       />
     </div>
   )
-}
-
-/** The names of the components that the design changes. */
-function changedComponents(
-  design: DesignSystem,
-  { components }: Catalog
-): Array<string> {
-  return components
-    .filter(({ parts }) =>
-      hasRuleEdits(
-        design,
-        parts.map(({ ruleId }) => ruleId)
-      )
-    )
-    .map(({ label }) => label)
 }
