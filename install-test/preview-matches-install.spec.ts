@@ -4,6 +4,7 @@ import type { BothPages } from "./compare/compare-component"
 import { expectSameLook } from "./compare/expect-same-look"
 import { openInstalled, openPreview } from "./compare/open-pages"
 import { conflicting, edited, overlapping, unedited } from "./designs"
+import { madeWithControls } from "./made-with-controls"
 import { test as base } from "./test"
 
 /*
@@ -42,7 +43,13 @@ const test = base.extend<{
   },
 })
 
-for (const design of [unedited, edited, overlapping, conflicting]) {
+for (const design of [
+  unedited,
+  edited,
+  overlapping,
+  conflicting,
+  madeWithControls,
+]) {
   test(`Looks the same after an install: ${design.name}`, async ({
     openBoth,
   }) => {
