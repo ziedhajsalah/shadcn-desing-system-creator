@@ -1,120 +1,41 @@
 import { expect, test } from "@playwright/test"
 import type { Locator } from "@playwright/test"
-import { chooseColor, selectState } from "./support/controls"
-import { openEditor, openOtherClasses, panelField } from "./support/editor"
+import { chooseColor } from "./support/controls"
+import { openEditor, openOtherClasses } from "./support/editor"
 
 const RED = "oklch(0.577 0.245 27.325)"
 const RED_IN_DARK = "oklch(0.704 0.191 22.216)"
 
-test.describe("a rule of each component changes the preview", () => {
-  test("Input", async ({ page }) => {
-    const { sample, selectPart } = await openEditor(page)
-    await selectPart("Input", "Base")
+// Every rule changes the preview with a control in every-rule.spec.ts. These need
+// more than that.
 
-    await type(panelField(page, "Height in pixels"), "44")
-    await expect(sample("input/text/default")).toHaveCSS("height", "44px")
-    await expect(sample("input/file/disabled")).toHaveCSS("height", "44px")
+test("a tab changes after a click on it", async ({ page }) => {
+  const { sample } = await openEditor(page)
+  const tab = (name: string) =>
+    sample("tabs/default/horizontal").getByRole("tab", { name })
 
-    await selectState(page, "Hover")
-    await chooseColor(page, "Border colour", "delet")
-    await expect(sample("input/text/hover")).toHaveCSS("border-color", RED)
-    await expect(sample("input/text/default")).not.toHaveCSS(
-      "border-color",
-      RED
-    )
-  })
+  await tab("Default").click()
+  await chooseColor(page, "Background", "delet")
 
-  test("Card", async ({ page }) => {
-    const { preview, selectPart } = await openEditor(page)
-    await selectPart("Card", "Title")
+  await expect(tab("Default")).toHaveCSS("background-color", RED)
+  await expect(tab("Selected")).not.toHaveCSS("background-color", RED)
+})
 
-    await type(panelField(page, "Font size in pixels"), "24")
-    await expect(preview.locator("[data-slot=card-title]").first()).toHaveCSS(
-      "font-size",
-      "24px"
-    )
+test("a class for a disabled checkbox changes only that", async ({ page }) => {
+  const { preview, selectPart } = await openEditor(page)
+  // Base UI puts a hidden field next to each checkbox.
+  const checkbox = (name: string) =>
+    preview.locator(`[data-sample="checkbox/${name}"]`).getByRole("checkbox")
+  const disabled = checkbox("unchecked/disabled")
+  await selectPart("Checkbox", "Base")
+  await expect(disabled).toHaveCSS("opacity", "1")
 
-    await selectPart("Card", "Footer")
-    await chooseColor(page, "Background", "delet")
-    // The colour before it was half transparent, and that stays.
-    await expect(preview.locator("[data-slot=card-footer]").first()).toHaveCSS(
-      "background-color",
-      /^oklab\(0\.577 .* 0\.5\)$/
-    )
-  })
+  const classes = await openOtherClasses(page)
+  await classes.press("ControlOrMeta+End")
+  await classes.pressSequentially(" data-disabled:opacity-40")
 
-  test("Badge", async ({ page }) => {
-    const { sample, selectPart } = await openEditor(page)
-    await selectPart("Badge", "Variant secondary")
-
-    await chooseColor(page, "Background", "delet")
-    await expect(sample("badge/secondary/default")).toHaveCSS(
-      "background-color",
-      RED
-    )
-    await expect(sample("badge/outline/default")).not.toHaveCSS(
-      "background-color",
-      RED
-    )
-  })
-
-  test("Tabs", async ({ page }) => {
-    const { sample, selectPart } = await openEditor(page)
-    const bar = sample("tabs/default/horizontal")
-    await selectPart("Tabs", "Trigger")
-
-    await type(panelField(page, "Horizontal padding in pixels"), "20")
-    await expect(bar.getByRole("tab", { name: "Hover" })).toHaveCSS(
-      "padding-left",
-      "20px"
-    )
-    await selectState(page, "Selected")
-    await chooseColor(page, "Background", "delet")
-    await expect(bar.getByRole("tab", { name: "Selected" })).toHaveCSS(
-      "background-color",
-      RED
-    )
-    await expect(bar.getByRole("tab", { name: "Default" })).not.toHaveCSS(
-      "background-color",
-      RED
-    )
-  })
-
-  test("Tabs, after a click on one", async ({ page }) => {
-    const { sample } = await openEditor(page)
-    const tab = (name: string) =>
-      sample("tabs/default/horizontal").getByRole("tab", { name })
-
-    await tab("Default").click()
-    await chooseColor(page, "Background", "delet")
-
-    await expect(tab("Default")).toHaveCSS("background-color", RED)
-    await expect(tab("Selected")).not.toHaveCSS("background-color", RED)
-  })
-
-  test("Checkbox", async ({ page }) => {
-    const { preview, selectPart } = await openEditor(page)
-    // Base UI puts a hidden field next to each checkbox.
-    const checkbox = (name: string) =>
-      preview.locator(`[data-sample="checkbox/${name}"]`).getByRole("checkbox")
-    await selectPart("Checkbox", "Base")
-
-    await selectState(page, "Selected")
-    await chooseColor(page, "Background", "delet")
-    await expect(checkbox("checked/hover")).toHaveCSS("background-color", RED)
-    await expect(checkbox("unchecked/hover")).not.toHaveCSS(
-      "background-color",
-      RED
-    )
-
-    const disabled = checkbox("unchecked/disabled")
-    await expect(disabled).toHaveCSS("opacity", "1")
-    const classes = await openOtherClasses(page)
-    await classes.press("ControlOrMeta+End")
-    await classes.pressSequentially(" data-disabled:opacity-40")
-    await expect(disabled).toHaveCSS("opacity", "0.4")
-    await expect(checkbox("unchecked/default")).toHaveCSS("opacity", "1")
-  })
+  await expect(disabled).toHaveCSS("opacity", "0.4")
+  await expect(checkbox("unchecked/default")).toHaveCSS("opacity", "1")
 })
 
 test.describe("the background of the tab bar", () => {
@@ -172,9 +93,4 @@ async function expectBackground(bar: Locator, color: string) {
 
 function backgroundOf(node: Element): string {
   return getComputedStyle(node).backgroundColor
-}
-
-async function type(field: Locator, text: string) {
-  await field.fill(text)
-  await field.press("Enter")
 }
