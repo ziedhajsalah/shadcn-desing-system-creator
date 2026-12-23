@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test"
 import type { FrameLocator, Locator, Page } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
+import { choose, chooseColor, selectState } from "./support/controls"
 import {
   closeList,
   openEditor,
@@ -289,19 +290,189 @@ test.describe("the button of a row", () => {
 
 test("a value that no control shows can be replaced", async ({ page }) => {
   const { sample, selectPart } = await openEditor(page)
-  await selectPart("Card", "Base")
-  const panel = page.locator("#inspector")
-  const field = panelField(page, "Vertical padding in pixels")
-  const custom = panel.locator("code", { hasText: "py-(--card-spacing)" })
+  await selectPart("Button", "Variant secondary")
+  await selectState(page, "Hover")
+  const background = page.getByRole("combobox", { name: /^Background/ })
+  const custom = page.locator("#inspector code", { hasText: "bg-[color-mix(" })
   await expect(custom).toBeVisible()
-  await expect(field).toHaveAccessibleDescription(/py-\(--card-spacing\)/)
+  await expect(background).toHaveAccessibleDescription(/bg-\[color-mix\(/)
 
-  await type(field, "40")
-  await expect(sample("card/default").first()).toHaveCSS("padding-top", "40px")
+  await chooseColor(page, "Background", "delet")
+  await expect(sample("button/secondary/default/hover")).toHaveCSS(
+    "background-color",
+    "oklch(0.577 0.245 27.325)"
+  )
   await expect(custom).toHaveCount(0)
 
-  await page.getByRole("button", { name: "Reset Vertical padding" }).click()
+  await page.getByRole("button", { name: "Reset Background" }).click()
   await expect(custom).toBeVisible()
+})
+
+test("a square part stays square, unless it gets a width", async ({ page }) => {
+  const { sample, selectPart } = await openEditor(page)
+  const button = sample("button/default/icon")
+  await selectPart("Button", "Size icon")
+  const field = panelField(page, "Height in pixels")
+  const note = page.locator("#inspector").getByText(/^The width follows/)
+  await expect(note).toBeVisible()
+
+  await type(field, "48")
+  await expect(button).toHaveCSS("height", "48px")
+  await expect(button).toHaveCSS("width", "48px")
+  await selectState(page, "Hover")
+  await expect(note).toBeVisible()
+  await choose(page.getByRole("combobox", { name: "State" }), /^Default/)
+
+  const others = await openOtherClasses(page)
+  await others.fill("w-20")
+  await expect(button).toHaveCSS("width", "80px")
+  await expect(note).toHaveCount(0)
+  await type(field, "24")
+  await expect(button).toHaveCSS("height", "24px")
+  await expect(button).toHaveCSS("width", "80px")
+
+  await page.getByRole("button", { name: "Reset Height" }).click()
+  await expectRules(page, { "cn-button-size-icon": "size-8 w-20" })
+})
+
+test("a corner radius can have a limit, until another is chosen", async ({
+  page,
+}) => {
+  const { sample, selectPart } = await openEditor(page)
+  const button = sample("button/default/xs")
+  await selectPart("Button", "Size xs")
+  const radius = page.getByRole("combobox", { name: "Corner radius" })
+  const limit = page.locator("#inspector").getByText("At most 10 px")
+  await expect(radius).toContainText("Medium")
+  await expect(radius).toHaveAccessibleDescription(/At most 10 px/)
+
+  await radius.click()
+  await expect(page.getByRole("option", { selected: true })).toHaveText(
+    "Medium, at most 10 px"
+  )
+  await page.getByRole("option", { name: "Medium 8 px" }).click()
+  await expect(limit).toHaveCount(0)
+  await expect(radius).toContainText("Medium")
+  await expectClasses(page, "cn-button-size-xs", (classes) =>
+    expect(classes).toContain("rounded-md")
+  )
+  await choose(radius, /^Full/)
+  await expect(button).not.toHaveCSS("border-radius", "8px")
+
+  await page.getByRole("button", { name: "Reset Corner radius" }).click()
+  await expect(limit).toBeVisible()
+  await expectRules(page, {})
+})
+
+test("an opacity starts at 100 percent", async ({ page }) => {
+  const { sample, selectPart } = await openEditor(page)
+  await selectPart("Badge", "Variant default")
+  const field = panelField(page, "Opacity in percent")
+
+  await field.press("ArrowDown")
+  await expect(field).toHaveValue("99")
+  await expect(sample("badge/default/default")).toHaveCSS("opacity", "0.99")
+  await type(field, "0.5em")
+  await expect(page.locator("#inspector").getByRole("alert")).toHaveText(
+    "Use a number, such as 50 or 50%."
+  )
+})
+
+test("the base says where its value does not show", async ({ page }) => {
+  const { sample, selectPart } = await openEditor(page)
+  const panel = page.locator("#inspector")
+  const corners = panel.getByText(
+    "Sizes xs, sm, icon xs and icon sm set their own."
+  )
+  await selectPart("Button", "Base")
+  await expect(corners).toBeVisible()
+  await page.getByRole("button", { name: "Remove Corner radius" }).click()
+  await expect(corners).toHaveCount(0)
+
+  // Otherwise it looks as if this field does not work.
+  await expect(panel.getByText("Each size sets its own.")).toBeVisible()
+  await type(panelField(page, "Height in pixels"), "44")
+  await expect(sample("button/default/default")).toHaveCSS("height", "32px")
+
+  await selectPart("Tabs", "List")
+  await expect(panel.getByText("Each variant sets its own.")).toBeVisible()
+})
+
+test.describe("the spacing of a card", () => {
+  test("changes every part that follows it", async ({ page }) => {
+    const { preview, sample, selectPart } = await openEditor(page)
+    const panel = page.locator("#inspector")
+    const spacing = panelField(page, "Spacing in pixels")
+    const content = preview.locator("[data-slot=card-content]").first()
+    await selectPart("Card", "Content")
+    await expect(spacing).toHaveCount(0)
+    const padding = panelField(page, "Horizontal padding in pixels")
+    await expect(padding).toHaveAttribute("placeholder", "16")
+    await expect(padding).toHaveAccessibleDescription(/^Follows the spacing/)
+
+    await panel.getByRole("button", { name: "Go to Spacing" }).click()
+    await expect(page.getByRole("combobox", { name: "Part" })).toContainText(
+      "Base"
+    )
+    await expect(panel).toBeFocused()
+    await type(spacing, "24")
+    await expect(sample("card/default")).toHaveCSS("padding-top", "24px")
+    await expect(sample("card/default")).toHaveCSS("gap", "24px")
+    await expect(content).toHaveCSS("padding-left", "24px")
+    await expect(
+      panelField(page, "Vertical padding in pixels")
+    ).toHaveAttribute("placeholder", "24")
+    // The small card has a spacing of its own.
+    await expect(sample("card/sm")).toHaveCSS("padding-top", "12px")
+
+    // A removed one leaves the row with the way back.
+    await page.getByRole("button", { name: "Reset Spacing" }).click()
+    await page.getByRole("button", { name: "Remove Spacing" }).click()
+    await expect(sample("card/default")).toHaveCSS("padding-top", "0px")
+    await page.getByRole("button", { name: "Reset Spacing" }).click()
+    await expect(sample("card/default")).toHaveCSS("padding-top", "16px")
+    await expectRules(page, {})
+  })
+
+  test("has a value of its own for a small card", async ({ page }) => {
+    const { preview, sample, selectPart } = await openEditor(page)
+    const size = page.getByRole("combobox", { name: "Size", exact: true })
+    await selectPart("Card", "Base")
+    await expect(size).toContainText("Default")
+
+    // The part and the size come from the card that is clicked.
+    await sample("card/sm").getByText("Content").click()
+    await expect(size).toContainText("Small (sm)")
+    await expect(
+      panelField(page, "Horizontal padding in pixels")
+    ).toHaveAttribute("placeholder", "12")
+    await page.getByRole("button", { name: "Go to Spacing" }).click()
+    await expect(size).toContainText("Small (sm)")
+    await type(panelField(page, "Spacing in pixels"), "6")
+    await expect(sample("card/sm")).toHaveCSS("padding-top", "6px")
+    await expect(sample("card/default")).toHaveCSS("padding-top", "16px")
+
+    await selectPart("Card", "Title")
+    await type(panelField(page, "Font size in pixels"), "11")
+    const titles = preview.locator("[data-slot=card-title]")
+    await expect(titles.nth(1)).toHaveCSS("font-size", "11px")
+    await expect(titles.first()).toHaveCSS("font-size", "16px")
+
+    await sample("card/default").getByText("Content").click()
+    await expect(size).toContainText("Default")
+  })
+})
+
+test("only the panel scrolls, not the page", async ({ page }) => {
+  await openEditorAt(page, "Card")
+  await page.getByRole("button", { name: "Reset this part" }).focus()
+
+  expect(
+    await page.evaluate(() => [
+      document.documentElement.scrollHeight - window.innerHeight,
+      window.scrollY,
+    ])
+  ).toEqual([0, 0])
 })
 
 test.describe("other classes", () => {
@@ -397,7 +568,7 @@ test.describe("the state", () => {
     await expect(state).toContainText("Hover")
     await select("Input")
     await expect(state).toContainText("Hover")
-    // A title has only one look.
+    // A title cannot be hovered. It only has sizes.
     await selectPart("Card", "Title")
     await expect(state).toHaveCount(0)
     await selectPart("Button", "Variant ghost")
@@ -573,35 +744,4 @@ function undo(page: Page): Locator {
 async function type(field: Locator, text: string) {
   await field.fill(text)
   await field.press("Enter")
-}
-
-async function selectState(page: Page, state: string) {
-  await choose(page.getByRole("combobox", { name: "State" }), state)
-}
-
-/** Chooses in the list of a control. `search` is for a list with a search field. */
-async function choose(
-  control: Locator,
-  option: string | RegExp,
-  search?: string
-) {
-  await control.click()
-  const page = control.page()
-  if (search) await page.getByLabel("Find a colour").fill(search)
-  await page
-    .getByRole("option", { name: option, exact: typeof option === "string" })
-    .click()
-  await expect(page.getByRole("option")).toHaveCount(0)
-}
-
-/** Chooses the first colour that a search finds. */
-async function chooseColor(page: Page, property: string, search: string) {
-  await page
-    .getByRole("combobox", { name: new RegExp(`^${property}`) })
-    .first()
-    .click()
-  await page.getByLabel("Find a colour").fill(search)
-  await expect(page.getByRole("option").first()).toBeVisible()
-  await page.keyboard.press("Enter")
-  await expect(page.getByRole("option")).toHaveCount(0)
 }
