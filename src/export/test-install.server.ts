@@ -1,12 +1,6 @@
-import {
-  transformFont,
-  transformIcons,
-  transformMenu,
-  transformStyle,
-} from "shadcn/utils"
 import ts from "typescript"
 import type { CatalogStyle } from "@/domain/catalog"
-import { applyRules } from "@/export/shadcn.server"
+import { applyRules, finishComponent } from "@/export/shadcn.server"
 
 /** What a component's file exports. */
 export type ComponentFile = Readonly<Record<string, unknown>>
@@ -38,12 +32,12 @@ async function install(
   load: (id: string) => Promise<ComponentFile>
 ): Promise<ComponentFile> {
   const { outputText, imports } = toJavaScript(
-    await finishInstall(await applyRules(source, rules))
+    await finishComponent(await applyRules(source, rules))
   )
   const modules = new Map(
     await Promise.all(
       imports.map(async (path) => {
-        const component = /^@\/registry\/.*\/ui\/([\w-]+)$/.exec(path)?.[1]
+        const component = /^@\/components\/ui\/([\w-]+)$/.exec(path)?.[1]
         const module: unknown = component
           ? await load(component)
           : await import(/* @vite-ignore */ path)
@@ -56,29 +50,6 @@ async function install(
     modules.get(path)
   )
   return file
-}
-
-/** The last steps of shadcn's CLI, in a project as `shadcn init` makes it. */
-function finishInstall(source: string): Promise<string> {
-  const options = {
-    filename: "component.tsx",
-    raw: source,
-    // The steps read nothing else from a project's settings.
-    config: {
-      iconLibrary: "lucide",
-      menuColor: "default",
-      resolvedPaths: { tailwindCss: "" },
-    } as Parameters<typeof transformIcons>[0]["config"],
-    supportedFontMarkers: ["cn-font-heading"],
-  }
-  return transformStyle(source, {
-    styleMap: {},
-    transformers: [transformIcons, transformMenu, transformFont].map(
-      (step) =>
-        ({ sourceFile }) =>
-          step({ ...options, sourceFile })
-    ),
-  })
 }
 
 function toJavaScript(source: string) {
