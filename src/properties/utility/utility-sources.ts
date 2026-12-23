@@ -2,6 +2,7 @@ import { splitClassList } from "@/properties/class-list"
 import type { ClassList } from "@/properties/class-list"
 import { parseClassName } from "@/properties/class-name"
 import type { ClassName } from "@/properties/class-name"
+import { remember } from "./remember"
 import {
   isReplacedBy,
   joinUtility,
@@ -54,6 +55,13 @@ export interface Sources {
   readonly rest: "own" | "tied" | "shared"
 }
 
+const readClasses = remember((classes: ClassList) =>
+  splitClassList(classes).map((text, place) => {
+    const name = parseClassName(text)
+    return { place, name, modifiers: sorted(name.modifiers) }
+  })
+)
+
 /** Null if there are none. */
 export function findSources(
   classes: ClassList,
@@ -61,9 +69,9 @@ export function findSources(
   utilities: PropertyUtilities
 ): Sources | null {
   const { shared, exampleValue } = utilities
-  const found = splitClassList(classes)
-    .map((text, place) => ({ place, name: parseClassName(text) }))
-    .filter(({ name }) => areSame(name.modifiers, modifiers))
+  const wanted = sorted(modifiers)
+  const found = readClasses(classes)
+    .filter((read) => read.modifiers === wanted)
     .flatMap(({ place, name }) => {
       const parts = splitUtility(name.utility, exampleValue)
       return parts ? [{ place, name, parts }] : []
@@ -108,6 +116,6 @@ function rank({ important }: ClassName): number {
 }
 
 /** `hover:dark:` means the same as `dark:hover:`. */
-function areSame(a: ReadonlyArray<string>, b: ReadonlyArray<string>): boolean {
-  return [...a].sort().join(":") === [...b].sort().join(":")
+function sorted(modifiers: ReadonlyArray<string>): string {
+  return [...modifiers].sort().join(":")
 }

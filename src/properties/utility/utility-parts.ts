@@ -1,4 +1,5 @@
 import { cn } from "cn"
+import { remember } from "./remember"
 
 // Which class replaces which is the business of `cn`, here as in every installed
 // component. So these functions ask it, and there is no list of Tailwind's
@@ -35,6 +36,14 @@ export function splitUtility(
   utility: string,
   exampleValue: string
 ): UtilityParts | null {
+  return splitterFor(exampleValue)(utility)
+}
+
+const splitterFor = remember((exampleValue) =>
+  remember((utility) => findParts(utility, exampleValue))
+)
+
+function findParts(utility: string, exampleValue: string): UtilityParts | null {
   // `cn` takes "-px-2" for a padding. Tailwind does not know it.
   if (utility.startsWith("-")) return null
 

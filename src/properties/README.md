@@ -69,7 +69,7 @@ A new component needs a line in the table if it has more than a default state. L
 
 ## When several classes set a property
 
-`cn` decides which class replaces which, as in an installed component. `utility/utility-parts.ts` asks it, so there is no list of Tailwind's conflicts here.
+`cn` decides which class replaces which, as in an installed component. `utility/utility-parts.ts` asks it, so there is no list of Tailwind's conflicts here. One edit asks the same about most classes hundreds of times, so `utility/remember.ts` keeps the answers.
 
 | Classes       | Value                        | With a new value               | Without one |
 | ------------- | ---------------------------- | ------------------------------ | ----------- |
