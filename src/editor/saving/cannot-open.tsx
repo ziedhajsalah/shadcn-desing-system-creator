@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router"
 import { useEffect, useState } from "react"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { PageTitle } from "@/lib/page-title"
 import { SavedDesignLinks } from "@/saved-designs/saved-design-links"
 import { savedDesigns } from "@/saved-designs/saved-design-row"
 import type { SavedDesign } from "@/saved-designs/saved-design-row"
@@ -25,11 +26,11 @@ export function CannotOpen({ designId, repository, message }: CannotOpenProps) {
   return (
     <main className="mx-auto grid max-w-lg grid-cols-1 gap-6 px-6 py-16 text-sm">
       <div className="grid gap-2">
-        <h1 className="text-lg font-medium wrap-break-word">
+        <PageTitle className="text-lg font-medium wrap-break-word">
           {stored
             ? `“${stored.name}” cannot be opened`
             : "This design cannot be opened"}
-        </h1>
+        </PageTitle>
         <p className="wrap-break-word">{message}</p>
       </div>
       <div className="flex flex-wrap gap-2">

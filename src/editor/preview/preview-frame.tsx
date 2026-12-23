@@ -19,6 +19,8 @@ export interface PreviewFrameProps {
   /** Each new object marks its elements, also if it says the same. */
   readonly selection: PreviewSelection
   readonly onClick: (element: ClickedElement) => void
+  /** Called when someone leaves the preview with Escape. */
+  readonly onLeave: () => void
   /**
    * Called with the window inside the iframe each time a page has loaded in it.
    * Listeners on that window go away with the page.
@@ -39,6 +41,7 @@ export function PreviewFrame({
   view,
   selection,
   onClick,
+  onLeave,
   onLoad,
   onFailedFontsChange,
 }: PreviewFrameProps) {
@@ -48,6 +51,7 @@ export function PreviewFrame({
     onFailedFontsChange?.(values)
   )
   const reportClick = useEffectEvent(onClick)
+  const reportLeave = useEffectEvent(onLeave)
 
   useEffect(() => {
     const previewWindow = frame.current?.contentWindow
@@ -67,6 +71,8 @@ export function PreviewFrame({
           return reportFailedFonts(failedFonts)
         case "clicked":
           return reportClick(message.element)
+        case "leave":
+          return reportLeave()
       }
     })
     return connection.close

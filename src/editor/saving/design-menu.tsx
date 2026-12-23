@@ -12,9 +12,11 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useDesign } from "@/editor/state/editor-context"
+import { useArrivalFocus } from "@/lib/use-arrival-focus"
 import { SavedDesignRow, savedDesigns } from "@/saved-designs/saved-design-row"
 import type { DesignRepository } from "@/storage/design-repository"
 import { DeleteDialog } from "./delete-dialog"
+import { DESIGN_MENU_ID } from "./design-menu-id"
 import { RenameDialog } from "./rename-dialog"
 import { useSaveState, useSaving } from "./saving-context"
 
@@ -29,6 +31,7 @@ export function DesignMenu() {
   const [saved, setSaved] = useState<SavedList | null>(null)
   const [dialog, setDialog] = useState<"rename" | "delete" | null>(null)
   const trigger = useRef<HTMLButtonElement>(null)
+  useArrivalFocus(trigger)
 
   async function listDesigns() {
     // First, so that the list has the latest name and time of this design too.
@@ -46,6 +49,7 @@ export function DesignMenu() {
         }}
       >
         <DropdownMenuTrigger
+          id={DESIGN_MENU_ID}
           render={
             <Button
               ref={trigger}

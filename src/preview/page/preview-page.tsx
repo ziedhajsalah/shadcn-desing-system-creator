@@ -26,6 +26,7 @@ import { stayOnPage } from "./stay-on-page"
 import { shownStateOf } from "./samples/layout/shown-state"
 import { useScrollPosition } from "./use-scroll-position"
 import { watchClicks } from "./watch-clicks"
+import { watchEscape } from "./watch-escape"
 
 /**
  * Each one brings its own landmarks and headings. With `memo`, a rule change only
@@ -86,10 +87,12 @@ export function PreviewPage() {
         element: { ruleNames, shownState: shownStateOf(element) },
       })
     })
+    const stopEscape = watchEscape(window, () => editor.send({ type: "leave" }))
     editor.send({ type: "ready" })
 
     return () => {
       stopWatching()
+      stopEscape()
       editor.close()
       surface.remove()
     }

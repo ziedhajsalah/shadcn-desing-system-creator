@@ -1,4 +1,5 @@
 import type { ReactNode } from "react"
+import { useKeepFocus } from "@/editor/controls/use-keep-focus"
 
 /** The first line of a control, next to the label of the property. */
 export function MainLine({ children }: { readonly children: ReactNode }) {
@@ -28,5 +29,21 @@ export function SubLine({ label, children }: SubLineProps) {
         {children}
       </div>
     </>
+  )
+}
+
+interface OptionalLineProps {
+  /** Gets the focus when this line goes while it has it. */
+  readonly mainId: string
+  readonly children: ReactNode
+}
+
+/** For a line that only some values have. Undo can take it away, for example. */
+export function OptionalLine({ mainId, children }: OptionalLineProps) {
+  const keepFocus = useKeepFocus(mainId)
+  return (
+    <div ref={keepFocus} className="contents">
+      {children}
+    </div>
   )
 }

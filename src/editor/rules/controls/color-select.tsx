@@ -69,7 +69,7 @@ export function ColorSelect({
           {name}
         </span>
       </ComboboxTrigger>
-      <ComboboxContent align="end" className="w-64">
+      <ComboboxContent align="end" className="w-64" aria-labelledby={labelId}>
         <ComboboxInput
           showTrigger={false}
           placeholder="Find a colour"

@@ -1,5 +1,6 @@
 import type { Catalog } from "@/domain/catalog"
 import { APP_NAME } from "@/lib/app-name"
+import { PageTitle } from "@/lib/page-title"
 import type { DesignRepository } from "@/storage/design-repository"
 import { StartingStyles } from "./starting-styles"
 import { WhatYouCanDo } from "./what-you-can-do"
@@ -23,9 +24,9 @@ export function HomePage({
   return (
     <main className="mx-auto grid max-w-5xl grid-cols-1 gap-12 px-4 py-10 text-sm sm:px-8 sm:py-16">
       <header className="grid gap-3">
-        <h1 className="text-2xl font-semibold tracking-tight text-balance">
+        <PageTitle className="w-fit text-2xl font-semibold tracking-tight text-balance">
           {APP_NAME}
-        </h1>
+        </PageTitle>
         <p className="max-w-xl text-base text-pretty text-muted-foreground">
           Make your own theme for shadcn/ui, and see every change live. Then add
           it to your project with a command, or paste the CSS.

@@ -41,6 +41,8 @@ export type PreviewMessage =
   /** The font of a font variable with this value did not load. */
   | { readonly type: "font-failed"; readonly value: string }
   | { readonly type: "clicked"; readonly element: ClickedElement }
+  /** Someone wants to go on in the editor, with the keyboard. */
+  | { readonly type: "leave" }
 
 export interface Connection<TMessage> {
   send: (message: TMessage) => void

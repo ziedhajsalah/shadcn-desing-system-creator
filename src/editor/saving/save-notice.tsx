@@ -1,12 +1,15 @@
 import { useNavigate } from "@tanstack/react-router"
 import { TriangleAlertIcon } from "lucide-react"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
+import { useKeepFocus } from "@/editor/controls/use-keep-focus"
 import { useDesignStore } from "@/editor/state/editor-context"
 import type { StorageErrorCode } from "@/storage/design-repository"
+import { DESIGN_MENU_ID } from "./design-menu-id"
 import { saveCopy } from "./save-copy"
 import { useSaveState, useSaving } from "./saving-context"
+import { useScrollPadding } from "./use-scroll-padding"
 
 interface Help {
   readonly text: string
@@ -41,11 +44,15 @@ const HELP: Readonly<Record<StorageErrorCode, Help>> = {
 /** Says why the design is not saved, for as long as that is so. */
 export function SaveNotice() {
   const problem = useSaveState((state) => state.problem)
+  const keepFocus = useKeepFocus(DESIGN_MENU_ID)
+  const bar = useRef<HTMLDivElement>(null)
+  useScrollPadding(bar)
   return (
     // Always there: screen readers only announce text that is added to it.
     // In a narrow window the page scrolls, and this stays in view, above the
     // title of the panel.
     <div
+      ref={bar}
       aria-live="assertive"
       aria-atomic
       className="sticky top-0 z-20 bg-background"
@@ -62,7 +69,11 @@ export function SaveNotice() {
               {problem.message} {HELP[problem.code].text}
             </span>
           </p>
-          <div className="flex flex-wrap gap-2">
+          <div
+            key={problem.code}
+            ref={keepFocus}
+            className="flex flex-wrap gap-2"
+          >
             {HELP[problem.code].actions}
           </div>
         </div>

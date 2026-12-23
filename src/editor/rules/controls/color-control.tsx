@@ -1,6 +1,6 @@
 import type { ColorValue } from "@/properties/color"
 import { ColorSelect } from "./color-select"
-import { MainLine } from "./line-layout"
+import { MainLine, OptionalLine } from "./line-layout"
 import { OpacityControl } from "./opacity-control"
 import type { PropertyControlProps } from "./property-control"
 
@@ -39,24 +39,26 @@ export function ColorControl({
         />
       </MainLine>
       {value && value.color !== "transparent" && (
-        <OpacityControl
-          id={opacityId}
-          labelId={`${labelId} ${opacityId}-label`}
-          descriptionId={descriptionId}
-          subLabel={
-            <label id={`${opacityId}-label`} htmlFor={opacityId}>
-              Opacity
-            </label>
-          }
-          value={value.opacity}
-          inherited={100}
-          emptyText={emptyText}
-          // Without a number, nothing says that it is see-through.
-          onChange={(opacity) =>
-            onChange({ ...value, opacity: opacity ?? 100 })
-          }
-          onChangeEnd={onChangeEnd}
-        />
+        <OptionalLine mainId={id}>
+          <OpacityControl
+            id={opacityId}
+            labelId={`${labelId} ${opacityId}-label`}
+            descriptionId={descriptionId}
+            subLabel={
+              <label id={`${opacityId}-label`} htmlFor={opacityId}>
+                Opacity
+              </label>
+            }
+            value={value.opacity}
+            inherited={100}
+            emptyText={emptyText}
+            // Without a number, nothing says that it is see-through.
+            onChange={(opacity) =>
+              onChange({ ...value, opacity: opacity ?? 100 })
+            }
+            onChangeEnd={onChangeEnd}
+          />
+        </OptionalLine>
       )}
     </>
   )

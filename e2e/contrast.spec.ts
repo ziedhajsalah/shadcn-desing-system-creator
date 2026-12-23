@@ -117,7 +117,7 @@ test("screen readers hear about it once someone stops", async ({ page }) => {
   await openEditor(page)
   await page.clock.pauseAt(new Date(Date.now() + 60_000))
   const { own } = reportOf(page)
-  const announced = page.getByRole("status").filter({ hasText: /./ })
+  const announced = page.getByRole("status").filter({ hasText: /Hard to/ })
 
   await change(page, "Main colour", "#fde047")
   await expect(own).toContainText("Hard to read: 2 in light")

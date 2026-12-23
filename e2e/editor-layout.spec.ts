@@ -14,7 +14,8 @@ test("lists what can be edited, and shows its controls", async ({ page }) => {
   const components = currentCatalog.components.map(({ label }) => label)
   expect(components).toHaveLength(8)
   await expect(page.getByRole("navigation").getByRole("listitem")).toHaveText([
-    "Colours",
+    // With the button that skips the rest of the list.
+    /^Colours/,
     "Radius and spacing",
     "Fonts",
     "Shadows",
@@ -142,6 +143,7 @@ test("every control can be reached with the keyboard", async ({ page }) => {
     page.getByRole("button", { name: "Share" }),
     page.getByRole("button", { name: "Export" }),
     navItem(page, "Colours"),
+    page.getByRole("button", { name: "Go to the controls" }),
     navItem(page, "Radius and spacing"),
     navItem(page, "Fonts"),
     navItem(page, "Shadows"),

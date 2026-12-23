@@ -1,5 +1,4 @@
 import { RotateCcwIcon } from "lucide-react"
-import { useId } from "react"
 import type { ReactNode } from "react"
 import {
   hasRuleEdits,
@@ -19,7 +18,9 @@ import {
 import type { ThemeSection } from "@/editor/theme/theme-section"
 import { themeSections } from "@/editor/theme/theme-sections"
 import { cn } from "@/lib/utils"
-import { INSPECTOR_ID } from "./use-go-to-part"
+import { INSPECTOR_ID } from "./controls-focus"
+
+const TITLE_ID = `${INSPECTOR_ID}-title`
 
 /** The controls for what is selected in `DesignNav`. */
 export function Inspector({ className }: { readonly className?: string }) {
@@ -31,17 +32,25 @@ export function Inspector({ className }: { readonly className?: string }) {
   )
 
   return (
-    <div
+    <section
       id={INSPECTOR_ID}
-      // For code that selects something and moves the focus here.
+      aria-labelledby={TITLE_ID}
+      // For `focusControls`.
       tabIndex={-1}
-      // Relative, so that text for screen readers scrolls with it. Outside, it would
-      // make the whole page longer than the window.
-      className={cn("relative", className)}
+      className={cn(
+        // Relative, so that text for screen readers scrolls with it. Outside, it
+        // would make the whole page longer than the window.
+        "group/inspector relative outline-none",
+        // Keeps what gets the focus clear of the title, which stays in view. A
+        // panel with more bars like that sets its own heights.
+        "[--bars-above:--spacing(14)] [--bars-below:--spacing(4)]",
+        "**:[button,input,textarea]:scroll-mt-(--bars-above) **:[button,input,textarea]:scroll-mb-(--bars-below)",
+        className
+      )}
     >
       {section && <SelectedSection section={section} />}
       {selectedPart && <SelectedComponent {...selectedPart} />}
-    </div>
+    </section>
   )
 }
 
@@ -93,18 +102,17 @@ function InspectorPanel({
   onReset,
   children,
 }: InspectorPanelProps) {
-  const id = useId()
   return (
-    <section aria-labelledby={id}>
-      <div className="sticky top-0 z-10 flex h-11 items-center justify-between gap-2 border-b bg-background pr-3 pl-4">
-        <h2 id={id} className="truncate font-medium">
+    <>
+      <div className="sticky top-0 z-10 flex h-11 items-center justify-between gap-2 border-b bg-background pr-3 pl-4 group-focus-visible/inspector:inset-ring-3 group-focus-visible/inspector:inset-ring-ring/50">
+        <h2 id={TITLE_ID} className="truncate font-medium">
           {title}
         </h2>
         <ActionButton
           variant="outline"
           size="sm"
           disabled={!isChanged}
-          aria-describedby={id}
+          aria-describedby={TITLE_ID}
           onClick={onReset}
         >
           <RotateCcwIcon data-icon="inline-start" />
@@ -112,6 +120,6 @@ function InspectorPanel({
         </ActionButton>
       </div>
       <div className="grid gap-6 p-4">{children}</div>
-    </section>
+    </>
   )
 }

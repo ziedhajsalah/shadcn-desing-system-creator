@@ -1,8 +1,9 @@
-import { useCallback, useState } from "react"
+import { useState } from "react"
 import type { ReactNode } from "react"
 import type { NumberRange } from "@/domain/number-range"
 import type { Unit } from "@/editor/controls/number-control"
 import { NumberSlider } from "@/editor/controls/number-slider"
+import { useKeepFocus } from "@/editor/controls/use-keep-focus"
 import { useTextDraft } from "@/editor/controls/use-text-draft"
 import type { TypedNumber } from "../read-number"
 import { MainLine, SubLine } from "./line-layout"
@@ -64,6 +65,9 @@ export function NumberLine({
     },
   })
 
+  // Undo can take the value away while the slider has the focus.
+  const keepFocus = useKeepFocus(id)
+  const problemId = `${id}-problem`
   const controls = (
     <>
       {value === null ? (
@@ -71,7 +75,7 @@ export function NumberLine({
           {emptyText}
         </span>
       ) : (
-        <KeepFocus fallbackId={id}>
+        <div ref={keepFocus} className="min-w-0 flex-1">
           <NumberSlider
             labelId={labelId}
             value={value}
@@ -79,12 +83,12 @@ export function NumberLine({
             onChange={onChange}
             onChangeEnd={onChangeEnd}
           />
-        </KeepFocus>
+        </div>
       )}
       <NumberTextField
         id={id}
         labelId={labelId}
-        descriptionId={descriptionId}
+        descriptionId={draft.problem === null ? descriptionId : problemId}
         unit={unit}
         range={fieldRange}
         draft={draft}
@@ -107,6 +111,7 @@ export function NumberLine({
       )}
       {draft.problem !== null && (
         <p
+          id={problemId}
           role="alert"
           className="col-span-2 col-start-2 text-xs text-destructive"
         >
@@ -122,29 +127,4 @@ function useLargest(value: number): number {
   const [largest, setLargest] = useState(value)
   if (value > largest) setLargest(value)
   return Math.max(value, largest)
-}
-
-/**
- * Undo can take the value away while its slider has the focus. Then the slider
- * goes, and the focus moves to the field.
- */
-function KeepFocus({
-  fallbackId,
-  children,
-}: {
-  readonly fallbackId: string
-  readonly children: ReactNode
-}) {
-  const keepFocus = useCallback(
-    (element: HTMLDivElement) => () => {
-      const hadFocus = element.contains(document.activeElement)
-      if (hadFocus) document.getElementById(fallbackId)?.focus()
-    },
-    [fallbackId]
-  )
-  return (
-    <div ref={keepFocus} className="min-w-0 flex-1">
-      {children}
-    </div>
-  )
 }

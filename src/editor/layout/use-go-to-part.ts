@@ -1,8 +1,7 @@
 import type { FoundPart } from "@/editor/rules/find-part"
 import { selectionOf, stateIdOf } from "@/editor/rules/selected-part"
 import { useViewStore } from "@/editor/state/editor-context"
-
-export const INSPECTOR_ID = "inspector"
+import { focusControls } from "./controls-focus"
 
 /** Returns a function that selects a part and moves the focus to its controls. */
 export function useGoToPart(): (found: FoundPart) => void {
@@ -11,6 +10,6 @@ export function useGoToPart(): (found: FoundPart) => void {
     viewStore.setState(({ selection }) => ({
       selection: selectionOf(found, stateIdOf(selection)),
     }))
-    document.getElementById(INSPECTOR_ID)?.focus()
+    focusControls()
   }
 }

@@ -1,6 +1,8 @@
 import { useMemo, useRef } from "react"
 import { SegmentedControl } from "@/editor/controls/segmented-control"
 import { useUndoKeys } from "@/editor/history/use-undo-keys"
+import { focusControls } from "@/editor/layout/controls-focus"
+import { SkipButton } from "@/editor/layout/skip-button"
 import { selectedState } from "@/editor/rules/selected-part"
 import { useView, useViewStore } from "@/editor/state/editor-context"
 import type { Selection } from "@/editor/state/view-store"
@@ -23,6 +25,7 @@ export function PreviewPanel({ className }: { readonly className?: string }) {
   const panel = useRef<HTMLElement>(null)
   return (
     <main ref={panel} className={cn("flex min-w-0 flex-col", className)}>
+      <h2 className="sr-only">Preview</h2>
       <div className="flex min-h-11 shrink-0 flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b px-3 py-1.5">
         <SegmentedControl
           label="Preview"
@@ -33,15 +36,29 @@ export function PreviewPanel({ className }: { readonly className?: string }) {
         <ClickHint clicked={clicked} />
       </div>
       <div className="relative min-h-0 flex-1">
+        {/* These are before the preview for the keyboard: there can be more than
+            a hundred stops in it. */}
+        <ProblemNotice />
+        <SkipPreviewButton />
         <LivePreview
           onClick={(element) => {
             if (!panel.current) return
             keepInPlace(panel.current, () => selectClicked(element))
           }}
         />
-        <ProblemNotice />
       </div>
     </main>
+  )
+}
+
+function SkipPreviewButton() {
+  return (
+    <SkipButton className="top-3 left-3 focus:border focus:px-3 focus:py-2 focus:text-left focus:shadow-lg">
+      Skip the preview{" "}
+      <span className="block text-xs font-normal text-muted-foreground">
+        Inside it, Esc goes back to the controls.
+      </span>
+    </SkipButton>
   )
 }
 
@@ -63,6 +80,7 @@ function LivePreview({ onClick }: Pick<PreviewFrameProps, "onClick">) {
       view={view}
       selection={selection}
       onClick={onClick}
+      onLeave={focusControls}
       onLoad={listenForUndoKeys}
       onFailedFontsChange={(failedFonts) => viewStore.setState({ failedFonts })}
     />

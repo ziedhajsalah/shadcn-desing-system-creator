@@ -58,8 +58,8 @@ function ColorsPanel() {
       {/* The browser's own search on the page finds colours in closed groups. */}
       <Accordion
         multiple
-        // Keeps what gets the focus clear of the two bars.
-        className="**:[button,input]:scroll-mt-24 **:[button,input]:scroll-mb-64"
+        // Keeps what gets the focus clear of the bars.
+        className="[--bars-above:--spacing(24)] [--bars-below:--spacing(64)]"
         hiddenUntilFound
         value={openGroups}
         onValueChange={setOpenGroups}
@@ -68,7 +68,7 @@ function ColorsPanel() {
           <ColorGroupItem key={group.id} group={group} scheme={scheme} />
         ))}
       </Accordion>
-      <div className="sticky bottom-0 z-10 border-t bg-background">
+      <div className="sticky bottom-0 z-10 border-t bg-background [--bars-above:0px] [--bars-below:0px]">
         <ContrastReport onGoToColor={goToColor} />
       </div>
     </div>

@@ -17,6 +17,7 @@ import type { EditorView, Selection } from "@/editor/state/view-store"
 import type { ThemeSection } from "@/editor/theme/theme-section"
 import { themeSections } from "@/editor/theme/theme-sections"
 import { cn } from "@/lib/utils"
+import { SkipButton } from "./skip-button"
 
 /** What can be edited. */
 export function DesignNav({ className }: { readonly className?: string }) {
@@ -112,11 +113,11 @@ interface NavItemProps {
 function NavItem({ label, select, isCurrent, isChanged }: NavItemProps) {
   const viewStore = useViewStore()
   return (
-    <li>
+    <li className="relative">
       <button
         type="button"
         aria-current={isCurrent}
-        className="flex h-7 w-full items-center justify-between gap-2 rounded-md px-2 text-left text-sm transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=true]:bg-accent aria-[current=true]:font-medium"
+        className="relative flex h-7 w-full items-center justify-between gap-2 rounded-md px-2 text-left text-sm transition-colors outline-none before:absolute before:inset-y-1.5 before:left-0 before:w-0.5 before:rounded-full hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=true]:bg-accent aria-[current=true]:font-medium aria-[current=true]:before:bg-foreground"
         onClick={() =>
           viewStore.setState((view) => ({ selection: select(view) }))
         }
@@ -124,6 +125,12 @@ function NavItem({ label, select, isCurrent, isChanged }: NavItemProps) {
         {label}
         {isChanged && <ChangedDot />}
       </button>
+      {/* The rest of the list is between this item and its controls. */}
+      {isCurrent && (
+        <SkipButton className="inset-0 focus:px-2 focus:text-left">
+          Go to the controls
+        </SkipButton>
+      )}
     </li>
   )
 }

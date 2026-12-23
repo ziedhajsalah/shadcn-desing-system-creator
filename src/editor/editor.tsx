@@ -39,7 +39,7 @@ export function Editor({ designStore, saving, compiler }: EditorProps) {
               <SaveNotice />
               <div className="grid flex-1 grid-cols-1 sm:grid-cols-[14rem_minmax(0,1fr)] sm:grid-rows-[auto_1fr] lg:min-h-0 lg:grid-cols-[14rem_minmax(0,1fr)_20rem] lg:grid-rows-[minmax(0,1fr)]">
                 <DesignNav className="border-b bg-sidebar sm:border-r lg:overflow-y-auto lg:border-b-0" />
-                <Inspector className="border-b outline-none lg:col-start-3 lg:overflow-y-auto lg:border-b-0 lg:border-l" />
+                <Inspector className="border-b lg:col-start-3 lg:overflow-y-auto lg:border-b-0 lg:border-l" />
                 <PreviewPanel className="col-span-full min-h-128 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:min-h-0" />
               </div>
             </div>

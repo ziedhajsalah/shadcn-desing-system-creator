@@ -20,6 +20,17 @@ The state stays when someone goes to another part that has it. `selectionOf(foun
 
 After a click, the preview sends the names of the rules around the clicked element, and the state that the sample shows, if any. `rules/pick-clicked-part.ts` picks one of them, because a button has a base, a variant and a size. `preview/use-click-to-select.ts` selects it and remembers that it came from a click. `ClickHint` tells screen readers, and in a narrow window it shows a button that goes to the panel. The focus stays in the preview, and `keepInPlace` keeps what was clicked under the pointer.
 
+## The keyboard and screen readers
+
+Everything works without a mouse. Three things keep the ways short: `SkipButton` goes from the list on the left, or past the preview, to the controls, and Escape goes there from anywhere in the preview. All three call `focusControls` in `layout/controls-focus.ts`. The Tab order is top bar, list, controls, preview.
+
+- What has the focus must not disappear under it. For a button that can go away, put `useKeepFocus(nextId)` on it as a ref, with the id of what gets the focus then. `OptionalLine` does it for a line of a property that only some values have. Base UI does this for menus and dialogs.
+- A panel with bars that stay in view sets `--bars-above` and `--bars-below` to their heights, as `theme/colors/colors.tsx` does. The browser then scrolls what has the focus clear of them.
+- `role="status"` is for something that a person has to hear once: a selection that comes from a click, "Copied.", the first save. Nothing that changes with each step of a slider belongs there. An error next to a field has `role="alert"`, and the field points to it with `aria-describedby`.
+- The colours of the editor are in `src/styles.css`. `input` is for every line that shows where a control is or what is selected, and has the 3:1 that WCAG asks for. `border` has less, so only use it for decoration.
+
+`e2e/accessibility.spec.ts` and `e2e/focus-visible.spec.ts` check names, contrast and focus. Add new screens and popups there.
+
 ## The address
 
 - `/editor?design=<id>` opens a saved design.

@@ -39,6 +39,10 @@ They open once, so their animation does not play again when a rule changes.
 
 `page/watch-clicks.ts` finds out what a person clicked, also when that is disabled or opens a popup. The element still does what it always does. The page sends the names of its rules, the `cn-*` classes, and those of the elements around it, and the state that the example shows. The editor picks a part and answers with a `selection` message. An element of one component can be made of another: the close button of a dialog is a Button. It then counts as a part of the dialog. If that has a rule, `page/mark-elements.ts` draws a line around its elements for a second. For a state such as hover, that is only the example that shows it.
 
+## Escape
+
+A page can have more than a hundred stops for the Tab key. So `page/watch-escape.ts` tells the editor when someone presses Escape and nothing is open that it could close, with a `leave` message. The editor then gives the focus to its controls. The popups that are held open do not count.
+
 ## Example pages
 
 To add an example page, add it to `views.ts`. TypeScript then asks for the page in `preview-page.tsx`. An example page:

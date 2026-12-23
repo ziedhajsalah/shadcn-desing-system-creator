@@ -1,6 +1,6 @@
 import { RotateCcwIcon, XIcon } from "lucide-react"
-import { flushSync } from "react-dom"
 import { Button } from "@/components/ui/button"
+import { useKeepFocus } from "@/editor/controls/use-keep-focus"
 import { cn } from "@/lib/utils"
 
 interface RestoreButtonProps {
@@ -28,10 +28,12 @@ export function RestoreButton({
   onRemove,
   onReset,
 }: RestoreButtonProps) {
+  const keepFocus = useKeepFocus(controlId)
   if (!isSet && !isChanged) return null
   const label = `${isChanged ? "Reset" : "Remove"} ${name}`
   return (
     <Button
+      ref={keepFocus}
       variant="ghost"
       size="icon-xs"
       className={cn(
@@ -42,12 +44,7 @@ export function RestoreButton({
       )}
       aria-label={label}
       title={label}
-      onClick={({ currentTarget }) => {
-        flushSync(isChanged ? onReset : onRemove)
-        if (!currentTarget.isConnected) {
-          document.getElementById(controlId)?.focus()
-        }
-      }}
+      onClick={isChanged ? onReset : onRemove}
     >
       {isChanged ? <RotateCcwIcon /> : <XIcon />}
     </Button>

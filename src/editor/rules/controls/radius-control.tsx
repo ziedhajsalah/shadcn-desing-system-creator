@@ -5,7 +5,7 @@ import type { Radius, RadiusStep } from "@/properties/radius"
 import { radiusToPixels } from "@/properties/radius-pixels"
 import { readPixels } from "../read-number"
 import { ChoiceSelect } from "./choice-select"
-import { MainLine } from "./line-layout"
+import { MainLine, OptionalLine } from "./line-layout"
 import { NumberLine } from "./number-line"
 import type { Choice, PropertyControlProps } from "./property-control"
 
@@ -77,21 +77,23 @@ export function RadiusControl({
         </p>
       )}
       {value && "pixels" in value && (
-        <NumberLine
-          {...ids}
-          id={`${ids.id}-pixels`}
-          descriptionId={descriptionId}
-          subLabel={null}
-          unit={PIXELS}
-          value={value.pixels}
-          inherited={null}
-          emptyText={emptyText}
-          sliderRange={{ min: 0, max: 32, step: 1 }}
-          fieldRange={{ min: 0, max: 999, step: 1 }}
-          read={readPixels}
-          onChange={(pixels) => onChange(pixels === null ? null : { pixels })}
-          onChangeEnd={onChangeEnd}
-        />
+        <OptionalLine mainId={ids.id}>
+          <NumberLine
+            {...ids}
+            id={`${ids.id}-pixels`}
+            descriptionId={descriptionId}
+            subLabel={null}
+            unit={PIXELS}
+            value={value.pixels}
+            inherited={null}
+            emptyText={emptyText}
+            sliderRange={{ min: 0, max: 32, step: 1 }}
+            fieldRange={{ min: 0, max: 999, step: 1 }}
+            read={readPixels}
+            onChange={(pixels) => onChange(pixels === null ? null : { pixels })}
+            onChangeEnd={onChangeEnd}
+          />
+        </OptionalLine>
       )}
     </>
   )

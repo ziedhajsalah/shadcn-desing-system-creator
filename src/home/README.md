@@ -7,7 +7,7 @@ May depend on `domain`, `catalog`, `components`, `saved-designs` and `lib`. Uses
 - `style-picture.tsx` shows a few components in a style.
 - `what-you-can-do.tsx` says what the app does. Only write what it does today.
 
-The name of the app is in `lib/app-name.ts`.
+The name of the app is in `lib/app-name.ts`. `PageTitle` in `lib/page-title.tsx` gets the focus when someone comes from the editor, so that a screen reader says where they are.
 
 ## Why nothing moves when the designs appear
 
