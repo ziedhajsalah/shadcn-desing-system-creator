@@ -21,7 +21,9 @@ const KINDS: ReadonlyArray<CatalogPart["kind"]> = [
  *
  * "Base" is different, because every button has it: if it stayed, a click on a
  * button would never do anything after choosing "Button" on the left. So a click
- * only selects it when the element has no other rule.
+ * only selects it when the element has no other rule. The same goes for a part with
+ * variants of its own, such as the list of Tabs. What its variants set wins, so a
+ * background on the list itself would change nothing that was clicked.
  *
  * An element can also be a component inside another one: the close button of a
  * dialog is a Button. It selects "Close", because every other button selects Button.
@@ -36,12 +38,13 @@ export function pickClickedPart(
     .find((parts) => parts.length > 0)
   if (!onElement) return undefined
   const found = ofOuterComponent(onElement)
+  const choices = found.filter(
+    ({ part }) => !isBase(part) && !hasVariant(part, found)
+  )
 
   return (
-    found.find(({ part }) => !isBase(part) && part === selected?.part) ??
-    found.find(
-      ({ part }) => !isBase(part) && part.kind === selected?.part.kind
-    ) ??
+    choices.find(({ part }) => part === selected?.part) ??
+    choices.find(({ part }) => part.kind === selected?.part.kind) ??
     KINDS.flatMap((kind) => found.filter(({ part }) => part.kind === kind)).at(
       0
     )
@@ -69,4 +72,16 @@ function ofOuterComponent(
 
 function isBase({ kind }: CatalogPart): boolean {
   return kind === "base"
+}
+
+/** Whether the same element also has a variant or a size of this part. */
+function hasVariant(
+  { ruleId }: CatalogPart,
+  onElement: ReadonlyArray<FoundPart>
+): boolean {
+  return onElement.some(
+    ({ part }) =>
+      part.ruleId.startsWith(`${ruleId}-variant-`) ||
+      part.ruleId.startsWith(`${ruleId}-size-`)
+  )
 }

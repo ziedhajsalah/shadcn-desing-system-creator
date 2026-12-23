@@ -97,6 +97,47 @@ test.describe("in the Component view", () => {
     await expectSelected(page, "Input", "Base")
   })
 
+  test("a tab gives its state, and stays as it is", async ({ page }) => {
+    const { sample } = await openEditor(page)
+    const bar = sample("tabs/line/horizontal")
+
+    for (const [name, state] of [
+      ["Default", "Default"],
+      ["Hover", "Hover"],
+      ["Selected", "Selected"],
+      ["Icon", "Default"],
+      ["Disabled", "Disabled"],
+    ] as const) {
+      await clickAt(page, bar.getByRole("tab", { name }))
+      await expectSelected(page, "Tabs", "Trigger", state)
+      await expect(bar.getByRole("tab", { selected: true })).toHaveText(
+        "Selected"
+      )
+    }
+    await bar.getByRole("tabpanel").click()
+    await expectSelected(page, "Tabs", "Content")
+  })
+
+  test("a checkbox gives its state, and stays as it is", async ({ page }) => {
+    const { preview } = await openEditor(page)
+    const cell = (name: string) =>
+      preview.locator(`[data-sample="checkbox/${name}"]`)
+    const checked = cell("checked/default").getByRole("checkbox")
+    const unchecked = cell("unchecked/default").getByRole("checkbox")
+
+    await checked.click()
+    await expectSelected(page, "Checkbox", "Base", "Selected")
+    await unchecked.click()
+    await expectSelected(page, "Checkbox", "Base", "Default")
+    await cell("with-label/default").getByText("Label").click()
+
+    await expect(checked).toBeChecked()
+    await expect(unchecked).not.toBeChecked()
+    await expect(
+      cell("with-label/default").getByRole("checkbox")
+    ).not.toBeChecked()
+  })
+
   test("a click beside the samples changes nothing", async ({ page }) => {
     const { preview, sample } = await openEditorAt(page, "Shadows")
     const button = sample("button/default/default")

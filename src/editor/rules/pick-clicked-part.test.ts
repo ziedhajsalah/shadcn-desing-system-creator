@@ -17,6 +17,11 @@ const CLOSE_BUTTON: ReadonlyArray<RuleId> = [
   "cn-dialog-close",
 ]
 
+const TAB_BAR: ReadonlyArray<RuleId> = [
+  "cn-tabs-list",
+  "cn-tabs-list-variant-line",
+]
+
 describe("pickClickedPart", () => {
   it.each([
     ["nothing", null, "cn-button-variant-outline"],
@@ -52,8 +57,24 @@ describe("pickClickedPart", () => {
     }
   )
 
+  it.each([
+    null,
+    "cn-tabs-trigger",
+    "cn-tabs-list",
+    "cn-tabs-list-variant-default",
+    "cn-button-size-lg",
+  ] as const)(
+    "picks the variant of a bar of tabs when %s is selected",
+    (selected) => {
+      expect(pick([TAB_BAR, ["cn-tabs"]], selected)).toBe(
+        "cn-tabs-list-variant-line"
+      )
+    }
+  )
+
   it("picks the base of an element that has nothing else", () => {
     expect(pick([["cn-card"]], "cn-button-size-lg")).toBe("cn-card")
+    expect(pick([["cn-tabs-list"]], "cn-tabs-list")).toBe("cn-tabs-list")
   })
 
   it("picks from the innermost element", () => {
