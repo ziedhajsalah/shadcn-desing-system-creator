@@ -8,14 +8,12 @@ import { resolveDesign } from "@/domain/resolve-design"
 import type { CompiledDesignSystem } from "@/export/exporter.server"
 import { createRegistryItemExporter } from "@/export/registry-item.server"
 
-const tokens: ThemeTokens = resolveDesign(
-  createDesign(currentCatalog, "nova", "Test"),
-  currentCatalog
-).tokens
+const design = createDesign(currentCatalog, "nova", "Acme UI")
+const tokens: ThemeTokens = resolveDesign(design, currentCatalog).tokens
 const [lora] = currentCatalog.fonts.filter(({ id }) => id === "lora")
 const compiled: CompiledDesignSystem = {
-  name: "Acme UI",
-  catalogVersion: "2026-12",
+  design,
+  catalog: currentCatalog,
   tokens,
   fonts: { variables: {}, fonts: [] },
   components: [

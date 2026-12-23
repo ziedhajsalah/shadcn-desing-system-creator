@@ -1,6 +1,8 @@
+import { strToU8 } from "fflate"
 import { describe, expect, it } from "vitest"
 import { currentCatalog, getCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
+import { readDesignFile, writeDesignFile } from "@/domain/design-file"
 import type { DesignSystem } from "@/domain/design-schema"
 import { packDesign } from "@/domain/link/pack-design"
 import { unpackDesign } from "@/domain/link/unpack-design"
@@ -8,9 +10,9 @@ import { respondToDownload } from "@/export/respond-to-download.server"
 import { respondToInstall } from "@/export/respond-to-install.server"
 
 /*
- * Links that someone made by hand to get code or remote content into the project
- * of the person who installs the design, or copies the files of its zip. To add
- * one, add a line.
+ * Links and files that someone made by hand to get code or remote content into the
+ * project of the person who installs the design, or copies the files of its zip. To
+ * add one, add a line.
  */
 
 const unedited = createDesign(currentCatalog, "nova", "Acme UI")
@@ -170,18 +172,22 @@ const UNSAFE: ReadonlyArray<[string, Change, code: string, message: string]> = [
   ],
 ]
 
-function pack(change: Change): string {
-  const packed = packDesign({ ...unedited, ...change } as DesignSystem)
+function pack(design: DesignSystem): string {
+  const packed = packDesign(design)
   if (!packed.ok) throw new Error(packed.error.message)
   return packed.value.payload
 }
 
-describe("a link is refused if it has", () => {
+describe("a link or a file is refused if it has", () => {
   it.each(UNSAFE)("%s", async (_case, change, code, message) => {
-    const payload = pack(change)
+    const design = { ...unedited, ...change } as DesignSystem
+    const payload = pack(design)
     const error = { code, message: expect.stringContaining(message) }
 
     expect(unpackDesign(payload, getCatalog)).toEqual({ ok: false, error })
+    expect(
+      readDesignFile(strToU8(writeDesignFile(design)), getCatalog)
+    ).toEqual({ ok: false, error })
 
     // What `shadcn add` gets. It shows the message of a 404 and stops.
     const response = await respondToInstall(payload, {

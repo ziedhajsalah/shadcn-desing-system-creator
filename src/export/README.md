@@ -1,5 +1,5 @@
 Turns a design document into finished files. Server code only: every module is named `*.server.ts` and is loaded with a dynamic `import()` inside a route handler. The build fails if browser code imports one.
-May depend on `domain` and `catalog`.
+May depend on `domain`, `catalog` and the app's name in `lib`.
 
 - `compileLink` reads the design in a link and compiles it. Every output that the server makes from a link starts here.
 - `compileDesign` puts the classes of a design's rules into the component files. The result, a `CompiledDesignSystem`, has everything an output needs.
@@ -8,6 +8,7 @@ May depend on `domain` and `catalog`.
 - `respondToInstall` answers shadcn's CLI, for the route `/r/$payload`. `npm run test:install` checks the result in a real project.
 - `respondToDownload` answers the export dialog with a zip, for the route `/download`. It reads the payload from the body of the request, and stops at the longest that a design can need.
 - `zipExporter` makes that zip. To add a file to it, add a line to `CONTENTS` in `zip.server.ts`. The path of a file never comes from the design.
+- `guide/` writes the zip's `README.md`. `writeGuide` has the text, and `theme-tables` the values of the theme. The name and the values of a design are someone else's text, so they only get in through the functions in `markdown.server.ts`, which keep them text. When the steps in the Zip tab of the editor change, change them here too.
 - `respondToFont` answers the CLI when it asks for a font, for the route `/r/fonts/…`. `font-item.server.ts` decides which fonts it has to ask for.
 - `shadcn.server.ts` is the only module that uses the `shadcn` package. `applyRules` prepares a component file for the CLI, and `finishComponent` does what the CLI does during an install. `npm run test:install` checks that both ways give the same files. The version is pinned in `package.json` because its compiler can change without notice.
 

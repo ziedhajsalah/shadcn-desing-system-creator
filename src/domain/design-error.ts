@@ -9,6 +9,8 @@ export type DesignErrorCode =
   /** The name, a theme variable or a class that is not safe or not possible. */
   | "invalid-value"
   | "damaged-link"
+  /** A file with something else in it, such as the zip around the design. */
+  | "wrong-file"
   | "too-large"
 
 /** Why a design cannot be used. */

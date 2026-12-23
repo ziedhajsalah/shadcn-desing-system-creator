@@ -1,6 +1,6 @@
 import { fontImports, themeCss } from "@/domain/theme-css"
 import { useDesign, useDesignStore } from "@/editor/state/editor-context"
-import { changedComponents } from "./changed-components"
+import { changedComponents } from "@/domain/changed-components"
 import { CopyField } from "./copy-field"
 import { CssFile } from "./css-file"
 import type { ExportOutput, OutputPanelProps } from "./export-output"

@@ -13,6 +13,8 @@ May depend on small pure libraries only. No React and no other `src` folder (ESL
 - `edit-design` has the changes that the editor makes, as functions from a design to the next one, and tells which variables and rules are edited.
 - `design-name` checks a name that someone typed, and finds a name for a new design that is not taken.
 - `toFileName` makes a design's name safe for a file, on every system.
+- `design-file` writes a design as the file in the zip, and reads such a file. Reading ends with `parseDesign`, and has the size limit of a link. For a file that people mix up with it, such as the zip itself, it says which one is right.
+- `changedComponents` lists the components that a design changes.
 - `pixels` turns CSS lengths into pixels and back. `number-range` keeps a number in the range of a control.
 - `readFontChoice` says which of the catalog's fonts the value of a font variable is, or that a heading font follows the body font.
 - `themeCss` writes a design's theme as CSS to paste into a project, and `fontImports` the lines that load its fonts. It has every variable, but only the fonts that the design changes: the comments there and in `theme-fonts.ts` say why. It writes values as they are, and trusts `parseDesign` to have read them. `writeTheme` does the same for a design that is compiled already.
@@ -22,7 +24,7 @@ May depend on small pure libraries only. No React and no other `src` folder (ESL
 
 ## What a design can contain
 
-Anyone can make a link by hand, and its text ends up in the project of the person who installs the design: in TypeScript strings, in JSX attributes and in CSS. shadcn's compiler does not make that text safe. So `parseDesign` says what is allowed, and refuses the rest. `read-values.ts` has the parts together.
+Anyone can make a link or a file by hand, and its text ends up in the project of the person who installs the design: in TypeScript strings, in JSX attributes and in CSS. shadcn's compiler does not make that text safe. So `parseDesign` says what is allowed, and refuses the rest. `read-values.ts` has the parts together.
 
 | Text                    | Rule                                                               |
 | ----------------------- | ------------------------------------------------------------------ |
@@ -46,4 +48,4 @@ Whether Tailwind knows a class is another question. The preview answers it, and 
 
 The editor uses `findClassProblem` for "Other classes", so it never makes a design that `parseDesign` refuses. A new control that writes text of its own needs the same care: `src/properties/property-suite.ts` checks what the controls write.
 
-`src/export/unsafe-links.test.ts` has the links that must be refused, and `src/export/real-designs.test.ts` the designs that must come back letter by letter.
+`src/export/unsafe-links.test.ts` has the links and files that must be refused, and `src/export/real-designs.test.ts` the designs that must come back letter by letter.

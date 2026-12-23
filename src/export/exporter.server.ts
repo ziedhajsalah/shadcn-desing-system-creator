@@ -1,4 +1,5 @@
-import type { ThemeTokens } from "@/domain/catalog"
+import type { Catalog, ThemeTokens } from "@/domain/catalog"
+import type { DesignSystem } from "@/domain/design-schema"
 import type { ThemeFonts } from "@/domain/theme-fonts"
 
 /** One component's file, with every rule replaced by its classes. */
@@ -15,8 +16,11 @@ export interface CompiledComponent {
 
 /** A design turned into finished files. Every output is made from this. */
 export interface CompiledDesignSystem {
-  readonly name: string
-  readonly catalogVersion: string
+  /** The design itself, as `parseDesign` gave it. */
+  readonly design: DesignSystem
+  /** The one that the design was made with. */
+  readonly catalog: Catalog
+  /** Every variable of the theme, with the design's changes. */
   readonly tokens: ThemeTokens
   /** The part of the design's fonts to write into the project. */
   readonly fonts: ThemeFonts

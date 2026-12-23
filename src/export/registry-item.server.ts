@@ -15,19 +15,19 @@ export function createRegistryItemExporter(
   return {
     id: "registry-item",
     export: async (compiled) => {
-      const { name, tokens, components, dependencies } = compiled
+      const { design, catalog, tokens, components, dependencies } = compiled
       const fonts = planFonts(compiled.fonts)
       return {
         $schema: "https://ui.shadcn.com/schema/registry-item.json",
         name: "design-system",
-        title: name,
+        title: design.name,
         // Only for a style or a theme does the CLI replace the variables that
         // the project already has.
         type: "registry:style",
         dependencies: [...dependencies],
         // The CLI only installs a font that is an item of its own.
         registryDependencies: fonts.uses.map((use) =>
-          fontAddress(origin, compiled.catalogVersion, use)
+          fontAddress(origin, catalog.version, use)
         ),
         cssVars: toCssVars(tokens, fonts),
         files: components.map(({ id, source }) => ({

@@ -1,4 +1,4 @@
-/** The largest design a link can hold, as JSON. A real one is under 20 KB. */
+/** The largest design in a link or a file, as JSON. A real one is under 20 KB. */
 export const MAX_DESIGN_BYTES = 256 * 1024
 
 /**

@@ -15,7 +15,7 @@ describe("compileLink", () => {
     )
 
     if (!compiled.ok) throw new Error(compiled.error.message)
-    expect(compiled.value.name).toBe("Acme UI")
+    expect(compiled.value.design.name).toBe("Acme UI")
     expect(compiled.value.components).toHaveLength(8)
     expect(
       compiled.value.components.find(({ id }) => id === "button")?.source

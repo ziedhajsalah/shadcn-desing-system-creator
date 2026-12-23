@@ -1,11 +1,20 @@
-import { strFromU8, unzipSync } from "fflate"
+import { readFileSync } from "node:fs"
+import { strFromU8, strToU8, unzipSync } from "fflate"
 import ts from "typescript"
 import { describe, expect, it } from "vitest"
-import { edited, themed, unedited } from "../../install-test/designs"
+import {
+  conflicting,
+  edited,
+  overlapping,
+  themed,
+  unedited,
+} from "../../install-test/designs"
 import { madeWithControls } from "../../install-test/made-with-controls"
-import { currentCatalog } from "@/catalog"
+import { currentCatalog, getCatalog } from "@/catalog"
 import { COMPONENT_PACKAGES } from "@/catalog/component-packages"
+import { DESIGN_FILE_NAME, readDesignFile } from "@/domain/design-file"
 import type { DesignSystem } from "@/domain/design-schema"
+import { figmaTokens } from "@/domain/figma-tokens"
 import { packDesign } from "@/domain/link/pack-design"
 import { fontImports, themeCss } from "@/domain/theme-css"
 import type { FontSelection } from "@/domain/theme-fonts"
@@ -17,11 +26,19 @@ const componentPaths = currentCatalog.components.map(
 )
 
 describe("the zip", () => {
-  it("has a file for each component, and the theme", async () => {
+  it("has a file for each component, the theme, and the design in other forms", async () => {
     const files = await openZip(unedited, "changed")
 
     expect([...files.keys()].sort()).toEqual(
-      [...componentPaths, "theme.css"].sort()
+      [
+        ...componentPaths,
+        "theme.css",
+        "README.md",
+        "design-system.json",
+        "tokens/Light.tokens.json",
+        "tokens/Dark.tokens.json",
+        "LICENSE-shadcn-ui.md",
+      ].sort()
     )
   })
 
@@ -30,8 +47,8 @@ describe("the zip", () => {
     async (design) => {
       const files = await openZip(design, "all")
 
-      for (const [path, text] of files) {
-        expect(text, path).not.toMatch(
+      for (const path of [...componentPaths, "fonts.css", "theme.css"]) {
+        expect(files.get(path), path).not.toMatch(
           /\bcn-|IconPlaceholder|@\/(registry|app)\//
         )
       }
@@ -109,6 +126,63 @@ describe("the zip", () => {
     )
     expect(all.get("theme.css")).toContain("--font-sans: 'Geist Variable'")
   })
+})
+
+describe("the zip also has", () => {
+  it.each([
+    unedited,
+    edited,
+    overlapping,
+    conflicting,
+    themed,
+    madeWithControls,
+  ])("the design, to open it again: $name", async (design) => {
+    const files = await openZip(design, "changed")
+    const file = files.get(DESIGN_FILE_NAME) ?? ""
+
+    expect(readDesignFile(strToU8(file), getCatalog)).toEqual({
+      ok: true,
+      value: design,
+    })
+  })
+
+  it("the files for Figma that the editor gives", async () => {
+    const files = await openZip(themed, "changed")
+
+    for (const { name, content } of figmaTokens(themed, currentCatalog).files) {
+      expect(files.get(`tokens/${name}`)).toBe(content)
+    }
+  })
+
+  it("shadcn's licence, letter by letter", async () => {
+    const files = await openZip(unedited, "changed")
+
+    expect(files.get("LICENSE-shadcn-ui.md")).toBe(
+      readFileSync(`src/catalog/${currentCatalog.version}/LICENSE.md`, "utf8")
+    )
+  })
+
+  it.each([
+    [unedited, "changed"],
+    [unedited, "all"],
+    [themed, "changed"],
+  ] as const)(
+    "a guide that names every file, and no other: %#",
+    async (design, selection) => {
+      const files = await openZip(design, selection)
+      const guide = files.get("README.md") ?? ""
+      const tops = [...files.keys()]
+        .filter((path) => path !== "README.md")
+        .map((path) =>
+          path.startsWith("components/") ? "components/ui" : path
+        )
+        .map((path) => (path.startsWith("tokens/") ? "tokens" : path))
+      const named = [...guide.matchAll(/`([\w-]+\.(?:css|json|md))`/g)]
+
+      for (const top of tops) expect(guide).toContain(`\`${top}\``)
+      for (const [, name = ""] of named) expect(tops).toContain(name)
+    }
+  )
 })
 
 /** The text of each file in the zip of a design, by its path. */

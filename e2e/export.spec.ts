@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
+import { DESIGN_FILE_NAME } from "@/domain/design-file"
 import {
   openEditor,
   openEditorAt,
@@ -335,7 +336,7 @@ test("every output can bring the starting font", async ({ page }) => {
   expect((await downloadZip(dialog)).files["fonts.css"]).toBeUndefined()
 })
 
-test("one click downloads the finished files and the theme", async ({
+test("one click downloads the finished files, the theme and a guide", async ({
   page,
 }) => {
   await openEditor(page, {
@@ -347,14 +348,21 @@ test("one click downloads the finished files and the theme", async ({
   const { fileName, files } = await downloadZip(dialog)
 
   expect(fileName).toBe("acme-ui.zip")
-  expect(Object.keys(files).sort()).toEqual([
-    ...["badge", "button", "card", "checkbox", "dialog", "input"].map(
-      (id) => `components/ui/${id}.tsx`
-    ),
-    ...["components/ui/select.tsx", "components/ui/tabs.tsx"],
-    ...["fonts.css", "theme.css"],
-  ])
+  expect(Object.keys(files).sort()).toEqual(
+    [
+      ...["badge", "button", "card", "checkbox", "dialog", "input"].map(
+        (id) => `components/ui/${id}.tsx`
+      ),
+      ...["components/ui/select.tsx", "components/ui/tabs.tsx"],
+      ...["tokens/Dark.tokens.json", "tokens/Light.tokens.json"],
+      ...["README.md", "LICENSE-shadcn-ui.md", DESIGN_FILE_NAME],
+      ...["fonts.css", "theme.css"],
+    ].sort()
+  )
   expect(files["components/ui/button.tsx"]).toContain(`lg: "h-14 px-8"`)
+  expect(files["README.md"]).toContain(
+    await dialog.getByLabel("1. Install the packages").inputValue()
+  )
 
   // The same text as in the other tab.
   await dialog.getByRole("tab", { name: "CSS" }).click()

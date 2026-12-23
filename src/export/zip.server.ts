@@ -1,6 +1,10 @@
 import { strToU8, zipSync } from "fflate"
+import { getLicense } from "@/catalog/license.server"
+import { DESIGN_FILE_NAME, writeDesignFile } from "@/domain/design-file"
+import { figmaTokens } from "@/domain/figma-tokens"
 import { fontImports, writeTheme } from "@/domain/theme-css"
 import type { CompiledDesignSystem, Exporter } from "@/export/exporter.server"
+import { writeGuide } from "@/export/guide/write-guide.server"
 import { finishComponent } from "@/export/shadcn.server"
 
 /** The text of files in the zip, by their path there. */
@@ -13,11 +17,14 @@ type Files = Readonly<Record<string, string>>
  */
 const CONTENTS: ReadonlyArray<
   (compiled: CompiledDesignSystem) => Files | Promise<Files>
-> = [componentFiles, themeFiles]
+> = [guide, designFile, componentFiles, themeFiles, tokenFiles, license]
+
+/** Not just "LICENSE", because that would look like the licence of the design. */
+const LICENSE_FILE = "LICENSE-shadcn-ui.md"
 
 /**
  * Makes a zip with what `shadcn add` would write into a project, for people who
- * copy the files themselves.
+ * copy the files themselves, and with the design in other forms.
  */
 export const zipExporter: Exporter<Uint8Array<ArrayBuffer>> = {
   id: "zip",
@@ -31,6 +38,14 @@ export const zipExporter: Exporter<Uint8Array<ArrayBuffer>> = {
       )
     )
   },
+}
+
+function guide(compiled: CompiledDesignSystem): Files {
+  return { "README.md": writeGuide(compiled, LICENSE_FILE) }
+}
+
+function designFile({ design }: CompiledDesignSystem): Files {
+  return { [DESIGN_FILE_NAME]: writeDesignFile(design) }
 }
 
 async function componentFiles({
@@ -56,4 +71,16 @@ function themeFiles({ tokens, fonts }: CompiledDesignSystem): Files {
       fontImports(fonts.fonts),
     ...theme,
   }
+}
+
+/** For Figma. */
+function tokenFiles({ design, catalog }: CompiledDesignSystem): Files {
+  const { files } = figmaTokens(design, catalog)
+  return Object.fromEntries(
+    files.map(({ name, content }) => [`tokens/${name}`, content])
+  )
+}
+
+function license({ catalog }: CompiledDesignSystem): Files {
+  return { [LICENSE_FILE]: getLicense(catalog.version) }
 }

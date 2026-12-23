@@ -21,8 +21,8 @@ export async function compileDesign(
   const { tokens, rules } = resolveDesign(design, catalog)
 
   return {
-    name: design.name,
-    catalogVersion: catalog.version,
+    design,
+    catalog,
     tokens,
     fonts: themeFonts(design, catalog, fonts),
     components: await Promise.all(

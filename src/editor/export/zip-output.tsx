@@ -1,4 +1,4 @@
-import { COMPONENT_PACKAGES } from "@/catalog/component-packages"
+import { installPackagesCommand } from "@/catalog/component-packages"
 import { themeFonts } from "@/domain/theme-fonts"
 import { useCompileProblem } from "@/editor/preview/compiled-design"
 import { useDesign, useDesignStore } from "@/editor/state/editor-context"
@@ -27,17 +27,14 @@ function ZipOutput({ fonts: selection, onFontsChange }: OutputPanelProps) {
   if (problem) return <UnfinishedDesign problem={problem} output="the zip" />
 
   const { fonts } = themeFonts(design, catalog, selection)
-  const packages = [
-    ...COMPONENT_PACKAGES,
-    ...fonts.map(({ packageName }) => packageName),
-  ]
   const components = listNames(catalog.components.map(({ label }) => label))
 
   return (
     <div className="grid grid-cols-1 gap-5">
       <p>
         The zip has the finished component files and the CSS of the theme, to
-        copy into a project yourself.
+        copy into a project yourself. It also has a guide, the tokens for Figma,
+        and the design as a file that you can open here again.
       </p>
       <StartingFontsOption
         design={design}
@@ -49,7 +46,7 @@ function ZipOutput({ fonts: selection, onFontsChange }: OutputPanelProps) {
       <CopyField
         label="1. Install the packages"
         description="Run this in the folder of your project."
-        text={`npm install ${packages.join(" ")}`}
+        text={installPackagesCommand(fonts)}
         copyLabel="Copy command"
       />
       <Step title="2. Copy the component files">

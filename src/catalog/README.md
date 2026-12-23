@@ -4,7 +4,8 @@ Our versioned copy of shadcn's style files and components, with each component's
 | -------------------------------------- | ---------------------------------------------------------------------- |
 | `@/catalog`                            | `currentCatalog` and `getCatalog(version)`. Safe in the browser        |
 | `@/catalog/sources.server`             | `getComponentSources(version)`, the source text to export. Server only |
-| `@/catalog/component-packages`         | The npm packages that the components need                              |
+| `@/catalog/license.server`             | `getLicense(version)`, shadcn's licence for the zip. Server only       |
+| `@/catalog/component-packages`         | The npm packages that the components need, and the command for them    |
 | `@/catalog/<version>/preview/<id>.tsx` | Components that run in this app, with the classes of any rules         |
 | `@/catalog/live-rules`                 | `RulesContext`, which gives those components their rules               |
 
