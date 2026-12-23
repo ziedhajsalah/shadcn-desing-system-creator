@@ -3,6 +3,7 @@ import type { FrameLocator, Locator, Page } from "@playwright/test"
 import type { DesignSystem } from "@/domain/design-schema"
 import { packDesign } from "@/domain/link/pack-design"
 import type { ColorScheme } from "@/preview/protocol"
+import { waitForAnimations } from "./animations"
 
 export interface Editor {
   /** The page inside the preview iframe. */
@@ -102,6 +103,9 @@ export async function openOtherClasses(page: Page): Promise<Locator> {
   const toggle = page.getByRole("button", { name: /^Other classes/ })
   if ((await toggle.getAttribute("aria-expanded")) === "false") {
     await toggle.click()
+    // Playwright's `fill` can leave the cursor at the start of a field that is
+    // still sliding open. Typing and pasting do not.
+    await waitForAnimations(page)
   }
   return panelField(page, "Other classes")
 }
