@@ -39,7 +39,7 @@ export const Route = createFileRoute("/editor")({
     if (design !== undefined) return
 
     const hash = location.hash || (isLinkWithoutPayload() ? "." : "")
-    const isNew = style !== undefined || payloadIn(hash) !== null
+    const isNew = style !== undefined || readLinkHash(hash) !== null
     const last = isNew ? null : await findLastEdited(designRepository)
     const search = last
       ? { design: last }
@@ -77,23 +77,14 @@ function startIn({
   readonly search: EditorSearch
   readonly hash: string
 }): DesignStart | null {
-  const payload = payloadIn(hash)
+  const payload = readLinkHash(hash)
   if (payload !== null) return { payload }
   return style === undefined ? null : { style }
 }
 
-/**
- * The design in a share link. This only works on the dev server. Until M3-02
- * checks what a link contains, nobody may be sent a link to a design they have
- * not seen.
- */
-function payloadIn(hash: string): string | null {
-  return import.meta.env.DEV ? readLinkHash(hash) : null
-}
-
 /** `hash` starts with the `#`. */
 function isLink(hash: string): boolean {
-  return payloadIn(hash.slice(1)) !== null
+  return readLinkHash(hash.slice(1)) !== null
 }
 
 /**

@@ -37,7 +37,7 @@ Everything works without a mouse. Three things keep the ways short: `SkipButton`
 - `/editor?design=<id>` opens a saved design.
 - `/editor?style=<style>` starts a new design. It gets an id at once, but is only stored when someone edits it.
 - `/editor` opens the design that was edited last. If there is none, it starts a new one.
-- `/editor#<payload>` starts a new design from a share link. Until M3-02 is in, this works on the dev server only. Browser tests do it with `openEditor` from `e2e/support/editor.ts`.
+- `/editor#<payload>` starts a new design from a share link. Browser tests do it with `openEditor` from `e2e/support/editor.ts`.
 
 ## Share links
 
@@ -46,6 +46,7 @@ The Share button packs the design into the part of the address after the `#`, wh
 - A design from a link gets an id of its own, as every new design does. So it never overwrites a saved one, and is only stored when someone edits it. Until then `SharedDesignBanner` is there, and a reload opens the link again.
 - If a saved design already has its name, it gets another one when it opens, and the banner says so. `nameInLink` has the one from the link.
 - `readLinkHash` leaves out what chat and mail programs add to links, such as a full stop.
+- A checksum in the link finds what goes wrong on the way, such as a missing end. Anyone can calculate it, so `parseDesign` refuses what is not safe, and says why.
 - `openLink` turns the reason why a link does not open into a text that says what to do. A new `DesignErrorCode` gets the general text, with its own message below it. Add it to `EXPLANATIONS` if there is something better to say.
 - `shareLink` opens each link itself before it gives it to anyone.
 - The browser does not load the page when only the part after the `#` changes. `useLinkInAddress` in `routes/` does it then, so that there is only one way in: the open design is saved, or the browser asks.
