@@ -161,6 +161,8 @@ test.describe("on the example pages", () => {
     const { preview } = await openPage(page, "Dashboard", "Fonts")
 
     await preview.getByRole("heading", { level: 1 }).click()
+    const card = preview.locator("[data-slot=card]").last()
+    await clickAt(page, card, { x: -8, y: 8 })
     await clicksToArrive(page)
 
     await expect(navItem(page, "Fonts")).toHaveAttribute("aria-current", "true")
