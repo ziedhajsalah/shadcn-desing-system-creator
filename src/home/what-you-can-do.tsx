@@ -1,19 +1,19 @@
 const STEPS = [
   {
-    title: "Change the theme",
-    text: "Set the colours, radius, spacing, fonts and shadows. You can undo every change.",
+    title: "Change the look",
+    text: "Set the colours, radius, spacing, fonts and shadows, and the look of each component. You can undo every change.",
   },
   {
     title: "See it live",
     text: "The preview shows each change at once, in light and dark, and on example pages.",
   },
   {
-    title: "Use it in your project",
-    text: "Run one command, or paste the CSS. The command does not install fonts yet, but the CSS has the steps for them. Your project needs shadcn/ui with Base UI, and Tailwind CSS v4.",
+    title: "Take it to code and Figma",
+    text: "Run one command, download a zip, or paste the CSS. Figma imports the theme as variables. Your project needs shadcn/ui with Base UI, and Tailwind CSS v4.",
   },
   {
     title: "Come back to it",
-    text: "Your designs are saved in this browser. You do not need an account.",
+    text: "Your designs are saved in this browser. You do not need an account. To open one in another browser, use its link or its file.",
   },
 ] as const
 

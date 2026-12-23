@@ -11,6 +11,12 @@ import {
   panelField,
   payloadOf,
 } from "./support/editor"
+import {
+  chooseFile,
+  fileCalled,
+  fileProblem,
+  openFileButton,
+} from "./support/files"
 import { waitForHydration } from "./support/hydration"
 import {
   chooseInMenu,
@@ -26,9 +32,12 @@ import {
 import { openShare, payloadOfText, sharedBanner } from "./support/sharing"
 import { findLowContrast } from "./support/ui-contrast"
 
-const LINK_WITH_UNKNOWN_RULE = `/editor#${payloadOfText(
-  JSON.stringify({ ...designCalled("Acme"), rules: { "cn-nope": "p-4" } })
-)}`
+const TEXT_WITH_UNKNOWN_RULE = JSON.stringify({
+  ...designCalled("Acme"),
+  rules: { "cn-nope": "p-4" },
+})
+const LINK_WITH_UNKNOWN_RULE = `/editor#${payloadOfText(TEXT_WITH_UNKNOWN_RULE)}`
+const FILE_WITH_UNKNOWN_RULE = fileCalled("a.json", TEXT_WITH_UNKNOWN_RULE)
 
 test.describe("every control has a name, and every colour enough contrast", () => {
   // Nothing has to scroll, because axe leaves out what is outside of the panel.
@@ -39,6 +48,11 @@ test.describe("every control has a name, and every colour enough contrast", () =
     await storeDesigns(page, { acme: designCalled("Acme"), bolt: "{" })
     await page.reload()
     await waitForHydration(page.getByRole("link", { name: "Acme" }))
+    await expectAccessible(page)
+    await chooseFile(page, FILE_WITH_UNKNOWN_RULE, () =>
+      openFileButton(page).click()
+    )
+    await expect(fileProblem(page)).toBeVisible()
     await expectAccessible(page)
 
     for (const address of [

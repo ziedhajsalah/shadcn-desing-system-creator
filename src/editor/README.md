@@ -10,7 +10,7 @@ May depend on `domain`, `properties`, `catalog`, `components` and `saved-designs
 - `saving/` opens and saves designs. It has the menu at the name and the messages when saving fails.
 - `history/` has the undo buttons and keys.
 - `preview/` compiles the design after each edit, shows it in the iframe, and reports classes that do not work. Fonts that did not load are in the view store (`failedFonts`), and the Fonts section says so.
-- `export/` has the dialog with a tab for each output: the install command, the theme as CSS to paste, a zip with the component files and that CSS, and the theme as token files for Figma.
+- `export/` has the dialog with a tab for each output: the install command, the theme as CSS to paste, a zip with the component files, that CSS and a guide, and the theme as token files for Figma.
 - `sharing/` has the dialog with the link to the design, opens such a link, and shows the banner of a shared design.
 
 ## What is selected
@@ -38,6 +38,8 @@ Everything works without a mouse. Three things keep the ways short: `SkipButton`
 - `/editor?style=<style>` starts a new design. It gets an id at once, but is only stored when someone edits it.
 - `/editor` opens the design that was edited last. If there is none, it starts a new one.
 - `/editor#<payload>` starts a new design from a share link. Browser tests do it with `openEditor` from `e2e/support/editor.ts`.
+
+A design from a file has no address of its own. `saved-designs/` saves it first, and then opens it as any saved design. If it cannot be saved, it opens as from a share link.
 
 ## Share links
 

@@ -124,6 +124,17 @@ export async function stopTimers(page: Page) {
   })
 }
 
+/** Works as a browser that blocks cookies does. Call it before opening a page. */
+export async function blockStorage(page: Page) {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "localStorage", {
+      get() {
+        throw new DOMException("Access is denied.", "SecurityError")
+      },
+    })
+  })
+}
+
 /** Leaves too little room for even one more design. */
 export async function fillStorage(page: Page) {
   await page.evaluate(() => {

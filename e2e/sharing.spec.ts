@@ -8,6 +8,7 @@ import {
 } from "./support/editor"
 import { copyFrom } from "./support/export"
 import {
+  blockStorage,
   changeRadius,
   chooseInMenu,
   designCalled,
@@ -312,13 +313,7 @@ test("one notice at a time says whether a copy is saved", async ({ page }) => {
 test("without storage a shared design opens, and only that is said", async ({
   page,
 }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(window, "localStorage", {
-      get() {
-        throw new DOMException("Access is denied.", "SecurityError")
-      },
-    })
-  })
+  await blockStorage(page)
   await openAddress(page, LINK)
 
   await expectRadius(page, "16")

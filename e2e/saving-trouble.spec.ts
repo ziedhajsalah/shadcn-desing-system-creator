@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test"
 import type { BrowserContext, Page } from "@playwright/test"
 import { openEditor } from "./support/editor"
 import {
+  blockStorage,
   changeRadius,
   chooseInMenu,
   designCalled,
@@ -223,13 +224,7 @@ test("going to another design asks when this one is not saved", async ({
 test("without storage the editor works, and says so at once", async ({
   page,
 }) => {
-  await page.addInitScript(() => {
-    Object.defineProperty(window, "localStorage", {
-      get() {
-        throw new DOMException("Access is denied.", "SecurityError")
-      },
-    })
-  })
+  await blockStorage(page)
   const { sample } = await openEditor(page)
   const { notice } = controlsOf(page)
   await expect(notice).toContainText(

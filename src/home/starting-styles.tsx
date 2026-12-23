@@ -4,22 +4,37 @@ import type { Catalog, CatalogStyle } from "@/domain/catalog"
 import { readFontChoice } from "@/domain/font-choice"
 import { toPixels } from "@/domain/pixels"
 import { cn } from "@/lib/utils"
+import type { DesignRepository } from "@/storage/design-repository"
+import { OpenFileButton } from "./open-file-button"
 import { StylePicture } from "./style-picture"
 
-/** Every style of the catalog, each with a link that starts a design. */
-export function StartingStyles({ catalog }: { readonly catalog: Catalog }) {
+interface StartingStylesProps {
+  readonly catalog: Catalog
+  readonly repository: DesignRepository
+}
+
+/**
+ * Every style of the catalog, each with a link that starts a design. And a button
+ * to start with a design from a file.
+ */
+export function StartingStyles({ catalog, repository }: StartingStylesProps) {
   return (
     <section
       aria-labelledby="starting-styles"
       className="grid grid-cols-1 gap-3"
     >
-      <div className="grid gap-1">
-        <h2 id="starting-styles" className="text-base font-medium">
+      <div className="grid grid-cols-[1fr_auto] items-end gap-x-4 gap-y-1">
+        <h2 id="starting-styles" className="self-center text-base font-medium">
           Start a new design
         </h2>
-        <p className="text-muted-foreground">
-          It starts as one of shadcn’s own styles. You change what you want.
+        <p className="col-span-2 col-start-1 row-start-2 text-pretty text-muted-foreground sm:col-span-1">
+          It starts as one of shadcn’s own styles. You change what you want. Or
+          open the design from a zip that you downloaded here.
         </p>
+        <OpenFileButton
+          repository={repository}
+          className="col-start-2 row-start-1 sm:row-span-2"
+        />
       </div>
       <noscript>
         <p className="rounded-lg border p-3">

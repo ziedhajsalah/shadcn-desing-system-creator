@@ -4,8 +4,10 @@ import { currentCatalog } from "@/catalog"
 import { PREVIEW_VIEWS } from "@/preview/views"
 import type { PreviewViewId } from "@/preview/views"
 import { FIRST_LOAD, openEditor } from "./support/editor"
+import { openFileButton } from "./support/files"
 import { collectErrors, waitForHydration } from "./support/hydration"
 import {
+  blockStorage,
   chooseInMenu,
   designCalled,
   designMenu,
@@ -33,17 +35,6 @@ async function openHome(page: Page) {
   await waitForHydration(contentsOf(page).title)
 }
 
-/** Works as a browser that blocks cookies does. Call it before opening a page. */
-async function blockStorage(page: Page) {
-  await page.addInitScript(() => {
-    Object.defineProperty(window, "localStorage", {
-      get() {
-        throw new DOMException("Access is denied.", "SecurityError")
-      },
-    })
-  })
-}
-
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false })
 
@@ -54,7 +45,8 @@ test.describe("without JavaScript", () => {
     const { title, start, designs } = contentsOf(page)
 
     await expect(title).toBeVisible()
-    await expect(page.getByText("Make your own theme")).toBeVisible()
+    await expect(openFileButton(page)).toBeHidden()
+    await expect(page.getByText("Make your own version")).toBeVisible()
     await expect(page.locator("noscript p")).toBeVisible()
     await expect(start).toHaveAttribute("href", "/editor?style=nova")
     await expect(designs).toBeHidden()
@@ -185,7 +177,7 @@ test.describe("nothing moves when React takes over the page", () => {
 async function readLayout(page: Page) {
   return page.evaluate(async () => {
     await document.fonts.ready
-    return [...document.querySelectorAll("main :is(h1, h2, h3, p, ul)")]
+    return [...document.querySelectorAll("main :is(h1, h2, h3, p, ul, button)")]
       .filter((element) => element.checkVisibility())
       .map((element) => {
         const { x, y, width, height } = element.getBoundingClientRect()
@@ -360,18 +352,19 @@ function readLook(element: Element): Record<string, string> {
   )
 }
 
-test("the keyboard only gets to the links", async ({ page }) => {
+test("the keyboard only gets to the links and the button", async ({ page }) => {
   await storeDesigns(page, { acme, bolt })
   await openHome(page)
   const { designs, start } = contentsOf(page)
 
-  for (const link of [
+  for (const control of [
     designs.getByRole("link", { name: "Acme" }),
     designs.getByRole("link", { name: "Bolt" }),
+    openFileButton(page),
     start,
   ]) {
     await page.keyboard.press("Tab")
-    await expect(link).toBeFocused()
+    await expect(control).toBeFocused()
   }
   await page.keyboard.press("Tab")
   await expect(page.locator("main :focus")).toHaveCount(0)

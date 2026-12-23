@@ -2,6 +2,7 @@ import type { DesignError } from "@/domain/design-error"
 import { fail, ok } from "@/domain/result"
 import type { Result } from "@/domain/result"
 import type { LinkError } from "@/editor/sharing/open-link"
+import { takenNames } from "@/saved-designs/taken-names"
 import type {
   DesignRepository,
   Revision,
@@ -9,7 +10,6 @@ import type {
 } from "@/storage/design-repository"
 import { newDesign } from "./new-design"
 import type { DesignStart, NewDesign } from "./new-design"
-import { takenNames } from "./taken-names"
 
 export type OpenError = StorageError | DesignError | LinkError
 

@@ -3,7 +3,7 @@ May depend on `domain`, `catalog`, `components`, `saved-designs` and `lib`. Uses
 
 - `home-page.tsx` puts the parts below in order. `routes/index.tsx` gives it the catalog and the repository.
 - `your-designs.tsx` lists the saved designs. Someone who has none does not see it.
-- `starting-styles.tsx` offers every style of the catalog. A style that is added there shows here too.
+- `starting-styles.tsx` offers every style of the catalog. A style that is added there shows here too. `open-file-button.tsx` next to it opens a design from a file, and is not there without JavaScript.
 - `style-picture.tsx` shows a few components in a style.
 - `what-you-can-do.tsx` says what the app does. Only write what it does today.
 

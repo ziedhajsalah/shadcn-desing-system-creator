@@ -5,9 +5,9 @@ import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 import { useKeepFocus } from "@/editor/controls/use-keep-focus"
 import { useDesignStore } from "@/editor/state/editor-context"
+import { saveAsNew } from "@/saved-designs/save-as-new"
 import type { StorageErrorCode } from "@/storage/design-repository"
 import { DESIGN_MENU_ID } from "./design-menu-id"
-import { saveCopy } from "./save-copy"
 import { useSaveState, useSaving } from "./saving-context"
 import { useScrollPadding } from "./use-scroll-padding"
 
@@ -107,7 +107,9 @@ function SaveCopyButton() {
   const [error, setError] = useState("")
 
   async function save() {
-    const copy = await saveCopy(repository, designStore.getState().design)
+    const { design } = designStore.getState()
+    const name = `${design.name} copy`
+    const copy = await saveAsNew(repository, { ...design, name })
     if (!copy.ok) {
       setError(copy.error.message)
       return

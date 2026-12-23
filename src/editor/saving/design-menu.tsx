@@ -14,6 +14,7 @@ import {
 import { useDesign } from "@/editor/state/editor-context"
 import { useArrivalFocus } from "@/lib/use-arrival-focus"
 import { SavedDesignRow, savedDesigns } from "@/saved-designs/saved-design-row"
+import { useOpenFile } from "@/saved-designs/use-open-file"
 import type { DesignRepository } from "@/storage/design-repository"
 import { DeleteDialog } from "./delete-dialog"
 import { DESIGN_MENU_ID } from "./design-menu-id"
@@ -32,6 +33,7 @@ export function DesignMenu() {
   const [dialog, setDialog] = useState<"rename" | "delete" | null>(null)
   const trigger = useRef<HTMLButtonElement>(null)
   useArrivalFocus(trigger)
+  const { chooseFile, picker } = useOpenFile(repository, trigger)
 
   async function listDesigns() {
     // First, so that the list has the latest name and time of this design too.
@@ -75,6 +77,9 @@ export function DesignMenu() {
           >
             New design
           </DropdownMenuItem>
+          <DropdownMenuItem inset onClick={chooseFile}>
+            Open a file…
+          </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuGroup>
             <DropdownMenuLabel inset>Saved designs</DropdownMenuLabel>
@@ -105,6 +110,7 @@ export function DesignMenu() {
         designId={designId}
         name={name}
       />
+      {picker}
     </>
   )
 }

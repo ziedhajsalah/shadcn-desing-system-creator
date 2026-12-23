@@ -28,8 +28,8 @@ export function HomePage({
           {APP_NAME}
         </PageTitle>
         <p className="max-w-xl text-base text-pretty text-muted-foreground">
-          Make your own theme for shadcn/ui, and see every change live. Then add
-          it to your project with a command, or paste the CSS.
+          Make your own version of shadcn/ui, and see every change live. Then
+          add it to your project with one command, or download it as files.
         </p>
       </header>
       <YourDesigns
@@ -37,7 +37,7 @@ export function HomePage({
         firstAnswer={saved}
         countDesignsScript={countDesignsScript}
       />
-      <StartingStyles catalog={catalog} />
+      <StartingStyles catalog={catalog} repository={repository} />
       <WhatYouCanDo />
     </main>
   )
