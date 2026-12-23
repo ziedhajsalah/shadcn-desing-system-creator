@@ -17,14 +17,26 @@ May depend on `domain`, `catalog` and `components`, not on `editor`.
 `page/samples/` has a file for each component that the Component view can show, with every variant, size and state. To add one, add a file and a line in `samples/index.ts`. The editor uses that list too, to say what the view does not show yet.
 
 - `SampleTable` puts an example in each cell, with the name that tests find it by: `button/outline/lg`, or `button/outline/default/hover` for one that shows a state. Outside a table, put `data-sample` around each example.
-- `showState("hover")` gives the props that make an element show a state. They include `data-shown-state`, so the state can be read from the element. An example without it shows no state in particular.
-- `install-test` copies the folder into a real project. So the files use only the components from `src/catalog/<version>/preview`, plain elements, text, icons and each other.
+- `showState("hover")` gives the props that make an element show a state. They include `data-shown-state`, so the state can be read from the element. An example without it shows no state in particular. `showStateOf` does the same for an element that the component renders itself, such as the close button of a dialog.
+- `LabelledSample` is for one that is too large for a table.
+- `install-test` copies the folder into a real project. So the files use only the components from `src/catalog/<version>/preview`, plain elements, text, icons, Base UI's portal and each other.
+- `e2e/samples.spec.ts` checks that a person can see every part of a component, in every state that it can be in. The catalog and `src/properties/states.ts` list those.
 
 A page cannot switch on `:hover` or `:focus`. So `compiler/show-states.ts` changes the compiled CSS: each `:hover` also applies to `data-shown-state="hover"`, and the same for the focus. What the real mouse and keyboard do stays as it is. This is only in the preview, never in what gets installed. It has one gap: on a device without a mouse, `not-hover:` classes also apply to the examples that show hover.
 
+### Popups that stay open
+
+`HeldList` and `HeldDialog` in `samples/layout/` show the list of a select and a dialog, always open. They are the real components, with settings that the example pages do not have:
+
+- `open`, and `stayAsItIs` for `onOpenChange`: nothing that a person clicks or presses closes them.
+- `PopupPlace` gives them a place in the page, and `container` puts the portal there. So they cover nothing else and scroll with the page. A dialog's place is a box with `contain-content`, which its overlay fills as it fills a window in an app.
+- `modal={false}` and no focus: the rest of the page still works, and typing in the editor goes on. The Tab key goes through them in order, like the rest of the page.
+
+They open once, so their animation does not play again when a rule changes.
+
 ## Clicks
 
-`page/watch-clicks.ts` finds out what a person clicked, also when that is disabled or opens a popup. The element still does what it always does. The page sends the names of its rules, the `cn-*` classes, and those of the elements around it, and the state that the example shows. The editor picks a part and answers with a `selection` message. If that has a rule, `page/mark-elements.ts` draws a line around its elements for a second. For a state such as hover, that is only the example that shows it.
+`page/watch-clicks.ts` finds out what a person clicked, also when that is disabled or opens a popup. The element still does what it always does. The page sends the names of its rules, the `cn-*` classes, and those of the elements around it, and the state that the example shows. The editor picks a part and answers with a `selection` message. An element of one component can be made of another: the close button of a dialog is a Button. It then counts as a part of the dialog. If that has a rule, `page/mark-elements.ts` draws a line around its elements for a second. For a state such as hover, that is only the example that shows it.
 
 ## Example pages
 

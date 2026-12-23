@@ -2,7 +2,9 @@ import type { ComponentType } from "react"
 import { BadgeSample } from "./badge"
 import { ButtonSample } from "./button"
 import { CardSample } from "./card"
+import { DialogSample } from "./dialog"
 import { InputSample } from "./input"
+import { SelectSample } from "./select"
 
 export interface ComponentSample {
   /** As in the catalog. */
@@ -19,6 +21,8 @@ export const samples: ReadonlyArray<ComponentSample> = [
   { componentId: "input", Sample: InputSample },
   { componentId: "card", Sample: CardSample },
   { componentId: "badge", Sample: BadgeSample },
+  { componentId: "select", Sample: SelectSample },
+  { componentId: "dialog", Sample: DialogSample },
 ]
 
 export function hasSample(componentId: string | null): boolean {

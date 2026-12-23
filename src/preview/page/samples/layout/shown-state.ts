@@ -14,6 +14,7 @@ const STATE_PROPS = {
   focus: {},
   disabled: { disabled: true },
   invalid: { "aria-invalid": true },
+  selected: {},
   // Base UI sets these on a button while its menu is open.
   open: {
     "aria-haspopup": "menu",
@@ -35,4 +36,15 @@ export function shownStateOf(element: Element): ShownState | null {
 /** The props for an element that has to show a state, whatever the mouse does. */
 export function showState(state: ShownState) {
   return { [SHOWN_STATE]: state, ...STATE_PROPS[state] }
+}
+
+/**
+ * The same for a part that its component renders itself, such as the close button
+ * of a dialog. Give the function to the component as its `ref`.
+ */
+export function showStateOf(slot: string, state: ShownState) {
+  return (component: Element | null): void =>
+    component
+      ?.querySelector(`[data-slot="${slot}"]`)
+      ?.setAttribute(SHOWN_STATE, state)
 }

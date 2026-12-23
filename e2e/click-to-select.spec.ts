@@ -31,6 +31,52 @@ test.describe("in the Component view", () => {
     }
   })
 
+  test("popups that are held open can be clicked", async ({ page }) => {
+    const { sample, select } = await openEditorAt(page, "Select")
+    const list = sample("select/list")
+    await sample("select/default-value/default").click()
+    await expectSelected(page, "Select", "Value")
+    await list.getByText("Label").click()
+    await expectSelected(page, "Select", "Label")
+    await list.getByText("Item", { exact: true }).click()
+    await expectSelected(page, "Select", "Item text")
+    // Beside its text. Nothing there reacts to the mouse.
+    for (const [name, state] of [
+      ["Disabled", "Disabled"],
+      ["Selected", "Selected"],
+      ["Focus", "Focus"],
+      ["Item", "Default"],
+    ] as const) {
+      const item = list.getByRole("option", { name, exact: true })
+      await clickAt(page, item, { x: 2, y: 2 })
+      await expectSelected(page, "Select", "Item", state)
+    }
+    const scrolling = sample("select/scroll-buttons/hover")
+    await clickAt(page, scrolling, { x: 9, y: 9 })
+    await expectSelected(page, "Select", "Scroll up button", "Hover")
+
+    await select("Dialog")
+    const dialog = sample("dialog/open")
+    for (const part of ["Title", "Description", "Content"]) {
+      await dialog.getByText(part).click()
+      await expectSelected(page, "Dialog", part)
+    }
+    await clickAt(page, dialog, { x: 10, y: 10 })
+    await expectSelected(page, "Dialog", "Overlay")
+    // These two are buttons. Only the first is a part of Dialog, also for someone
+    // who has not selected Dialog yet.
+    await select("Colours")
+    for (const [name, state] of [
+      ["dialog/close/hover", "Hover"],
+      ["dialog/open", "Default"],
+    ] as const) {
+      await sample(name).getByRole("button", { name: "Close" }).click()
+      await expectSelected(page, "Dialog", "Close", state)
+    }
+    await dialog.getByRole("button", { name: "Cancel" }).click()
+    await expectSelected(page, "Button", "Variant outline")
+  })
+
   test("someone who works on sizes gets the size", async ({ page }) => {
     const { sample, selectPart } = await openEditor(page)
     await selectPart("Button", "Size lg")
@@ -292,9 +338,15 @@ async function openPage(page: Page, view: string, item = "Colours") {
   return editor
 }
 
-async function expectSelected(page: Page, component: string, part: string) {
+async function expectSelected(
+  page: Page,
+  component: string,
+  part: string,
+  state?: string
+) {
   await expect(navItem(page, component)).toHaveAttribute("aria-current", "true")
   await expect(partSelect(page)).toHaveText(part)
+  if (state !== undefined) await expect(stateSelect(page)).toHaveText(state)
 }
 
 /**
@@ -320,9 +372,17 @@ async function clicksToArrive(page: Page) {
 
 /** The name of the part that the panel shows. */
 function partSelect(page: Page): Locator {
-  return page
-    .getByRole("combobox", { name: "Part" })
-    .locator("[data-slot=select-value]")
+  return valueOf(page.getByRole("combobox", { name: "Part" }))
+}
+
+/** The name of the state that the panel shows. */
+function stateSelect(page: Page): Locator {
+  return valueOf(page.getByRole("combobox", { name: "State" }))
+}
+
+/** Without the arrow, which is text too. */
+function valueOf(select: Locator): Locator {
+  return select.locator("[data-slot=select-value]")
 }
 
 /** Clicks like a mouse, also where the browser gives the click to what is behind. */

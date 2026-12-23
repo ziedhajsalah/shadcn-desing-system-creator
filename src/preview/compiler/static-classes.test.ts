@@ -16,8 +16,10 @@ it("has every class that Tailwind finds in the same files", async () => {
       }).scan()
   )
   const isKnown = await loadKnownClasses()
-  // It reads the HTML element <table> as a class too.
-  const classNames = found.filter((name) => name !== "table" && isKnown(name))
+  // It reads the HTML element <table> and the prop `container` as classes too.
+  const classNames = found.filter(
+    (name) => !["table", "container"].includes(name) && isKnown(name)
+  )
 
   expect(classNames.length).toBeGreaterThan(200)
   expect(classNames.filter((name) => !staticClasses.has(name))).toEqual([])

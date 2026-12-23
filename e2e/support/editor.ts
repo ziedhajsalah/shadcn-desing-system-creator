@@ -34,8 +34,9 @@ export async function openEditor(
 ): Promise<Editor> {
   await page.goto(design ? `/editor#${payloadOf(design)}` : "/editor")
   const preview = page.frameLocator(`iframe[title="Preview"]`)
+  // Base UI puts a hidden field after the trigger of a select.
   const sample = (name: string) =>
-    preview.locator(`[data-sample="${name}"] > *`)
+    preview.locator(`[data-sample="${name}"] > :first-child`)
   await expect(sample("button/default/default")).toBeVisible({
     timeout: FIRST_LOAD,
   })

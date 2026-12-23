@@ -464,6 +464,8 @@ export const catalog: Catalog = {
       ],
       "states": [
         "default",
+        "hover",
+        "focus",
         "open"
       ]
     },

@@ -4,11 +4,12 @@ import { currentCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
 import { openEditor, openEditorAt } from "./support/editor"
 
-const COMPONENTS = ["Button", "Input", "Card", "Badge"]
+const COMPONENTS = ["Button", "Input", "Card", "Badge", "Select", "Dialog"]
 
 test("shows the selected component, or all of them", async ({ page }) => {
   const { preview, select } = await openEditor(page)
-  const titles = preview.getByRole("heading", { level: 2 })
+  // Not the title in a dialog.
+  const titles = preview.locator("section > h2")
   await expect(titles).toHaveText(COMPONENTS)
 
   for (const component of COMPONENTS) {
@@ -48,21 +49,15 @@ for (const scheme of ["light", "dark"] as const) {
     page,
   }) => {
     test.slow()
-    const { preview, sample, setColorScheme } = await openEditor(page)
+    const { preview, setColorScheme } = await openEditor(page)
     await setColorScheme(scheme)
     // Chromium only shows the focus after a key.
     await preview.locator("body").press("Tab")
 
     for (const state of ["hover", "focus"] as const) {
-      const cells = preview.locator(
-        `[data-sample]:has(> [data-shown-state="${state}"])`
-      )
-      const names = await cells.evaluateAll((found) =>
-        found.map((cell) => cell.getAttribute("data-sample") ?? "")
-      )
-      expect(names).toHaveLength(6 + 3 + 6)
-      for (const name of names) {
-        const element = sample(name)
+      const shown = preview.locator(`[data-shown-state="${state}"]`)
+      expect(await shown.count()).toBeGreaterThan(15)
+      for (const element of await stayingLocators(shown)) {
         const forced = await stylesOf(element)
         await element.evaluate((node) =>
           node.removeAttribute("data-shown-state")
@@ -71,7 +66,7 @@ for (const scheme of ["light", "dark"] as const) {
         else await element.focus()
         const real = await stylesOf(element)
 
-        expect(forced, name).toEqual(real)
+        expect(forced, String(element)).toEqual(real)
       }
     }
   })
@@ -140,6 +135,21 @@ test("shows a shadow whole at the edge of a table", async ({ page }) => {
   })
   expect(clips).toEqual([])
 })
+
+/** One for each element, which still finds it after an attribute is gone. */
+async function stayingLocators(
+  elements: Locator
+): Promise<ReadonlyArray<Locator>> {
+  const names = await elements.evaluateAll((found) =>
+    found.map((node, index) => {
+      node.id = `${node.closest<HTMLElement>("[data-sample]")?.dataset.sample} ${index}`
+      return node.id
+    })
+  )
+  return names.map((name) =>
+    elements.page().frameLocator("iframe").locator(`[id="${name}"]`)
+  )
+}
 
 /** Every computed style of an element, after its transitions. */
 function stylesOf(element: Locator): Promise<Record<string, string>> {

@@ -10,6 +10,13 @@ const LARGE_OUTLINE_BUTTON: ReadonlyArray<RuleId> = [
   "cn-button-variant-outline",
 ]
 
+const CLOSE_BUTTON: ReadonlyArray<RuleId> = [
+  "cn-button",
+  "cn-button-size-icon-sm",
+  "cn-button-variant-ghost",
+  "cn-dialog-close",
+]
+
 describe("pickClickedPart", () => {
   it.each([
     ["nothing", null, "cn-button-variant-outline"],
@@ -28,6 +35,20 @@ describe("pickClickedPart", () => {
     "picks one part of a button when %s is selected",
     (_, selected, expected) => {
       expect(pick([LARGE_OUTLINE_BUTTON], selected)).toBe(expected)
+    }
+  )
+
+  it.each([
+    null,
+    "cn-button-variant-ghost",
+    "cn-button-size-lg",
+    "cn-card",
+  ] as const)(
+    "picks the close button of a dialog, not Button, when %s is selected",
+    (selected) => {
+      expect(pick([CLOSE_BUTTON, ["cn-dialog-content"]], selected)).toBe(
+        "cn-dialog-close"
+      )
     }
   )
 

@@ -24,7 +24,8 @@ const STATES: Readonly<Record<string, ReadonlyArray<StateId>>> = {
     "open",
     "selected",
   ],
-  dialog: ["default", "open"],
+  // Its close button can be hovered and have the focus.
+  dialog: ["default", "hover", "focus", "open"],
   tabs: ["default", "hover", "focus", "disabled", "selected"],
   checkbox: ["default", "hover", "focus", "disabled", "invalid", "selected"],
 }
