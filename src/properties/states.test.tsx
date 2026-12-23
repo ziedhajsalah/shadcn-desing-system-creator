@@ -181,7 +181,7 @@ describe("the modifier of a state", () => {
       const [usual, ...states] = statesOf(ruleId)
 
       return PROPERTIES.flatMap((property) => {
-        const [place = -1] = usual ? property.findShown(classes, usual) : []
+        const [place = -1] = property.findShown(classes, usual)
         const className = names[place]
         if (className === undefined) return []
         const custom = parseClassName(className).utility

@@ -16,6 +16,8 @@ height.read("h-8 hover:h-9", inDark(hover)) // null
 - Writing back what was read changes nothing, not even a space.
 - `findShown` says which classes a control shows, for "Other classes".
 
+`changeProperty` is `write` for an editor that knows the starting style: the starting value also gets its old class and place back, so a part that was reset is equal to the start, letter by letter. `readInherited` says what a part looks like in a state without a value of its own, and gives null when that is not certain.
+
 ## States
 
 `statesOf(ruleId)` gives the states to offer for a part, the default one first. `states.ts` has the one table for this. It says which modifier works on each element, because that depends on the attributes that Base UI sets: a disabled button matches `disabled:`, a disabled checkbox only `data-disabled:`. A state can be there without any class for it yet.
@@ -52,11 +54,13 @@ A new component needs a line in the table if it has more than a default state. L
 - An opacity of 0 is not the same as no colour: the colour is still there when the opacity goes up again.
 - `text-sm/6` has a line height of its own, and `lineHeight` is `"6"`. A control for the size has to keep it, and to show it, because "Other classes" does not. A class such as `leading-6` is not part of the font size, and stays.
 - A ring without a colour has the colour of the text. So `ring-width` needs `ring-color` next to it. In the default state, a ring is the line around a card, a menu or a dialog.
-- `ring-[3px]` and `ring-3` are the same value, and `write` makes `ring-3`. The catalog has both. To go back to exactly the text of the starting style, write its class as a custom value: `{ custom: "ring-[3px]" }`.
+- `ring-[3px]` and `ring-3` are the same value, and `write` makes `ring-3`. The catalog has both. To go back to exactly the text of the starting style, use `changeProperty`.
 
 ## Lengths
 
 `length.ts` turns a `Length` into the pixels to show, and typed pixels into a `Length`. Both take the theme's spacing. `pixelsToLength` prefers a step of the scale: 44 pixels are `h-11`, which follows the spacing as the rest of the style does. A size that is no step of the spacing now stays fixed, as in `h-[44px]`. So the control always shows what was typed.
+
+`radiusToPixels` and `fontSizeToPixels` do the same for the steps of those two.
 
 ## When several classes set a property
 

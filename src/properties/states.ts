@@ -8,6 +8,9 @@ export interface PartState extends StateCondition {
   readonly id: StateId
 }
 
+/** The default state is always there, and always the first. */
+type PartStates = readonly [PartState, ...ReadonlyArray<PartState>]
+
 const DEFAULT = partState("default")
 const HOVER = partState("hover", "hover")
 const FOCUS = partState("focus", "focus-visible")
@@ -23,7 +26,7 @@ const EXPANDED = partState("open", "aria-expanded")
  * What is only there while it is open, such as a dialog, has no state for that. It
  * always looks like that.
  */
-const STATES: Readonly<Record<string, ReadonlyArray<PartState> | undefined>> = {
+const STATES: Readonly<Record<string, PartStates | undefined>> = {
   "cn-button": [DEFAULT, HOVER, FOCUS, DISABLED, INVALID, EXPANDED],
   // `md:` has the size of the text, except on small screens.
   "cn-input": usually("md", [DEFAULT, HOVER, FOCUS, DISABLED, INVALID]),
@@ -74,7 +77,7 @@ const STATES: Readonly<Record<string, ReadonlyArray<PartState> | undefined>> = {
  * The states that the part of a rule can be in, the default one first. The rules
  * for the variants and sizes of an element have the states of that element.
  */
-export function statesOf(ruleId: RuleId): ReadonlyArray<PartState> {
+export function statesOf(ruleId: RuleId): PartStates {
   return STATES[ruleId.replace(/-(variant|size)-.+$/, "")] ?? [DEFAULT]
 }
 
@@ -100,9 +103,11 @@ function partState(
 }
 
 /** For an element whose usual look can also have this modifier. */
-function usually(
+function usually<const TStates extends ReadonlyArray<PartState>>(
   modifier: string,
-  states: ReadonlyArray<PartState>
-): ReadonlyArray<PartState> {
-  return states.map((one) => ({ ...one, optional: [modifier] }))
+  states: TStates
+) {
+  return states.map((one) => ({ ...one, optional: [modifier] })) as {
+    readonly [TPlace in keyof TStates]: PartState
+  }
 }
