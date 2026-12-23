@@ -7,7 +7,9 @@ import { useDesign, useDesignStore } from "@/editor/state/editor-context"
 import { CopyField } from "./copy-field"
 import type { ExportOutput, OutputPanelProps } from "./export-output"
 import { installCommand } from "./install-command"
+import { InstallNotes } from "./install-notes"
 import { LeftOutNotice } from "./left-out-notice"
+import { TooLargeNotice } from "./too-large-notice"
 
 export const installOutput: ExportOutput = {
   id: "install",
@@ -32,7 +34,14 @@ function InstallOutput({ showOutput }: OutputPanelProps) {
   }
 
   const command = installCommand(window.location.origin, design)
-  if (!command.ok) return <NoCommand>{command.error}</NoCommand>
+  if (!command.ok) {
+    return (
+      <TooLargeNotice
+        size={command.error}
+        onShowCss={() => showOutput("css")}
+      />
+    )
+  }
 
   return (
     <div className="grid grid-cols-1 gap-5">
@@ -53,27 +62,12 @@ function InstallOutput({ showOutput }: OutputPanelProps) {
         copyLabel="Copy command"
       />
 
-      <ul className="grid list-disc gap-1.5 pl-4 text-muted-foreground marker:text-muted-foreground/60">
-        <li>
-          <strong className="font-medium text-foreground">
-            Keep this app running until the command has finished.
-          </strong>{" "}
-          The command gets the design from this computer, so it does not work on
-          another one.
-        </li>
-        <li>Your project needs shadcn/ui with Base UI, and Tailwind CSS v4.</li>
-        <li>
-          The command asks before it replaces components that you already have.
-        </li>
-        <li>
-          Have you pasted the CSS of an earlier version? Remove it first, or it
-          still wins over the new theme.
-        </li>
-      </ul>
+      <InstallNotes />
     </div>
   )
 }
 
+/** Something is wrong with the design, and has to be fixed first. */
 function NoCommand({ children }: { readonly children: ReactNode }) {
   return (
     <p

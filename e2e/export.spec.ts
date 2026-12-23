@@ -6,6 +6,7 @@ import {
   openEditorAt,
   openOtherClasses,
   payloadOf,
+  waitForEditor,
 } from "./support/editor"
 import { copyFrom, openExport } from "./support/export"
 import { findFont, withFonts } from "./support/fonts"
@@ -49,6 +50,27 @@ test("the install command installs the edited design", async ({
   })
 })
 
+test("the dialog says what the command replaces and needs", async ({
+  page,
+}) => {
+  await openEditor(page)
+  const dialog = await openExport(page)
+
+  await expect(dialog).toContainText(
+    "It replaces your theme and existing component files: Button, Input, Card, Badge, Select, Dialog, Tabs and Checkbox."
+  )
+  // The CLI warns about none of these.
+  for (const need of ["shadcn/ui", "Base UI", "Tailwind CSS v4"]) {
+    await expect(
+      dialog
+        .getByRole("listitem")
+        .filter({ hasText: "Your project needs:" })
+        .getByRole("listitem")
+        .filter({ hasText: new RegExp(`^${need}\\.`) })
+    ).toBeVisible()
+  }
+})
+
 test("the dialog says that the app has to keep running", async ({ page }) => {
   await openEditor(page)
   const dialog = await openExport(page)
@@ -56,6 +78,27 @@ test("the dialog says that the app has to keep running", async ({ page }) => {
   await expect(dialog).toContainText(
     "Keep this app running until the command has finished."
   )
+})
+
+test("the dialog does not say so where the app has an address of its own", async ({
+  page,
+  baseURL,
+}) => {
+  await page.route("https://designs.example/**", async (route) => {
+    const url = route
+      .request()
+      .url()
+      .replace("https://designs.example", `${baseURL}`)
+    await route.fulfill({ response: await route.fetch({ url }) })
+  })
+  await page.goto("https://designs.example/editor")
+  await waitForEditor(page)
+  const dialog = await openExport(page)
+
+  await expect(dialog.getByLabel("Install the design")).toHaveValue(
+    /^npx shadcn@latest add "https:\/\/designs\.example\/r\//
+  )
+  await expect(dialog).not.toContainText("Keep this app running")
 })
 
 test("a command that cannot be copied can be selected", async ({ page }) => {
@@ -79,10 +122,14 @@ test("a design that is too long has no install command", async ({ page }) => {
   await (await openOtherClasses(page)).fill(classes.join(" "))
   const dialog = await openExport(page)
 
-  await expect(
-    dialog.getByText("This design has too many changes for an install command.")
-  ).toBeVisible()
+  await expect(dialog).toContainText(
+    /This design is too large for an install command\. It needs \d+% more room than a command has\./
+  )
+  await expect(dialog).toContainText("The longest one is in Button, Base.")
   await expect(dialog.getByLabel("Install the design")).toBeHidden()
+
+  await dialog.getByRole("button", { name: "Show the CSS" }).press("Enter")
+  await expect(dialog.getByLabel("Add the theme")).toBeVisible()
 })
 
 test("a class that does not work has to be fixed first", async ({ page }) => {
