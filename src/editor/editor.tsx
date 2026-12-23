@@ -10,6 +10,7 @@ import { PageAddress } from "./saving/page-address"
 import { SaveNotice } from "./saving/save-notice"
 import { SavingProvider } from "./saving/saving-context"
 import type { Saving } from "./saving/saving-context"
+import { SharedDesignBanner } from "./sharing/shared-design-banner"
 import type { DesignStore } from "./state/design-store"
 import { EditorProvider } from "./state/editor-context"
 import { themeSections } from "./theme/theme-sections"
@@ -18,14 +19,24 @@ interface EditorProps {
   readonly designStore: DesignStore
   readonly saving: Saving
   readonly compiler: PreviewCompiler
+  /** What the link calls a design that comes from one. Null for any other. */
+  readonly nameInLink: string | null
 }
 
 /**
  * The editor screen. The controls come before the preview in the page, so that
  * the keyboard gets from an item to its controls without going through the
  * preview. In a wide window the preview is between them.
+ *
+ * The banner of a shared design goes at the first edit. In a wide window it is
+ * above the preview only, so that the controls stay under the pointer then.
  */
-export function Editor({ designStore, saving, compiler }: EditorProps) {
+export function Editor({
+  designStore,
+  saving,
+  compiler,
+  nameInLink,
+}: EditorProps) {
   return (
     <EditorProvider
       designStore={designStore}
@@ -37,10 +48,14 @@ export function Editor({ designStore, saving, compiler }: EditorProps) {
             <div className="flex min-h-dvh flex-col text-sm lg:h-dvh">
               <TopBar />
               <SaveNotice />
-              <div className="grid flex-1 grid-cols-1 sm:grid-cols-[14rem_minmax(0,1fr)] sm:grid-rows-[auto_1fr] lg:min-h-0 lg:grid-cols-[14rem_minmax(0,1fr)_20rem] lg:grid-rows-[minmax(0,1fr)]">
-                <DesignNav className="border-b bg-sidebar sm:border-r lg:overflow-y-auto lg:border-b-0" />
-                <Inspector className="border-b lg:col-start-3 lg:overflow-y-auto lg:border-b-0 lg:border-l" />
-                <PreviewPanel className="col-span-full min-h-128 lg:col-span-1 lg:col-start-2 lg:row-start-1 lg:min-h-0" />
+              <div className="grid flex-1 grid-cols-1 grid-rows-[auto_auto_auto_1fr] sm:grid-cols-[14rem_minmax(0,1fr)] sm:grid-rows-[auto_auto_1fr] lg:min-h-0 lg:grid-cols-[14rem_minmax(0,1fr)_20rem] lg:grid-rows-[auto_minmax(0,1fr)]">
+                <SharedDesignBanner
+                  nameInLink={nameInLink}
+                  className="col-span-full lg:col-span-1 lg:col-start-2"
+                />
+                <DesignNav className="border-b bg-sidebar sm:border-r lg:col-start-1 lg:row-span-2 lg:row-start-1 lg:overflow-y-auto lg:border-b-0" />
+                <Inspector className="border-b lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:overflow-y-auto lg:border-b-0 lg:border-l" />
+                <PreviewPanel className="col-span-full min-h-128 lg:col-span-1 lg:col-start-2 lg:row-start-2 lg:min-h-0" />
               </div>
             </div>
           </TooltipProvider>

@@ -107,24 +107,6 @@ test("the preview can show each example page", async ({ page }) => {
   await expect(button).toBeVisible()
 })
 
-test("Share says why it does not work yet", async ({ page }) => {
-  await openEditor(page)
-  const share = page.getByRole("button", { name: "Share" })
-
-  await expect(share).toHaveAttribute("aria-disabled", "true")
-  await expect(share).toHaveAccessibleDescription(
-    "Share links are not available yet."
-  )
-  await share.focus()
-  await expect(share).toBeFocused()
-  await share.hover()
-  await expect(
-    page.getByText("Share links are not available yet.").filter({
-      visible: true,
-    })
-  ).toBeVisible()
-})
-
 test("every control can be reached with the keyboard", async ({ page }) => {
   await openEditor(page)
   const inspector = page.getByRole("region", { name: "Colours" })

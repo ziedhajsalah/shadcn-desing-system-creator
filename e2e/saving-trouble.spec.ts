@@ -99,7 +99,6 @@ for (const [address, message] of [
   ["/editor?design=nothing", "This design is not in this browser."],
   ["/editor?design=12", "This design is not in this browser."],
   ["/editor?style=x", `There is no style with the name "x".`],
-  ["/editor#x", "This link is incomplete or damaged."],
 ] as const) {
   test(`${address} says what is wrong`, async ({ page }) => {
     await openAddress(page, address)

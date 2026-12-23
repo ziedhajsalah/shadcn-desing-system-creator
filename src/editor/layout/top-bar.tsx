@@ -1,15 +1,9 @@
-import { useId } from "react"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
-import { ActionButton } from "@/editor/controls/action-button"
 import { ColorSchemeSwitch } from "@/editor/controls/color-scheme-switch"
 import { ExportDialog } from "@/editor/export/export-dialog"
 import { UndoButtons } from "@/editor/history/undo-buttons"
 import { DesignMenu } from "@/editor/saving/design-menu"
 import { SaveStatus } from "@/editor/saving/save-status"
+import { ShareDialog } from "@/editor/sharing/share-dialog"
 import { HomeLink } from "./home-link"
 
 export function TopBar() {
@@ -27,41 +21,9 @@ export function TopBar() {
         <ColorSchemeSwitch label="Colours of the preview" />
       </div>
       <div className="flex flex-1 justify-end gap-2 sm:basis-40">
-        <ShareButton />
+        <ShareDialog />
         <ExportDialog />
       </div>
     </header>
-  )
-}
-
-const NO_SHARING = "Share links are not available yet."
-
-/** Shown before it works (M3-01), so that people know it is coming. */
-function ShareButton() {
-  const id = useId()
-  return (
-    <>
-      <Tooltip>
-        <TooltipTrigger
-          // A click must not hide the only answer it gives.
-          closeOnClick={false}
-          render={
-            <ActionButton
-              variant="outline"
-              size="sm"
-              disabled
-              aria-describedby={id}
-            />
-          }
-        >
-          Share
-        </TooltipTrigger>
-        <TooltipContent>{NO_SHARING}</TooltipContent>
-      </Tooltip>
-      {/* Screen readers do not get the tooltip. */}
-      <span id={id} hidden>
-        {NO_SHARING}
-      </span>
-    </>
   )
 }

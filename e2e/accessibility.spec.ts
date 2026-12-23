@@ -9,6 +9,7 @@ import {
   openEditorAt,
   openOtherClasses,
   panelField,
+  payloadOf,
 } from "./support/editor"
 import { waitForHydration } from "./support/hydration"
 import {
@@ -22,7 +23,12 @@ import {
   storeDesigns,
   storedTexts,
 } from "./support/saved-designs"
+import { openShare, payloadOfText, sharedBanner } from "./support/sharing"
 import { findLowContrast } from "./support/ui-contrast"
+
+const LINK_WITH_UNKNOWN_RULE = `/editor#${payloadOfText(
+  JSON.stringify({ ...designCalled("Acme"), rules: { "cn-nope": "p-4" } })
+)}`
 
 test.describe("every control has a name, and every colour enough contrast", () => {
   // Nothing has to scroll, because axe leaves out what is outside of the panel.
@@ -35,8 +41,15 @@ test.describe("every control has a name, and every colour enough contrast", () =
     await waitForHydration(page.getByRole("link", { name: "Acme" }))
     await expectAccessible(page)
 
-    await openAddress(page, "/editor?design=bolt")
-    await expectAccessible(page)
+    for (const address of [
+      "/editor?design=bolt",
+      "/editor?design=no",
+      LINK_WITH_UNKNOWN_RULE,
+    ]) {
+      await openAddress(page, address)
+      await expect(page.getByRole("link", { name: "Acme" })).toBeVisible()
+      await expectAccessible(page)
+    }
   })
 
   test("in the theme", async ({ page }) => {
@@ -98,7 +111,13 @@ test.describe("every control has a name, and every colour enough contrast", () =
 
   test("in menus, dialogs and notices", async ({ page }) => {
     await storeDesigns(page, { acme: designCalled("Acme"), bolt: "{" })
+    await openAddress(page, `/editor#${payloadOf(designCalled("Acme"))}`)
+    await expect(sharedBanner(page)).toBeVisible()
+    await expectAccessible(page)
     await openAddress(page, "/editor?design=acme")
+    await openShare(page)
+    await expectAccessible(page)
+    await page.keyboard.press("Escape")
     await page.getByRole("button", { name: "Export" }).click()
     const dialog = page.getByRole("dialog", { name: "Export" })
     for (const tab of ["Install command", "CSS"]) {

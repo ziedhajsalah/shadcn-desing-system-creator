@@ -36,6 +36,7 @@ describe("openDesign", () => {
         ok: true,
         value: {
           design: acme,
+          nameInLink: null,
           revision: revision.ok && revision.value,
           problem: null,
         },
@@ -50,6 +51,7 @@ describe("openDesign", () => {
     expect(await openDesign(repository, "b", { style: "nova" })).toEqual(
       ok({
         design: { ...acme, name: "My design 2" },
+        nameInLink: null,
         revision: null,
         problem: null,
       })
@@ -57,19 +59,30 @@ describe("openDesign", () => {
     expect(await repository.load("b")).toMatchObject({ ok: false })
   })
 
-  it("starts from the design in a link, with its own name", async () => {
+  it("starts from the design in a link, and does not store it", async () => {
     const repository = createMemoryDesignRepository()
     await repository.save("a", acme, null)
 
     expect(
       await openDesign(repository, "b", { payload: payloadOf(acme) })
-    ).toEqual(ok({ design: acme, revision: null, problem: null }))
+    ).toEqual(
+      ok({
+        design: { ...acme, name: "Acme 2" },
+        nameInLink: "Acme",
+        revision: null,
+        problem: null,
+      })
+    )
+    expect(await repository.load("a")).toMatchObject({
+      value: { design: acme },
+    })
+    expect(await repository.load("b")).toMatchObject({ ok: false })
   })
 
   it.each([
     ["no such design", null, "not-found"],
     ["an unknown style", { style: "x" }, "unknown-style"],
-    ["a damaged link", { payload: "x" }, "damaged-link"],
+    ["a damaged link", { payload: "x" }, "broken-link"],
   ])("fails with %s", async (_case, start, code) => {
     expect(
       await openDesign(createMemoryDesignRepository(), "a", start)

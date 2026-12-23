@@ -17,6 +17,7 @@ import {
   showRadius,
   storeDesigns,
 } from "./support/saved-designs"
+import { openShare } from "./support/sharing"
 
 function controlsOf(page: Page) {
   return {
@@ -94,6 +95,13 @@ test.describe("everything that takes the focus shows it", () => {
   test("in dialogs", async ({ page }) => {
     await openEditorAt(page, "Colours")
     const dialog = page.getByRole("dialog")
+    await openShare(page)
+    const link = dialog.getByRole("textbox", { name: "Link" })
+    await expect(link).toBeVisible()
+    expect(await findInvisibleFocus(page, "Tab", link)).toEqual([])
+    await page.keyboard.press("Escape")
+    await expect(dialog).toHaveCount(0)
+
     const copy = dialog.getByRole("button", { name: "Copy command" })
     await page.getByRole("button", { name: "Export" }).press("Enter")
     await expect(copy).toBeVisible()

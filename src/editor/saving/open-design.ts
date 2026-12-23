@@ -1,18 +1,19 @@
 import type { DesignError } from "@/domain/design-error"
-import type { DesignSystem } from "@/domain/design-schema"
 import { fail, ok } from "@/domain/result"
 import type { Result } from "@/domain/result"
+import type { LinkError } from "@/editor/sharing/open-link"
 import type {
   DesignRepository,
   Revision,
   StorageError,
 } from "@/storage/design-repository"
 import { newDesign } from "./new-design"
-import type { DesignStart } from "./new-design"
+import type { DesignStart, NewDesign } from "./new-design"
 import { takenNames } from "./taken-names"
 
-export interface OpenedDesign {
-  readonly design: DesignSystem
+export type OpenError = StorageError | DesignError | LinkError
+
+export interface OpenedDesign extends NewDesign {
   /** Null for a new design. */
   readonly revision: Revision | null
   /** Set when the storage does not work, so that nothing will be saved. */
@@ -27,18 +28,18 @@ export async function openDesign(
   repository: DesignRepository,
   id: string,
   start: DesignStart | null
-): Promise<Result<OpenedDesign, StorageError | DesignError>> {
+): Promise<Result<OpenedDesign, OpenError>> {
   const stored = await repository.load(id)
-  if (stored.ok) return ok({ ...stored.value, problem: null })
+  if (stored.ok) return ok({ ...stored.value, nameInLink: null, problem: null })
 
   const { error } = stored
   const isBlocked = error.code === "unavailable"
   if (!start || !(isBlocked || error.code === "not-found")) return fail(error)
 
-  const design = newDesign(start, await takenNames(repository))
-  if (!design.ok) return design
+  const started = newDesign(start, await takenNames(repository))
+  if (!started.ok) return started
   return ok({
-    design: design.value,
+    ...started.value,
     revision: null,
     problem: isBlocked ? error : null,
   })

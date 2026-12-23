@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
-import { openEditor, payloadOf } from "./support/editor"
+import { openEditor } from "./support/editor"
 import {
   changeRadius,
   chooseInMenu,
@@ -284,32 +284,4 @@ test("the menu works with only a keyboard", async ({ page }) => {
   await expect(page.getByRole("menuitem", { name: /Bolt/ })).toBeFocused()
   await page.keyboard.press("Enter")
   await expect(designMenu(page)).toContainText("Bolt")
-})
-
-test("an edit of a design from a link is saved as a new one", async ({
-  page,
-}) => {
-  const acme = designCalled("Acme")
-  await storeDesigns(page, { acme })
-  const before = await storedTexts(page)
-  await openAddress(
-    page,
-    `/editor#${payloadOf({
-      ...acme,
-      tokens: { ...acme.tokens, shared: { radius: "1rem" } },
-    })}`
-  )
-  await expectRadius(page, "16")
-  expect(await storedTexts(page)).toEqual(before)
-  // Without an edit, the address still has the link's design.
-  await reload(page)
-  await expectRadius(page, "16")
-
-  await changeRadius(page, "ArrowRight")
-  await expect(page).toHaveURL(STORED)
-
-  expect(await storedTexts(page)).toMatchObject(before)
-  expect(await storedNames(page)).toEqual(["Acme", "Acme"])
-  await reload(page)
-  await expectRadius(page, "17")
 })

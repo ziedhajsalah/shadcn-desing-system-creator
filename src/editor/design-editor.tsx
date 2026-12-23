@@ -49,7 +49,7 @@ export function DesignEditor({
       <CannotOpen
         designId={designId}
         repository={repository}
-        message={opened.error.message}
+        error={opened.error}
       />
     )
   }
@@ -90,6 +90,11 @@ function SavedEditor({
   useEffect(() => saveWithPage(saving.autosave, window), [saving])
 
   return (
-    <Editor designStore={designStore} saving={saving} compiler={compiler} />
+    <Editor
+      designStore={designStore}
+      saving={saving}
+      compiler={compiler}
+      nameInLink={opened.nameInLink}
+    />
   )
 }
