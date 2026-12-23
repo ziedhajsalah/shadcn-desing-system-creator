@@ -8,6 +8,7 @@ describe("isThisComputer", () => {
     "http://127.0.0.1:3000",
     "http://127.1",
     "http://[::1]:3000",
+    "http://0.0.0.0:3000",
   ])("is true for %s", (address) => {
     expect(isThisComputer(new URL(address).hostname)).toBe(true)
   })
