@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest"
-import { currentCatalog } from "@/catalog"
 import { compileCss } from "@/preview/compiler/compile-css"
 import { splitClassList } from "./class-list"
 import type { ClassList } from "./class-list"
@@ -7,6 +6,8 @@ import { parseClassName } from "./class-name"
 import { inDark } from "./property-adapter"
 import type { PropertyAdapter, StateCondition } from "./property-adapter"
 import { PROPERTIES } from "./property-groups"
+import { statesOf } from "./states"
+import { TEST_RULES } from "./test-rules"
 
 /**
  * What every property has to do, for each class list of the catalog and in each
@@ -97,11 +98,30 @@ export function describeProperty<TValue>(
         const others = [...findStates(classes), inDark(state)].filter(
           (other) => keyOf(other) !== keyOf(state)
         )
+        const readOthers = (list: ClassList) =>
+          others.map((other) => read(list, other))
+        const start = readOthers(classes)
 
         for (const value of [...samples, null]) {
-          const written = write(classes, state, value)
-          for (const other of others) {
-            expect(read(written, other)).toEqual(read(classes, other))
+          expect(readOthers(write(classes, state, value))).toEqual(start)
+        }
+      }
+    })
+
+    it("works in every state of a part, in light and in dark mode", () => {
+      for (const [classes, states] of PARTS) {
+        for (const state of states) {
+          const readAll = (list: ClassList) =>
+            states.map((other) => read(list, other))
+          const start = readAll(classes)
+
+          for (const value of [...samples, null]) {
+            const written = write(classes, state, value)
+            expect(readAll(written), written).toEqual(
+              states.map((other, index) =>
+                other === state ? value : start[index]
+              )
+            )
           }
         }
       }
@@ -111,13 +131,12 @@ export function describeProperty<TValue>(
       const others = PROPERTIES.filter(({ id }) => id !== property.id)
 
       for (const [classes, state] of CASES) {
+        const readOthers = (list: ClassList) =>
+          others.map((other) => other.read(list, state))
+        const start = readOthers(classes)
+
         for (const value of [...samples, null]) {
-          const written = write(classes, state, value)
-          for (const other of others) {
-            expect(other.read(written, state)).toEqual(
-              other.read(classes, state)
-            )
-          }
+          expect(readOthers(write(classes, state, value))).toEqual(start)
         }
       }
     })
@@ -145,9 +164,13 @@ const TYPED = [
   "border border-x-2 border-input border-dashed border-[length:var(--b)] h-foo rounded-5xl",
 ]
 
-const RULES = currentCatalog.styles.flatMap(({ rules }) => Object.values(rules))
+/** Every rule with the states that the panel offers for it. */
+const PARTS = TEST_RULES.map(({ ruleId, classes }) => {
+  const states = statesOf(ruleId)
+  return [classes, [...states, ...states.map(inDark)]] as const
+})
 
-const RULE_CASES = RULES.flatMap(withStates)
+const RULE_CASES = TEST_RULES.flatMap(({ classes }) => withStates(classes))
 const CASES = [...RULE_CASES, ...TYPED.flatMap(withStates)]
 
 /** The class list with each state that it has a class for. */
