@@ -36,7 +36,7 @@ export async function findInvisibleFocus(
   end: Locator
 ): Promise<Array<string>> {
   const invisible: Array<string> = []
-  await waitForAnimations(page)
+  await waitForAnimations(page.locator("html"))
   for await (const { name, box } of stopsUntil(page, key, end)) {
     const picture = await takePicture(page, box)
     // Two steps, because the next element can lie over this one.

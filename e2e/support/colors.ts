@@ -1,5 +1,6 @@
 import type { Locator, Page } from "@playwright/test"
 import { COLOR_GROUPS } from "@/editor/theme/colors/color-groups"
+import { waitForAnimations } from "./animations"
 
 export interface ColorControls {
   readonly text: Locator
@@ -47,11 +48,7 @@ export async function grabChannel(
   position: number
 ): Promise<(position: number) => Promise<void>> {
   // While the picker opens, it still moves.
-  await page
-    .getByRole("dialog")
-    .evaluate((picker) =>
-      Promise.all(picker.getAnimations().map(({ finished }) => finished))
-    )
+  await waitForAnimations(page.getByRole("dialog"))
   const box = await page
     .getByRole("group", { name })
     .locator("[data-slot=slider-track]")

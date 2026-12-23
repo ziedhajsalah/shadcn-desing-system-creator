@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { FrameLocator, Page } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
+import { waitForAnimations } from "./support/animations"
 import {
   navItem,
   openEditor,
@@ -273,12 +274,13 @@ async function expectSelected(page: Page, component: string): Promise<void> {
 
 /** The opening animations, and what Base UI does a few frames after opening. */
 async function popupsToSettle(preview: FrameLocator): Promise<void> {
-  await preview.locator("html").evaluate(async ({ ownerDocument: page }) => {
+  const html = preview.locator("html")
+  await html.evaluate(async () => {
     for (let frame = 0; frame < 3; frame += 1) {
       await new Promise(requestAnimationFrame)
     }
-    await Promise.all(page.getAnimations().map(({ finished }) => finished))
   })
+  await waitForAnimations(html)
 }
 
 /** Counts the animations that start from now on. */

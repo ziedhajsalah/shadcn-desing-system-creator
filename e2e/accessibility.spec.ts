@@ -151,7 +151,7 @@ test.describe("every control has a name, and every colour enough contrast", () =
   })
 
   async function expectAccessible(page: Page) {
-    await waitForAnimations(page)
+    await waitForAnimations(page.locator("html"))
     // A design can have any colours, so the preview is not a part of this.
     const { violations } = await new AxeBuilder({ page })
       .exclude("iframe")

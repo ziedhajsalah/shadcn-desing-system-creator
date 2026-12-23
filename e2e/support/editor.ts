@@ -105,7 +105,7 @@ export async function openOtherClasses(page: Page): Promise<Locator> {
     await toggle.click()
     // Playwright's `fill` can leave the cursor at the start of a field that is
     // still sliding open. Typing and pasting do not.
-    await waitForAnimations(page)
+    await waitForAnimations(page.locator("html"))
   }
   return panelField(page, "Other classes")
 }
