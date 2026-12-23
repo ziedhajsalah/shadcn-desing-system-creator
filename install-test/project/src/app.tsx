@@ -46,6 +46,10 @@ function Samples() {
 function Everything() {
   return (
     <main className="grid gap-4 p-6">
+      <h1 className="font-heading text-2xl">Heading</h1>
+      <p>
+        Text <strong>in bold</strong> and <code>code</code>
+      </p>
       <Button>Button</Button>
       <Badge>Badge</Badge>
       <Input aria-label="Input" />

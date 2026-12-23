@@ -25,10 +25,32 @@ export interface UsedFont {
   readonly isWebFont: boolean
 }
 
-/** The fonts that the browser really drew the text of each element with. */
+/**
+ * The fonts that the browser really drew the text of each element with, in the
+ * preview. For a page of its own, use `readFontsOfPage`.
+ */
 export async function readUsedFonts(
   page: Page,
   selectors: ReadonlyArray<string>
+): Promise<Array<Array<UsedFont>>> {
+  return readFonts(page, selectors, (root) => {
+    const preview = findFrameDocument(root)
+    if (!preview) throw new Error("The page has no iframe.")
+    return preview
+  })
+}
+
+export async function readFontsOfPage(
+  page: Page,
+  selectors: ReadonlyArray<string>
+): Promise<Array<Array<UsedFont>>> {
+  return readFonts(page, selectors, (root) => root)
+}
+
+async function readFonts(
+  page: Page,
+  selectors: ReadonlyArray<string>,
+  findDocument: (root: DomNode) => DomNode
 ): Promise<Array<Array<UsedFont>>> {
   const browser = await page.context().newCDPSession(page)
   await browser.send("DOM.enable")
@@ -37,13 +59,12 @@ export async function readUsedFonts(
     depth: -1,
     pierce: true,
   })
-  const preview = findFrameDocument(root)
-  if (!preview) throw new Error("The page has no iframe.")
+  const { nodeId: documentId } = findDocument(root)
 
   const used: Array<Array<UsedFont>> = []
   for (const selector of selectors) {
     const { nodeId } = await browser.send("DOM.querySelector", {
-      nodeId: preview.nodeId,
+      nodeId: documentId,
       selector,
     })
     const read = await browser.send("CSS.getPlatformFontsForNode", { nodeId })

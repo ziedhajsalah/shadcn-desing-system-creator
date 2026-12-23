@@ -6,4 +6,16 @@ May depend on `domain` and `catalog`.
 - `Exporter` turns a `CompiledDesignSystem` into one kind of output. To add an output, add a file with its exporter.
 - The CSS to paste is not made here. It needs only the theme, so the editor makes it itself with `themeCss` from `domain`.
 - `respondToInstall` answers shadcn's CLI, for the route `/r/$payload`. `npm run test:install` checks the result in a real project.
+- `respondToFont` answers the CLI when it asks for a font, for the route `/r/fonts/…`. `font-item.server.ts` decides which fonts it has to ask for.
 - `shadcn.server.ts` is the only module that uses the `shadcn` package, apart from a test helper that does the rest of what its CLI does. The version is pinned in `package.json` because its compiler can change without notice.
+
+## Fonts in an install
+
+The CLI only installs a font from an item of its own, so the answer at `/r/$payload` has an address for each font that the design changes. With `?fonts=all` it also has those of the starting style. What the CLI does with a font depends on the project:
+
+- **Next.js:** it adds the font to `app/layout.tsx` with `next/font/google`, which downloads it from Google during the build. It does nothing, without a warning, when there is no such file: with the Pages Router, a `layout.js`, or a layout in a folder such as `app/[locale]`. The export dialog says what to do then.
+- **Every other project:** it installs the font's npm package and imports that in the CSS file.
+
+A second install changes the font variables, so the new fonts win. In the CSS file, the old `@import` and package stay.
+
+The addresses of the fonts start with the origin of the request. Behind a proxy that can be another address than people use, so hosting this app needs a fixed one there, from its settings. A cache in front of the app must not share answers between hosts.

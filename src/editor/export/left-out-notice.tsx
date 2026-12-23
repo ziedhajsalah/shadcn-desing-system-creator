@@ -3,15 +3,15 @@ import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
 
 interface LeftOutNoticeProps {
-  /** What the output lacks, such as "Fonts are not included." */
+  /** Such as "Component changes are not included." */
   readonly title: string
   readonly children: ReactNode
-  /** The way to the output that has it. */
+  /** The way to the output that has more. */
   readonly action: string
   readonly onAction: () => void
 }
 
-/** Says that an output lacks something that this design has. */
+/** Says what an output cannot give for this design. */
 export function LeftOutNotice({
   title,
   children,

@@ -14,7 +14,7 @@ const design: DesignSystem = {
 
 describe("installCommand", () => {
   it("holds the design in the address", () => {
-    const command = installCommand("https://example.com", design)
+    const command = installCommand("https://example.com", design, "changed")
     const payload = /^npx shadcn@latest add "https:\/\/example\.com\/r\/(.+)"$/
       .exec(command.ok ? command.value : "")
       ?.at(1)
@@ -25,23 +25,39 @@ describe("installCommand", () => {
     })
   })
 
+  it("asks for every font only when told to", () => {
+    const commands = (["changed", "all"] as const).map((fonts) =>
+      installCommand("https://example.com", design, fonts)
+    )
+
+    expect(commands).toEqual([
+      { ok: true, value: expect.not.stringContaining("?") },
+      { ok: true, value: expect.stringMatching(/[\w-]\?fonts=all"$/) },
+    ])
+  })
+
   // Between double quotes, bash and zsh read $ ` \ and !, PowerShell reads $ and
   // `, and Windows' command prompt reads %.
   it("has nothing in its address that a shell would change", () => {
-    const command = installCommand("http://localhost:3000", {
-      ...design,
-      name: "$HOME `x` %PATH% !! \\ \" '",
-    })
+    const command = installCommand(
+      "http://localhost:3000",
+      {
+        ...design,
+        name: "$HOME `x` %PATH% !! \\ \" '",
+      },
+      "all"
+    )
 
     expect(command.ok && command.value).toMatch(
-      /^npx shadcn@latest add "[\w:/.-]+"$/
+      /^npx shadcn@latest add "[\w:/.?=-]+"$/
     )
   })
 
   it("fits in Windows' command prompt with the largest design", () => {
     const command = installCommand(
       "https://design-system-creator.a-long-company-name.example.com",
-      designOfSize(MAX_INSTALL_PAYLOAD_LENGTH)
+      designOfSize(MAX_INSTALL_PAYLOAD_LENGTH),
+      "all"
     )
 
     // It accepts 8,191 characters. npx passes the address on to two commands of
@@ -57,7 +73,7 @@ describe("installCommand", () => {
   ])("says how much too large a design is: %s", (size, error) => {
     const tooLarge = designOfSize(MAX_INSTALL_PAYLOAD_LENGTH * size)
 
-    expect(installCommand("https://example.com", tooLarge)).toEqual({
+    expect(installCommand("https://example.com", tooLarge, "changed")).toEqual({
       ok: false,
       error,
     })
@@ -66,9 +82,12 @@ describe("installCommand", () => {
   it("says so for a design that fits in no link", () => {
     const rules = { "cn-button": "p-4 ".repeat(100_000) }
 
-    expect(installCommand("https://example.com", { ...design, rules })).toEqual(
-      { ok: false, error: "It needs far more room than a command has." }
-    )
+    expect(
+      installCommand("https://example.com", { ...design, rules }, "changed")
+    ).toEqual({
+      ok: false,
+      error: "It needs far more room than a command has.",
+    })
   })
 })
 

@@ -1,4 +1,3 @@
-import { useState } from "react"
 import type { Catalog } from "@/domain/catalog"
 import type { DesignSystem } from "@/domain/design-schema"
 import { hasRuleEdits } from "@/domain/edit-design"
@@ -17,15 +16,14 @@ export const cssOutput: ExportOutput = {
 }
 
 /** The theme as CSS to paste, and what the project needs for its fonts. */
-function CssOutput({ showOutput }: OutputPanelProps) {
+function CssOutput({
+  showOutput,
+  fonts: selection,
+  onFontsChange,
+}: OutputPanelProps) {
   const { catalog } = useDesignStore()
   const design = useDesign((current) => current)
-  const [hasAllFonts, setHasAllFonts] = useState(false)
-  const { css, fonts } = themeCss(
-    design,
-    catalog,
-    hasAllFonts ? "all" : "changed"
-  )
+  const { css, fonts } = themeCss(design, catalog, selection)
   const components = changedComponents(design, catalog)
 
   const cssFile = (
@@ -53,8 +51,8 @@ function CssOutput({ showOutput }: OutputPanelProps) {
 
       <StartingFontsOption
         design={design}
-        checked={hasAllFonts}
-        onChange={setHasAllFonts}
+        value={selection}
+        onChange={onFontsChange}
       />
 
       {fonts.length > 0 && (

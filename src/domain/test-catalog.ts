@@ -73,6 +73,7 @@ export const testCatalog: Catalog = {
       type: "sans",
       value: "Geist",
       packageName: "@fontsource-variable/geist",
+      google: { importName: "Geist", subsets: ["latin"] },
     },
     {
       id: "lora",
@@ -80,6 +81,7 @@ export const testCatalog: Catalog = {
       type: "serif",
       value: "Lora, serif",
       packageName: "@fontsource-variable/lora",
+      google: { importName: "Lora", subsets: ["latin"] },
     },
   ],
 }

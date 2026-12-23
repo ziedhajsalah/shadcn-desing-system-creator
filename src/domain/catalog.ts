@@ -142,6 +142,16 @@ export interface CatalogFont {
   readonly value: string
   /** The npm package with its files. Its main stylesheet loads the font. */
   readonly packageName: string
+  /** How a Next.js project loads it from Google, with `next/font/google`. */
+  readonly google: GoogleFont
+}
+
+export interface GoogleFont {
+  /** The function to import, such as "Noto_Sans". */
+  readonly importName: string
+  readonly subsets: ReadonlyArray<string>
+  /** Only for a font that is not variable: the weights it has. */
+  readonly weights?: ReadonlyArray<string>
 }
 
 export interface Catalog {

@@ -14,8 +14,8 @@ import { test as base } from "./test"
  * phone they are compared at rest.
  *
  * Not compared:
- * - Fonts that a design changes, because an install does not bring fonts yet. See
- *   paste-css.spec.ts for those.
+ * - Whether the fonts really load, because a wrong font has the same computed
+ *   style. See fonts.spec.ts.
  * - CSS variables, because they only matter through the properties that use them.
  *   Those of an animation are compared, because it is not running then.
  * - Pseudo-elements that no component names, such as ::selection. The others, such
@@ -29,6 +29,8 @@ const test = base.extend<{
   openBoth: async ({ project, context, baseURL }, provide) => {
     await provide(async (design) => {
       const install = async () => {
+        // Without the fonts of the design before it.
+        await project.resetCss()
         await project.add(`${baseURL}/r/${payloadOf(design)}`)
         await project.runScript("build")
         return project.serve()

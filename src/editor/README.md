@@ -111,7 +111,7 @@ export const zipOutput: ExportOutput = {
 }
 ```
 
-`Panel` only exists while its tab is open. `CopyField` shows a text with its copy button. When an output lacks something that the design has, say so with `LeftOutNotice` before the text to copy, and open the tab that has it with the panel's `showOutput(id)`.
+`Panel` only exists while its tab is open. `CopyField` shows a text with its copy button. When an output lacks something that the design has, say so with `LeftOutNotice` before the text to copy, and open the tab that has it with the panel's `showOutput(id)`. The panel's `fonts` says whether the person's project also needs the fonts that the design keeps from its starting style. `StartingFontsOption` asks for that.
 
 ## How a design is saved
 

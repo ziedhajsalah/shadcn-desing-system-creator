@@ -66,7 +66,7 @@ export async function createTargetProject(): Promise<TargetProject> {
         cwd: REPOSITORY,
         // Nothing listens here, so the test fails if the install needs anything
         // from shadcn's own registry.
-        env: { ...process.env, REGISTRY_URL: "http://127.0.0.1:9" },
+        env: { ...personsEnvironment(), REGISTRY_URL: "http://127.0.0.1:9" },
       })
       return stdout + stderr
     },
@@ -74,10 +74,7 @@ export async function createTargetProject(): Promise<TargetProject> {
       await run("npm", ["run", name], { cwd: folder })
     },
     runCopied: async (command) => {
-      // Vite's server sets this to "production" in our process. A person's shell
-      // does not have it, and with it npm removes the project's devDependencies.
-      const { NODE_ENV: _, ...env } = process.env
-      await runInShell(command, { cwd: folder, env })
+      await runInShell(command, { cwd: folder, env: personsEnvironment() })
     },
     resetCss: () => copyFile(join(TEMPLATE, "src/index.css"), cssFile),
     serve: async () => {
@@ -97,6 +94,15 @@ export async function createTargetProject(): Promise<TargetProject> {
       for (const step of cleanUp) await step()
     },
   }
+}
+
+/**
+ * Vite's server sets NODE_ENV to "production" in our process. A person's shell
+ * does not have it, and with it npm removes the project's devDependencies.
+ */
+function personsEnvironment(): NodeJS.ProcessEnv {
+  const { NODE_ENV: _, ...environment } = process.env
+  return environment
 }
 
 /**

@@ -102,7 +102,12 @@ describe("the theme and packages", () => {
       ...unedited,
       tokens: { ...unedited.tokens, shared: { radius: "1rem" } },
     }
-    const { tokens } = await compileDesign(design, currentCatalog, sources)
+    const { tokens } = await compileDesign(
+      design,
+      currentCatalog,
+      sources,
+      "changed"
+    )
     const start = currentCatalog.styles[0]?.tokens
 
     expect(tokens.shared).toEqual({ ...start?.shared, radius: "1rem" })
@@ -118,7 +123,8 @@ describe("the theme and packages", () => {
     const { dependencies } = await compileDesign(
       design,
       currentCatalog,
-      sources
+      sources,
+      "changed"
     )
     expect(dependencies).toEqual([
       "@base-ui/react",
@@ -130,7 +136,12 @@ describe("the theme and packages", () => {
 
 async function compile(design: DesignSystem): Promise<Map<string, string>> {
   const sources = getComponentSources(design.catalogVersion) ?? new Map()
-  const { components } = await compileDesign(design, currentCatalog, sources)
+  const { components } = await compileDesign(
+    design,
+    currentCatalog,
+    sources,
+    "changed"
+  )
   return new Map(components.map(({ id, source }) => [id, source]))
 }
 

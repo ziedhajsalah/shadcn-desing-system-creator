@@ -182,7 +182,10 @@ describe("a link is refused if it has", () => {
     expect(unpackDesign(payload, getCatalog)).toEqual({ ok: false, error })
 
     // What `shadcn add` gets. It shows the message of a 404 and stops.
-    const response = await respondToInstall(payload)
+    const response = await respondToInstall(payload, {
+      origin: "http://localhost",
+      fonts: "changed",
+    })
     expect(response.status).toBe(404)
     expect(await response.json()).toEqual(error)
   })

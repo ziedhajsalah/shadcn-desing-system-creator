@@ -1,4 +1,4 @@
-Our versioned copy of shadcn's style files and components, with each component's parts, variants and states, and the fonts shadcn offers. May depend on `domain`.
+Our versioned copy of shadcn's style files and components, with each component's parts, variants and states, and the fonts shadcn offers, with their names on npm and in `next/font/google`. May depend on `domain`.
 
 | Import                                 | What it gives                                                          |
 | -------------------------------------- | ---------------------------------------------------------------------- |

@@ -13,7 +13,8 @@ import { startingStyle } from "@/domain/starting-style"
  * always by the same name: Next.js loads Geist as "Geist", and the npm package
  * calls it "Geist Variable".
  *
- * "all" is for a project that was made with another style.
+ * "all" is for a project that was made with another style, or that still has the
+ * fonts of an earlier version of the design.
  */
 export type FontSelection = "changed" | "all"
 

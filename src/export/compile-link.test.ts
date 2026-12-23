@@ -10,7 +10,8 @@ const unedited = createDesign(currentCatalog, "nova", "Acme UI")
 describe("compileLink", () => {
   it("compiles the design in the link", async () => {
     const compiled = await compileLink(
-      toPayload({ ...unedited, rules: { "cn-button-size-icon": "size-12" } })
+      toPayload({ ...unedited, rules: { "cn-button-size-icon": "size-12" } }),
+      "changed"
     )
 
     if (!compiled.ok) throw new Error(compiled.error.message)
@@ -29,7 +30,7 @@ describe("compileLink", () => {
       toPayload({ ...unedited, catalogVersion: "1999-01" }),
     ],
   ])("returns the error for a link with a problem: %s", async (code, link) => {
-    expect(await compileLink(link)).toMatchObject({
+    expect(await compileLink(link, "changed")).toMatchObject({
       ok: false,
       error: { code },
     })

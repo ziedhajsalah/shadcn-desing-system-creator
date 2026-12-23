@@ -17,6 +17,11 @@ describe("readFonts", () => {
       type: "serif",
       value: "'Instrument Serif', serif",
       packageName: "@fontsource/instrument-serif",
+      google: {
+        importName: "Instrument_Serif",
+        subsets: ["latin"],
+        weights: ["400"],
+      },
     })
   })
 
@@ -24,5 +29,16 @@ describe("readFonts", () => {
     expect(() =>
       readFonts(source.replace(`type: "mono",`, `type: "display",`))
     ).toThrow("jetbrains-mono has the unknown type display")
+  })
+
+  it("refuses a provider it does not know", () => {
+    expect(() =>
+      readFonts(
+        source.replace(
+          `provider: "google",\n    import: "Lora"`,
+          `provider: "local",\n    import: "Lora"`
+        )
+      )
+    ).toThrow("lora has the unknown provider local")
   })
 })

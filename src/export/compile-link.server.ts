@@ -4,6 +4,7 @@ import type { DesignError } from "@/domain/design-error"
 import { unpackDesign } from "@/domain/link/unpack-design"
 import { ok } from "@/domain/result"
 import type { Result } from "@/domain/result"
+import type { FontSelection } from "@/domain/theme-fonts"
 import { compileDesign } from "@/export/compile-design.server"
 import type { CompiledDesignSystem } from "@/export/exporter.server"
 
@@ -14,7 +15,8 @@ import type { CompiledDesignSystem } from "@/export/exporter.server"
  * An error is the link's fault, never ours, and its message is for people.
  */
 export async function compileLink(
-  payload: string
+  payload: string,
+  fonts: FontSelection
 ): Promise<Result<CompiledDesignSystem, DesignError>> {
   const design = unpackDesign(payload, getCatalog)
   if (!design.ok) return design
@@ -25,5 +27,5 @@ export async function compileLink(
   if (!catalog || !sources) {
     throw new Error(`Catalog ${version} has no component files.`)
   }
-  return ok(await compileDesign(design.value, catalog, sources))
+  return ok(await compileDesign(design.value, catalog, sources, fonts))
 }

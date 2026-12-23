@@ -3,6 +3,7 @@ import { MAX_INSTALL_PAYLOAD_LENGTH } from "@/domain/link/limits"
 import { packDesign } from "@/domain/link/pack-design"
 import { fail, ok } from "@/domain/result"
 import type { Result } from "@/domain/result"
+import type { FontSelection } from "@/domain/theme-fonts"
 
 /**
  * The command that installs a design into a project, or how much too large the
@@ -15,14 +16,16 @@ import type { Result } from "@/domain/result"
  */
 export function installCommand(
   origin: string,
-  design: DesignSystem
+  design: DesignSystem,
+  fonts: FontSelection
 ): Result<string, string> {
   const packed = packDesign(design)
   if (!packed.ok) return fail("It needs far more room than a command has.")
 
   const { payload, fitsInstallCommand } = packed.value
   if (!fitsInstallCommand) return fail(describeSize(payload.length))
-  return ok(`npx shadcn@latest add "${origin}/r/${payload}"`)
+  const query = fonts === "all" ? "?fonts=all" : ""
+  return ok(`npx shadcn@latest add "${origin}/r/${payload}${query}"`)
 }
 
 function describeSize(length: number): string {

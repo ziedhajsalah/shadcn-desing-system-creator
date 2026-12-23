@@ -1,6 +1,8 @@
 import type { Catalog } from "@/domain/catalog"
 import type { DesignSystem } from "@/domain/design-schema"
 import { resolveDesign } from "@/domain/resolve-design"
+import { themeFonts } from "@/domain/theme-fonts"
+import type { FontSelection } from "@/domain/theme-fonts"
 import type { CompiledDesignSystem } from "@/export/exporter.server"
 import { applyRules } from "@/export/shadcn.server"
 
@@ -13,13 +15,16 @@ import { applyRules } from "@/export/shadcn.server"
 export async function compileDesign(
   design: DesignSystem,
   catalog: Catalog,
-  sources: ReadonlyMap<string, string>
+  sources: ReadonlyMap<string, string>,
+  fonts: FontSelection
 ): Promise<CompiledDesignSystem> {
   const { tokens, rules } = resolveDesign(design, catalog)
 
   return {
     name: design.name,
+    catalogVersion: catalog.version,
     tokens,
+    fonts: themeFonts(design, catalog, fonts),
     components: await Promise.all(
       [...sources].map(async ([id, source]) => ({
         id,

@@ -63,7 +63,9 @@ test("puts the whole theme in the project's CSS", async ({ project }) => {
   expect(readVariables(css, "inline")).toMatchObject(pickThemeOnly(shared))
 })
 
-test("keeps the project's own fonts", async ({ project }) => {
+test("keeps the project's own fonts when the design changes none", async ({
+  project,
+}) => {
   const [before, after] = await Promise.all(
     [join(import.meta.dirname, "project"), project.folder].map((folder) =>
       readFile(join(folder, "src/index.css"), "utf8")

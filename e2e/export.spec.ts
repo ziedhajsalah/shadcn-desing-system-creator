@@ -263,24 +263,59 @@ test("the CSS says that component changes are not included", async ({
   ).toBeFocused()
 })
 
-test("the install command says that fonts are not included", async ({
+test("the install command brings the fonts that a design changes", async ({
   page,
+  request,
 }) => {
   const { select } = await openEditor(page)
   const dialog = await openExport(page)
-  await expect(dialog.getByLabel("Install the design")).toBeVisible()
-  await expect(dialog).not.toContainText("Fonts are not included.")
+  const command = dialog.getByLabel("Install the design")
+  await expect(command).toBeVisible()
+  await expect(dialog).not.toContainText("Next.js")
   await page.keyboard.press("Escape")
 
   await select("Fonts")
   await page.getByRole("combobox", { name: "Heading" }).click()
   await page.getByRole("option", { name: "Lora" }).click()
   await openExport(page)
-  await expect(dialog).toContainText("Fonts are not included.")
+  const link = /"(.+)"$/.exec(await command.inputValue())?.[1] ?? ""
+  const { registryDependencies } = await (await request.get(link)).json()
+  expect(registryDependencies).toHaveLength(1)
+
+  // The CLI gets each font from an address of its own.
+  const font = await request.get(registryDependencies[0])
+  expect(await font.json()).toMatchObject({
+    font: { variable: "--font-heading", import: "Lora" },
+  })
+})
+
+test("the dialog says how to add fonts where the command cannot", async ({
+  page,
+}) => {
+  await openEditor(page, withFonts({ "font-sans": findFont("lora").value }))
+  const dialog = await openExport(page)
+
+  await expect(dialog).toContainText(
+    "With Next.js, the fonts need app/layout.tsx. The command cannot add them with the Pages Router"
+  )
   await dialog.getByRole("button", { name: "Show the CSS" }).press("Enter")
 
   await expect(dialog.getByLabel("1. Install the font")).toBeVisible()
   await expect(dialog.getByRole("tab", { name: "CSS" })).toBeFocused()
+})
+
+test("both outputs can bring the starting font", async ({ page }) => {
+  await openEditor(page)
+  const dialog = await openExport(page)
+  const command = dialog.getByLabel("Install the design")
+  await expect(command).not.toHaveValue(/fonts=/)
+
+  await dialog.getByRole("checkbox", { name: "Include Geist" }).click()
+  await expect(command).toHaveValue(/\?fonts=all"$/)
+
+  // It depends on the project, so it is the same for the other output.
+  await dialog.getByRole("button", { name: "Show the CSS" }).click()
+  await expect(dialog.getByLabel("1. Install the font")).toBeVisible()
 })
 
 test("a link with more than a colour in a colour is refused", async ({

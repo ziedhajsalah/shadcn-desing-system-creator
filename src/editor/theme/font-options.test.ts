@@ -30,5 +30,12 @@ describe("hasOption", () => {
 
 function createFont(label: string, type: FontType): CatalogFont {
   const id = label.toLowerCase()
-  return { id, label, type, value: `'${label}', x`, packageName: id }
+  return {
+    id,
+    label,
+    type,
+    value: `'${label}', x`,
+    packageName: id,
+    google: { importName: label, subsets: [] },
+  }
 }

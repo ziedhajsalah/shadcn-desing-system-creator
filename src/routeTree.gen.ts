@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as EditorRouteImport } from './routes/editor'
 import { Route as PreviewRouteImport } from './routes/preview'
 import { Route as RPayloadRouteImport } from './routes/r.$payload'
+import { Route as RFontsVersionTokenFontRouteImport } from './routes/r.fonts.$version.$token.$font'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -34,18 +35,25 @@ const RPayloadRoute = RPayloadRouteImport.update({
   path: '/r/$payload',
   getParentRoute: () => rootRouteImport,
 } as any)
+const RFontsVersionTokenFontRoute = RFontsVersionTokenFontRouteImport.update({
+  id: '/r/fonts/$version/$token/$font',
+  path: '/r/fonts/$version/$token/$font',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/editor': typeof EditorRoute
   '/preview': typeof PreviewRoute
   '/r/$payload': typeof RPayloadRoute
+  '/r/fonts/$version/$token/$font': typeof RFontsVersionTokenFontRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/editor': typeof EditorRoute
   '/preview': typeof PreviewRoute
   '/r/$payload': typeof RPayloadRoute
+  '/r/fonts/$version/$token/$font': typeof RFontsVersionTokenFontRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -53,13 +61,30 @@ export interface FileRoutesById {
   '/editor': typeof EditorRoute
   '/preview': typeof PreviewRoute
   '/r/$payload': typeof RPayloadRoute
+  '/r/fonts/$version/$token/$font': typeof RFontsVersionTokenFontRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/editor' | '/preview' | '/r/$payload'
+  fullPaths:
+    | '/'
+    | '/editor'
+    | '/preview'
+    | '/r/$payload'
+    | '/r/fonts/$version/$token/$font'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/editor' | '/preview' | '/r/$payload'
-  id: '__root__' | '/' | '/editor' | '/preview' | '/r/$payload'
+  to:
+    | '/'
+    | '/editor'
+    | '/preview'
+    | '/r/$payload'
+    | '/r/fonts/$version/$token/$font'
+  id:
+    | '__root__'
+    | '/'
+    | '/editor'
+    | '/preview'
+    | '/r/$payload'
+    | '/r/fonts/$version/$token/$font'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -67,6 +92,7 @@ export interface RootRouteChildren {
   EditorRoute: typeof EditorRoute
   PreviewRoute: typeof PreviewRoute
   RPayloadRoute: typeof RPayloadRoute
+  RFontsVersionTokenFontRoute: typeof RFontsVersionTokenFontRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -99,6 +125,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof RPayloadRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/r/fonts/$version/$token/$font': {
+      id: '/r/fonts/$version/$token/$font'
+      path: '/r/fonts/$version/$token/$font'
+      fullPath: '/r/fonts/$version/$token/$font'
+      preLoaderRoute: typeof RFontsVersionTokenFontRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -107,6 +140,7 @@ const rootRouteChildren: RootRouteChildren = {
   EditorRoute: EditorRoute,
   PreviewRoute: PreviewRoute,
   RPayloadRoute: RPayloadRoute,
+  RFontsVersionTokenFontRoute: RFontsVersionTokenFontRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

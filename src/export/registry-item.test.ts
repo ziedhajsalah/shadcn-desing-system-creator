@@ -5,21 +5,27 @@ import type { ThemeTokens } from "@/domain/catalog"
 import { currentCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
 import { resolveDesign } from "@/domain/resolve-design"
-import { registryItemExporter } from "@/export/registry-item.server"
+import type { CompiledDesignSystem } from "@/export/exporter.server"
+import { createRegistryItemExporter } from "@/export/registry-item.server"
 
 const tokens: ThemeTokens = resolveDesign(
   createDesign(currentCatalog, "nova", "Test"),
   currentCatalog
 ).tokens
-const item = await registryItemExporter.export({
+const [lora] = currentCatalog.fonts.filter(({ id }) => id === "lora")
+const compiled: CompiledDesignSystem = {
   name: "Acme UI",
+  catalogVersion: "2026-12",
   tokens,
+  fonts: { variables: {}, fonts: [] },
   components: [
     { id: "button", source: "// button" },
     { id: "card", source: "// card" },
   ],
   dependencies: ["cn"],
-})
+}
+const exporter = createRegistryItemExporter("https://example.com")
+const item = await exporter.export(compiled)
 
 describe("registryItemExporter", () => {
   it("makes an item that shadcn's own schema accepts unchanged", () => {
@@ -53,12 +59,30 @@ describe("registryItemExporter", () => {
     )
   })
 
-  it("has every other shared variable except the fonts", () => {
+  it("has every other shared variable, but no font that did not change", () => {
     const { radius, ...others } = tokens.shared
     const withoutFonts = Object.entries(others).filter(
       ([id]) => !id.startsWith("font-")
     )
     expect(radius).toBeTruthy()
     expect(item.cssVars?.theme).toEqual(Object.fromEntries(withoutFonts))
+    expect(item.registryDependencies).toEqual([])
+  })
+
+  it("has the address of a changed font, and the variables that share it", async () => {
+    const { value } = lora!
+    const { registryDependencies, cssVars } = await exporter.export({
+      ...compiled,
+      fonts: {
+        variables: { "font-heading": value, "font-sans": value },
+        fonts: [lora!],
+      },
+    })
+
+    expect(registryDependencies).toEqual([
+      "https://example.com/r/fonts/2026-12/font-sans/lora",
+    ])
+    expect(cssVars?.theme).toMatchObject({ "font-heading": "var(--font-sans)" })
+    expect(cssVars?.theme).not.toHaveProperty("font-sans")
   })
 })

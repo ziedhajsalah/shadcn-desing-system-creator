@@ -6,9 +6,8 @@ import { editsFor } from "./edits"
 import { addTo, unedited } from "./starting-design"
 
 /*
- * The designs to compare. Those for the install command do not change a font,
- * because it does not bring fonts yet. The rules of the components other than
- * Button are in `edits/`.
+ * The designs to compare. The rules of the components other than Button are in
+ * `edits/`.
  */
 
 export { unedited }
@@ -18,6 +17,9 @@ export const edited: DesignSystem = {
   name: "Edited",
   tokens: {
     shared: {
+      "font-sans": findFont("figtree").value,
+      "font-heading": findFont("instrument-serif").value,
+      "font-mono": findFont("geist-mono").value,
       radius: "1.25rem",
       spacing: "0.3125rem",
       "shadow-sm": shadow("0 1px 3px #0f08, 0 2px 6px -1px #00f4"),
@@ -139,6 +141,8 @@ export const conflicting: DesignSystem = {
   },
 }
 
+const { "font-heading": _, ...editedExceptHeading } = edited.tokens.shared
+
 /**
  * For the CSS to paste. It changes every kind of theme variable, and two colours
  * in one mode only. Nova's Button has one font, so two variants get the others.
@@ -148,8 +152,8 @@ export const themed: DesignSystem = {
   name: "Themed",
   tokens: {
     shared: {
-      ...edited.tokens.shared,
-      // The heading font follows it.
+      // The heading font follows the body's.
+      ...editedExceptHeading,
       "font-sans": findFont("lora").value,
       "font-mono": findFont("jetbrains-mono").value,
     },

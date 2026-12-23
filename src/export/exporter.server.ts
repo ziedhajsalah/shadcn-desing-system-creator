@@ -1,4 +1,5 @@
 import type { ThemeTokens } from "@/domain/catalog"
+import type { ThemeFonts } from "@/domain/theme-fonts"
 
 /** One component's file, with every rule replaced by its classes. */
 export interface CompiledComponent {
@@ -15,7 +16,10 @@ export interface CompiledComponent {
 /** A design turned into finished files. Every output is made from this. */
 export interface CompiledDesignSystem {
   readonly name: string
+  readonly catalogVersion: string
   readonly tokens: ThemeTokens
+  /** The part of the design's fonts to write into the project. */
+  readonly fonts: ThemeFonts
   readonly components: ReadonlyArray<CompiledComponent>
   /** The npm packages the components need, apart from React. */
   readonly dependencies: ReadonlyArray<string>
