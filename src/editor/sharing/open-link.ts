@@ -18,7 +18,7 @@ export interface LinkError {
   readonly code: "broken-link"
   /** For people: what probably happened, and what they can do. */
   readonly message: string
-  /** What the app does not know, if it is a detail. */
+  /** What the app does not know or allow, if it is a detail. */
   readonly detail: string | null
 }
 
@@ -43,29 +43,30 @@ export function openLink(
 }
 
 const NEWER_APP =
-  "A newer version of this app probably made this link. Reload the page to get that version. If that does not help, ask for the link again, and copy all of it."
+  "A newer version of this app probably made this link. Reload the page to get that version, or try again later."
 
 const EXPLANATIONS: Partial<Record<DesignErrorCode, string>> = {
   "damaged-link":
     "A part of this link is missing or changed. That can happen when it is copied or sent. Ask for the link again, and copy all of it.",
   "too-large":
-    "This link holds more than a design can have, so it is not as this app made it. Ask for the link again, and copy all of it.",
+    "This link holds more than a design can have, so this app did not make it. Ask for a new link.",
   "unsupported-schema-version": NEWER_APP,
   "unknown-catalog-version": NEWER_APP,
 }
 
 /**
- * For anything else. One wrong character can turn a name or a value into one that
- * does not exist, and a newer version of the app can have new ones.
+ * For anything else. It is no accident, because the checksum of the link is right.
+ * A newer version of the app can have more styles, fonts and rules, and anyone can
+ * make a link by hand.
  */
-const UNKNOWN_DETAIL =
-  "This app does not know everything in this link. The link probably changed on its way, or a newer version of the app made it. Reload the page. If that does not help, ask for the link again, and copy all of it."
+const NOT_ALLOWED =
+  "This link has something in it that this app does not know or allow. A newer version of the app made it, or someone changed it by hand. Reload the page to get the newest version. If that does not help, do not use this link."
 
 function explain({ code, message }: DesignError): LinkError {
   const explanation = EXPLANATIONS[code]
   return {
     code: "broken-link",
-    message: explanation ?? UNKNOWN_DETAIL,
+    message: explanation ?? NOT_ALLOWED,
     detail: explanation === undefined ? message : null,
   }
 }

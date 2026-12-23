@@ -1,8 +1,7 @@
-import { deflateSync } from "fflate"
 import type { DesignError } from "@/domain/design-error"
 import type { DesignSystem } from "@/domain/design-schema"
-import { toBase64Url } from "@/domain/link/base64url"
 import { canonicalJson } from "@/domain/link/canonical-json"
+import { encodePayload } from "@/domain/link/encode-payload"
 import {
   MAX_DESIGN_BYTES,
   MAX_INSTALL_PAYLOAD_LENGTH,
@@ -38,9 +37,7 @@ export function packDesign(
     })
   }
 
-  // Not the built-in CompressionStream: each browser may compress differently,
-  // and then equal designs would give different links.
-  const payload = toBase64Url(deflateSync(json, { level: 9 }))
+  const payload = encodePayload(json)
   return ok({
     payload,
     fitsInstallCommand: payload.length <= MAX_INSTALL_PAYLOAD_LENGTH,

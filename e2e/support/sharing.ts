@@ -1,6 +1,6 @@
 import type { Locator, Page } from "@playwright/test"
-import { deflateSync, strToU8 } from "fflate"
-import { toBase64Url } from "@/domain/link/base64url"
+import { strToU8 } from "fflate"
+import { encodePayload } from "@/domain/link/encode-payload"
 
 /** Opens the dialog with the link to the design. */
 export async function openShare(page: Page): Promise<Locator> {
@@ -23,7 +23,7 @@ export function sharedBanner(page: Page): Locator {
 
 /** The payload of a link that the app would never make. */
 export function payloadOfText(text: string): string {
-  return toBase64Url(deflateSync(strToU8(text)))
+  return encodePayload(strToU8(text))
 }
 
 /**

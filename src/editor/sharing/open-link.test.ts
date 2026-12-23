@@ -1,7 +1,7 @@
-import { deflateSync, strToU8 } from "fflate"
+import { strToU8 } from "fflate"
 import { describe, expect, it } from "vitest"
 import { createDesign } from "@/domain/create-design"
-import { toBase64Url } from "@/domain/link/base64url"
+import { encodePayload } from "@/domain/link/encode-payload"
 import { MAX_DESIGN_BYTES } from "@/domain/link/limits"
 import { ok } from "@/domain/result"
 import { findTestCatalog, testCatalog } from "@/domain/test-catalog"
@@ -11,7 +11,7 @@ const acme = createDesign(testCatalog, "nova", "Acme")
 
 /** Packs any text, so tests can build links that the app never makes. */
 function pack(text: string): string {
-  return toBase64Url(deflateSync(strToU8(text)))
+  return encodePayload(strToU8(text))
 }
 
 function open(payload: string, taken: ReadonlyArray<string> = []) {
@@ -62,15 +62,24 @@ describe("openLink", () => {
     })
   })
 
-  it("says what it does not know", () => {
-    const text = JSON.stringify({ ...acme, rules: { "cn-nope": "p-4" } })
-
-    expect(open(pack(text))).toEqual({
+  it.each([
+    [
+      "does not know",
+      { rules: { "cn-nope": "p-4" } },
+      `Unknown style rule "cn-nope".`,
+    ],
+    [
+      "does not allow",
+      { rules: { "cn-card": "bg-[url(//x.y)]" } },
+      expect.stringMatching(/^Card, .*url/),
+    ],
+  ])("says what it %s", (_case, change, detail) => {
+    expect(open(pack(JSON.stringify({ ...acme, ...change })))).toEqual({
       ok: false,
       error: {
         code: "broken-link",
-        message: expect.stringMatching(/^This app does not know everything/),
-        detail: `Unknown style rule "cn-nope".`,
+        message: expect.stringMatching(/^This link has something in it that/),
+        detail,
       },
     })
   })

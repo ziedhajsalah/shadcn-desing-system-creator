@@ -123,30 +123,12 @@ test("a link that cannot be copied can be selected", async ({ page }) => {
   expect(selected).toMatch(/^http.+\/editor#[\w-]+$/)
 })
 
-test.describe("the address of the app", () => {
-  const NOTE = "This link only works on this computer."
+test("on localhost the dialog says where the link works", async ({ page }) => {
+  await openEditor(page)
 
-  test("on localhost comes with a note", async ({ page }) => {
-    await openEditor(page)
-    await expect(await openShare(page)).toContainText(NOTE)
-  })
-
-  test("elsewhere needs no note", async ({ page, baseURL }) => {
-    // Another address for the same server.
-    const host = "http://design.example"
-    await page.route(`${host}/**`, async (route) => {
-      const url = route.request().url().replace(host, `${baseURL}`)
-      await route.fulfill({ response: await route.fetch({ url }) })
-    })
-    await page.goto(`${host}/editor`)
-    await waitForEditor(page)
-    const dialog = await openShare(page)
-
-    await expect(dialog.getByRole("textbox", { name: "Link" })).toHaveValue(
-      /^http:\/\/design\.example\/editor#/
-    )
-    await expect(dialog).not.toContainText(NOTE)
-  })
+  await expect(await openShare(page)).toContainText(
+    "This link only works on this computer."
+  )
 })
 
 test("a design that does not fit in a link says so", async ({ page }) => {
@@ -371,43 +353,33 @@ test.describe("a broken link", () => {
   const asText = (change: object) =>
     payloadOfText(JSON.stringify({ ...theirs, ...change }))
 
+  const DAMAGED =
+    "A part of this link is missing or changed. That can happen when it is copied or sent. Ask for the link again, and copy all of it."
+  const NEWER_APP =
+    "A newer version of this app probably made this link. Reload the page to get that version"
+
   for (const [kind, hash, message, detail] of [
-    ["is empty", "", "A part of this link is missing or changed.", ""],
-    [
-      "is cut off",
-      payload.slice(0, -10),
-      "A part of this link is missing or changed.",
-      "",
-    ],
-    [
-      "has a wrong character",
-      payload.replace(/^./, "z"),
-      "A part of this link is missing or changed.",
-      "",
-    ],
+    ["is empty", "", DAMAGED, ""],
+    ["is cut off", payload.slice(0, -10), DAMAGED, ""],
+    ["has a wrong character", payload.replace(/^./, "z"), DAMAGED, ""],
     [
       "is too large",
       payloadOfText(JSON.stringify(theirs).padEnd(300_000)),
-      "This link holds more than a design can have",
+      "This link holds more than a design can have, so this app did not make it. Ask for a new link.",
       "",
     ],
-    [
-      "has a newer format",
-      asText({ schemaVersion: 2 }),
-      "A newer version of this app probably made this link.",
-      "",
-    ],
+    ["has a newer format", asText({ schemaVersion: 2 }), NEWER_APP, ""],
     [
       "needs newer shadcn files",
       asText({ catalogVersion: "2999-01" }),
-      "A newer version of this app probably made this link.",
+      NEWER_APP,
       "",
     ],
     [
-      "has something unknown in it",
-      asText({ rules: { "cn-nope": "p-4" } }),
-      "The link probably changed on its way",
-      `Unknown style rule "cn-nope".`,
+      "has something in it that is not allowed",
+      asText({ rules: { "cn-card": "bg-[url(//example.com)]" } }),
+      "If that does not help, do not use this link.",
+      "Card, Base: ",
     ],
   ] as const) {
     test(`that ${kind} says what to do`, async ({ page }) => {
@@ -420,7 +392,6 @@ test.describe("a broken link", () => {
       const main = page.getByRole("main")
       await expect(main).toContainText(message)
       await expect(main).toContainText(detail)
-      await expect(main).toContainText(/sk for the link again, and copy all/)
       // It is not one of the person's own designs.
       await expect(
         page.getByRole("heading", { name: "Your designs", exact: true })

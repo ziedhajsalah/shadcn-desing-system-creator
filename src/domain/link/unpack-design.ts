@@ -1,6 +1,7 @@
 import type { DesignError } from "@/domain/design-error"
 import type { DesignSystem } from "@/domain/design-schema"
 import { fromBase64Url } from "@/domain/link/base64url"
+import { removeChecksum } from "@/domain/link/checksum"
 import { inflateUpTo } from "@/domain/link/inflate-up-to"
 import { MAX_DESIGN_BYTES, MAX_PAYLOAD_LENGTH } from "@/domain/link/limits"
 import { parseDesign } from "@/domain/parse-design"
@@ -28,7 +29,8 @@ export function unpackDesign(
 ): Result<DesignSystem, DesignError> {
   if (payload.length > MAX_PAYLOAD_LENGTH) return fail(TOO_LARGE)
 
-  const packed = fromBase64Url(payload)
+  const bytes = fromBase64Url(payload)
+  const packed = bytes && removeChecksum(bytes)
   if (!packed) return fail(DAMAGED)
 
   const json = inflateUpTo(MAX_DESIGN_BYTES, packed)
