@@ -10,7 +10,7 @@ height.read("h-8 hover:h-9", inDark(hover)) // null
 ```
 
 - `property-groups.ts` lists all properties, in the groups and the order of the panel.
-- `kind` says what the values are, and so which control a property needs: `length`, `pixels` or `radius`.
+- `kind` says what the values are, and so which control a property needs. The table below has them all.
 - `read` gives null if the list says nothing about the property in this state. It gives a `CustomValue` if there is a value that no control can show, such as `h-fit`. Tell them apart with `isCustom`. `write` replaces both.
 - `write` with null removes the property in this state. Then the part looks as in the default state, and in dark mode as in light mode. In the default state, the component's other rules decide, or the browser.
 - Writing back what was read changes nothing, not even a space.
@@ -34,6 +34,26 @@ A new component needs a line in the table if it has more than a default state. L
 - `size-8` is in the field although the height shows it, because no control has the width.
 - While someone types, start from the class list of before each time. The comment there says why.
 
+## Values
+
+| `kind`        | Value                                | For people                                            |
+| ------------- | ------------------------------------ | ----------------------------------------------------- |
+| `length`      | `{ amount: 9, unit: "spacing" }`     | Pixels, see "Lengths"                                 |
+| `pixels`      | `3`                                  | Pixels                                                |
+| `radius`      | `{ step: "lg" }` or `{ pixels: 10 }` | `RADIUS_STEPS`                                        |
+| `color`       | `{ color: "primary", opacity: 80 }`  | The theme's colours, `FIXED_COLORS`, opacity in %     |
+|               | `{ color: "transparent" }`           | No colour                                             |
+| `font-size`   | `{ step: "sm", lineHeight: null }`   | `FONT_SIZE_STEPS`                                     |
+|               | `{ pixels: 12.8, lineHeight: null }` | Pixels, for a size that is no step                    |
+| `font-weight` | `"medium"`                           | `FONT_WEIGHTS`                                        |
+| `percent`     | `-2.5`                               | Percent of the font size, as Figma has letter spacing |
+| `shadow`      | `"md"`                               | `SHADOW_STEPS`: only those of the theme               |
+
+- An opacity of 0 is not the same as no colour: the colour is still there when the opacity goes up again.
+- `text-sm/6` has a line height of its own, and `lineHeight` is `"6"`. A control for the size has to keep it, and to show it, because "Other classes" does not. A class such as `leading-6` is not part of the font size, and stays.
+- A ring without a colour has the colour of the text. So `ring-width` needs `ring-color` next to it. In the default state, a ring is the line around a card, a menu or a dialog.
+- `ring-[3px]` and `ring-3` are the same value, and `write` makes `ring-3`. The catalog has both. To go back to exactly the text of the starting style, write its class as a custom value: `{ custom: "ring-[3px]" }`.
+
 ## Lengths
 
 `length.ts` turns a `Length` into the pixels to show, and typed pixels into a `Length`. Both take the theme's spacing. `pixelsToLength` prefers a step of the scale: 44 pixels are `h-11`, which follows the spacing as the rest of the style does. A size that is no step of the spacing now stays fixed, as in `h-[44px]`. So the control always shows what was typed.
@@ -51,8 +71,10 @@ A new component needs a line in the table if it has more than a default state. L
 | `px-2 pr-4` | custom                       | `px-6`                         |             |
 | `border-t`  | `1` pixel                    | `border-t-3`: only this side   |             |
 
+A new class goes to the end, unless it would undo another one there. `text-sm` also sets a line height, so it goes before a `leading-6`.
+
 ## Add a property
 
-Add a file with an adapter, and a line in `property-groups.ts`. `createUtilityAdapter` makes one for any property that has a Tailwind utility. `exampleValue` tells utilities with the same start apart: with `"0"`, `border` has the widths, and `border-input` is something else.
+Add a file with an adapter, and a line in `property-groups.ts`. `createUtilityAdapter` makes one for any property that has a Tailwind utility. `exampleValue` tells utilities with the same start apart: with `"0"`, `border` has the widths, and `border-input` is something else. `color-notation.ts` and `step-notation.ts` are for more than one property.
 
 `properties.test.ts` runs every property through the shared suite. A new `kind` needs sample values there, and a control in the editor.

@@ -2,7 +2,8 @@ import { cn } from "cn"
 
 // Which class replaces which is the business of `cn`, here as in every installed
 // component. So these functions ask it, and there is no list of Tailwind's
-// utilities to keep. They take classes without modifiers and without "!".
+// utilities to keep. They take classes without modifiers and without "!". Only
+// `isReplacedBy` takes any.
 
 /** The classes that remain when each one replaces what comes before it. */
 export function mergeUtilities(

@@ -5,14 +5,11 @@ import { height } from "@/properties/height"
 import { horizontalPadding } from "@/properties/horizontal-padding"
 import type { Length } from "@/properties/length"
 import { inDark } from "@/properties/property-adapter"
-import type {
-  CustomValue,
-  PropertyAdapter,
-  StateCondition,
-} from "@/properties/property-adapter"
+import type { StateCondition } from "@/properties/property-adapter"
 import { radius } from "@/properties/radius"
 import type { Radius } from "@/properties/radius"
 import { verticalPadding } from "@/properties/vertical-padding"
+import { describeCases } from "./describe-cases"
 
 const DEFAULT = state([])
 const HOVER = state(["hover"])
@@ -26,28 +23,6 @@ function state(
 
 const step = (amount: number): Length => ({ amount, unit: "spacing" })
 const custom = (text: string) => ({ custom: text })
-
-/** A class list, the value in it, and the list with a new value and without one. */
-type Case<TValue> = readonly [
-  classes: string,
-  value: TValue | CustomValue | null,
-  changed: string,
-  removed: string,
-]
-
-function describeCases<TValue>(
-  property: PropertyAdapter<TValue>,
-  newValue: TValue,
-  cases: ReadonlyArray<Case<TValue>>
-) {
-  describe(`${property.label} in several classes`, () => {
-    it.each(cases)("%j", (classes, value, changed, removed) => {
-      expect(property.read(classes, DEFAULT)).toEqual(value)
-      expect(property.write(classes, DEFAULT, newValue)).toBe(changed)
-      expect(property.write(classes, DEFAULT, null)).toBe(removed)
-    })
-  })
-}
 
 describeCases(height, step(11), [
   ["", null, "h-11", ""],

@@ -17,3 +17,9 @@ export function readBracketPixels(text: string): number | null {
 export function writeBracketPixels(pixels: number): string {
   return `[${pixels}px]`
 }
+
+/** "sm/6" is "sm" and "6". Without a slash, the second part is null. */
+export function splitAtSlash(text: string): readonly [string, string | null] {
+  const [, start = text, end = null] = /^([^/]+)\/(.+)$/.exec(text) ?? []
+  return [start, end]
+}

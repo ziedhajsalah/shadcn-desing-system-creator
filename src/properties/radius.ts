@@ -1,4 +1,5 @@
 import { createUtilityAdapter } from "./utility/create-utility-adapter"
+import { isStep } from "./utility/step-notation"
 import { readBracketPixels, writeBracketPixels } from "./utility/value-notation"
 
 /** The names of Tailwind's steps for people, from small to large. */
@@ -29,7 +30,7 @@ export const radius = createUtilityAdapter<Radius, "radius">({
   notation: {
     read: (text) => {
       if (text === "") return { pixels: 4 }
-      if (isRadiusStep(text)) return { step: text }
+      if (isStep(RADIUS_STEPS, text)) return { step: text }
       const pixels = readBracketPixels(text)
       return pixels === null ? null : { pixels }
     },
@@ -38,7 +39,3 @@ export const radius = createUtilityAdapter<Radius, "radius">({
   },
   halves: ["rounded-t", "rounded-b"],
 })
-
-function isRadiusStep(text: string): text is RadiusStep {
-  return Object.hasOwn(RADIUS_STEPS, text)
-}

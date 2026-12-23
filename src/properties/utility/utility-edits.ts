@@ -1,8 +1,23 @@
-import type { ClassListEdit } from "@/properties/class-list"
+import { splitClassList } from "@/properties/class-list"
+import type { ClassList, ClassListEdit } from "@/properties/class-list"
 import { formatClassName } from "@/properties/class-name"
 import type { ClassName } from "@/properties/class-name"
-import { joinUtility } from "./utility-parts"
+import { isReplacedBy, joinUtility } from "./utility-parts"
 import type { PropertyUtilities, Source, Sources } from "./utility-sources"
+
+/**
+ * Puts a new class at the end, or before one that it would undo there: `text-sm`
+ * has a line height too, and after `leading-6` it would win.
+ */
+export function addClass(classes: ClassList, added: string): ClassListEdit {
+  const names = splitClassList(classes)
+  const place = names.findIndex(
+    (name) => isReplacedBy(name, added) && !isReplacedBy(added, name)
+  )
+  return place === -1
+    ? { changes: new Map(), added }
+    : { changes: new Map([[place, `${added} ${names[place]}`]]) }
+}
 
 /** Takes out the property and nothing else: without a height, `size-8` is `w-8`. */
 export function removeSources(

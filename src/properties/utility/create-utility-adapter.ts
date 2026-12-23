@@ -8,6 +8,7 @@ import type {
 } from "@/properties/property-adapter"
 import { listModifiers, withOptional } from "./state-modifiers"
 import {
+  addClass,
   findStaying,
   formatUtilities,
   removeOwn,
@@ -114,7 +115,7 @@ export function createUtilityAdapter<TValue, const TKind extends string>(
       modifiers: withOptional(state, optional),
       important: "no",
     })
-    return editClassList(classes, { changes: new Map(), added })
+    return editClassList(classes, addClass(classes, added))
   }
 
   function remove(classes: ClassList, state: StateCondition): ClassList {
