@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
 import type { DesignSystem } from "@/domain/design-schema"
-import { navItem, openEditor, paste } from "./support/editor"
+import { navItem, openEditor, openOtherClasses, paste } from "./support/editor"
 
 const unedited = createDesign(currentCatalog, "nova", "Test")
 
@@ -267,7 +267,7 @@ test("says where a size is used, from the rules of the design", async ({
   await expect(page.getByText(/^No component uses it\./)).toBeVisible()
 
   await selectPart("Button", "Size lg")
-  await page.getByLabel("Classes").fill("h-14 hover:shadow-xl/50")
+  await (await openOtherClasses(page)).fill("h-14 hover:shadow-xl/50")
   await select("Shadows")
   await size("xl").click()
   await expect(page.getByText("Used by Button (Size lg).")).toBeVisible()

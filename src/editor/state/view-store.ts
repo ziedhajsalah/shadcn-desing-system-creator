@@ -1,6 +1,6 @@
 import { createStore } from "zustand/vanilla"
 import type { StoreApi } from "zustand/vanilla"
-import type { RuleId } from "@/domain/catalog"
+import type { RuleId, StateId } from "@/domain/catalog"
 import type { ColorScheme } from "@/preview/protocol"
 import type { PreviewViewId } from "@/preview/views"
 
@@ -12,6 +12,11 @@ export type Selection =
       readonly componentId: string
       /** The part to edit. Left out, it is the first one. */
       readonly ruleId?: RuleId
+      /**
+       * The state to edit, if the part can be in it. Otherwise, or left out, it is
+       * the default one.
+       */
+      readonly stateId?: StateId
     }
 
 /** What the editor shows. Not part of the design, so undo leaves it alone. */

@@ -24,7 +24,7 @@ A page cannot switch on `:hover` or `:focus`. So `compiler/show-states.ts` chang
 
 ## Clicks
 
-`page/watch-clicks.ts` finds out what a person clicked, also when that is disabled or opens a popup. The element still does what it always does. The page sends the names of its rules, the `cn-*` classes, and those of the elements around it. The editor picks a part and answers with a `selection` message. If that has a rule, `page/mark-elements.ts` draws a line around its elements for a second.
+`page/watch-clicks.ts` finds out what a person clicked, also when that is disabled or opens a popup. The element still does what it always does. The page sends the names of its rules, the `cn-*` classes, and those of the elements around it, and the state that the example shows. The editor picks a part and answers with a `selection` message. If that has a rule, `page/mark-elements.ts` draws a line around its elements for a second. For a state such as hover, that is only the example that shows it.
 
 ## Example pages
 

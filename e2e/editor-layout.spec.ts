@@ -1,11 +1,17 @@
 import { expect, test } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
-import { closeList, navItem, openEditor, openEditorAt } from "./support/editor"
+import {
+  closeList,
+  navItem,
+  openEditor,
+  openEditorAt,
+  openOtherClasses,
+  panelField,
+} from "./support/editor"
 
 test("lists what can be edited, and shows its controls", async ({ page }) => {
   const { select } = await openEditor(page)
   const components = currentCatalog.components.map(({ label }) => label)
-  const nova = currentCatalog.styles.find(({ id }) => id === "nova")
   expect(components).toHaveLength(8)
   await expect(page.getByRole("navigation").getByRole("listitem")).toHaveText([
     "Colours",
@@ -22,9 +28,8 @@ test("lists what can be edited, and shows its controls", async ({ page }) => {
       page.getByRole("region", { name: label, exact: true })
     ).toBeVisible()
     await expect(navItem(page, label)).toHaveAttribute("aria-current", "true")
-    const [part] = parts
-    await expect(page.getByLabel("Classes")).toHaveValue(
-      (part && nova?.rules[part.ruleId]) ?? "no such rule"
+    await expect(page.getByRole("combobox", { name: "Part" })).toContainText(
+      parts[0]?.label ?? "no such part"
     )
   }
 })
@@ -60,7 +65,7 @@ test("a dot marks what differs from the starting style", async ({ page }) => {
 
   await page.getByRole("slider", { name: "Spacing" }).press("ArrowRight")
   await selectPart("Tabs", "Trigger")
-  await page.getByLabel("Classes").fill("underline")
+  await (await openOtherClasses(page)).fill("underline")
 
   // The name is what a screen reader says.
   await expect(changed).toHaveCount(2)
@@ -167,8 +172,15 @@ test("every control can be reached with the keyboard", async ({ page }) => {
   }
 
   await navItem(page, "Button").press("Enter")
-  await page.getByRole("combobox", { name: "Part" }).press("Tab")
-  await expect(page.getByLabel("Classes")).toBeFocused()
+  await page.getByRole("combobox", { name: "Part" }).focus()
+  for (const control of [
+    page.getByRole("combobox", { name: "State" }),
+    panelField(page, "Height in pixels"),
+    panelField(page, "Horizontal padding in pixels"),
+  ]) {
+    await page.keyboard.press("Tab")
+    await expect(control).toBeFocused()
+  }
 })
 
 test("the slider shows that it has the focus", async ({ page }) => {
@@ -202,7 +214,11 @@ for (const width of [1280, 1024, 768, 390, 360]) {
     ]) {
       await select(item)
       const cutOff = await page.evaluate(() =>
-        [...document.querySelectorAll("button, input, textarea, iframe, p")]
+        [
+          ...document.querySelectorAll(
+            "button, input, textarea, iframe, p, code"
+          ),
+        ]
           .filter((element) => {
             const { left, right } = element.getBoundingClientRect()
             return left < 0 || right > document.documentElement.clientWidth
@@ -212,7 +228,7 @@ for (const width of [1280, 1024, 768, 390, 360]) {
       expect(cutOff).toEqual([])
     }
     // Scrolls to it if it has to, and fails if that does not help.
-    await page.getByLabel("Classes").click()
+    await (await openOtherClasses(page)).click()
     await page.getByRole("button", { name: "Dashboard" }).click()
     await page.getByRole("button", { name: "Reset all changes" }).hover({
       // Nothing to reset, and still there.

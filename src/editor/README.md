@@ -14,9 +14,11 @@ May depend on `domain`, `properties`, `catalog`, `components` and `saved-designs
 
 ## What is selected
 
-`selection` in the view store is a theme section or a part of a component. The list on the left, the panel's part field, "Go to …" buttons and clicks in the preview all set it. The panel and the Component view follow it.
+`selection` in the view store is a theme section, or a part of a component and one of its states. The list on the left, the panel's part and state fields, "Go to …" buttons and clicks in the preview all set it. The panel and the Component view follow it.
 
-After a click, the preview sends the names of the rules around the clicked element. `rules/pick-clicked-part.ts` picks one of them, because a button has a base, a variant and a size. `preview/use-click-to-select.ts` selects it and remembers that it came from a click. `ClickHint` tells screen readers, and in a narrow window it shows a button that goes to the panel. The focus stays in the preview.
+The state stays when someone goes to another part that has it. `selectionOf(found, stateId)` makes a selection that follows this rule, and `selectedState` reads the state from one.
+
+After a click, the preview sends the names of the rules around the clicked element, and the state that the sample shows, if any. `rules/pick-clicked-part.ts` picks one of them, because a button has a base, a variant and a size. `preview/use-click-to-select.ts` selects it and remembers that it came from a click. `ClickHint` tells screen readers, and in a narrow window it shows a button that goes to the panel. The focus stays in the preview, and `keepInPlace` keeps what was clicked under the pointer.
 
 ## The address
 
@@ -39,6 +41,19 @@ export const shadows: ThemeSection = {
 ```
 
 `Panel` has the controls only. The editor adds the title, the reset button and the dot, and works out from `tokenIds` whether anything has changed. Use `resetLabel` when "Reset" does not say enough.
+
+## The panel for components
+
+`rules/component-panel.tsx` edits one part in one state. Everything in it is a view of the part's class list, which `properties/` reads and writes. So the controls and "Other classes" cannot disagree.
+
+- `PropertyPanel` has a `PropertyRow` for each property in `PROPERTY_GROUPS`. A row has a second line for dark mode where the part looks different there. Nobody can add such a line where there is none.
+- `useProperty(property, place)` gives a line its `value`, what the part looks like without one (`inherited`), `isChanged`, `change(value)` and `reset()`. A line renders again only when one of these changes.
+- A line is dark when the rule has a value, and grey when it has none. Then it shows what the part looks like, if that is certain, and a word that says where it comes from. `describe-reading.ts` has the words. A value that no control can show is there as its class.
+- `RestoreButton` is the one button of a line: an arrow resets a value that was changed, a cross removes one that is as it was.
+- `property-notes.ts` has short notes for things in a class list that would surprise someone. To add one, add an entry.
+- `OtherClassesField` has the classes that no control shows. It opens by itself when one of them does not work.
+
+A new property appears by itself. A new `kind` needs a control: add a file in `rules/controls/`, and a line in `rules/controls/property-controls.ts`. A control gets the props in `property-control.ts` and returns a `MainLine`, with a `SubLine` for each further part of the value. `NumberLine` and `ChoiceSelect` do most of the work.
 
 ## The colours
 

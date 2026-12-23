@@ -1,5 +1,7 @@
-import type { Catalog } from "@/domain/catalog"
+import type { Catalog, RuleId, StateId } from "@/domain/catalog"
 import type { Selection } from "@/editor/state/view-store"
+import { statesOf } from "@/properties/states"
+import type { PartState } from "@/properties/states"
 import type { FoundPart } from "./find-part"
 
 /** The part whose controls are shown, or undefined for a theme section. */
@@ -17,11 +19,27 @@ export function findSelectedPart(
   return component && part && { component, part }
 }
 
-/** Selects this part. */
-export function selectionOf({ component, part }: FoundPart): Selection {
+/** The state of the selected part that the controls are for. */
+export function selectedState(selection: Selection, ruleId: RuleId): PartState {
+  const states = statesOf(ruleId)
+  return states.find(({ id }) => id === stateIdOf(selection)) ?? states[0]
+}
+
+/** The state that was chosen, if one was. */
+export function stateIdOf(selection: Selection): StateId | undefined {
+  return selection.kind === "component" ? selection.stateId : undefined
+}
+
+/** Selects this part, in this state if it can be in it. */
+export function selectionOf(
+  { component, part }: FoundPart,
+  stateId?: StateId
+): Selection {
   return {
     kind: "component",
     componentId: component.id,
     ruleId: part.ruleId,
+    // Not kept for a part that cannot be in it, or it would come back later.
+    stateId: statesOf(part.ruleId).find(({ id }) => id === stateId)?.id,
   }
 }

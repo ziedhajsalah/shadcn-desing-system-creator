@@ -84,6 +84,20 @@ export async function closeList(page: Page): Promise<void> {
   await expect(options).toHaveCount(0)
 }
 
+/** A field in the panel on the right, such as "Height in pixels". */
+export function panelField(page: Page, name: string): Locator {
+  return page.locator("#inspector").getByRole("textbox", { name, exact: true })
+}
+
+/** Opens the field for the classes that no control shows, if it is closed. */
+export async function openOtherClasses(page: Page): Promise<Locator> {
+  const toggle = page.getByRole("button", { name: /^Other classes/ })
+  if ((await toggle.getAttribute("aria-expanded")) === "false") {
+    await toggle.click()
+  }
+  return panelField(page, "Other classes")
+}
+
 /** Pastes text over what is in a field. The test needs the clipboard permissions. */
 export async function paste(field: Locator, text: string): Promise<void> {
   await field.evaluate(

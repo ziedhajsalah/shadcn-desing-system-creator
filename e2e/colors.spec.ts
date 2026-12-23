@@ -10,7 +10,12 @@ import {
   grabChannel,
   openAllColors,
 } from "./support/colors"
-import { countCompiles, navItem, openEditor } from "./support/editor"
+import {
+  countCompiles,
+  navItem,
+  openEditor,
+  openOtherClasses,
+} from "./support/editor"
 import { watchRenders } from "./support/rendered-components"
 
 const unedited = createDesign(currentCatalog, "nova", "Test")
@@ -97,7 +102,7 @@ test("the preview follows a drag, without a compile", async ({ page }) => {
 
   // The counter does count.
   await selectPart("Button", "Size default")
-  await page.getByLabel("Classes").fill("h-20")
+  await (await openOtherClasses(page)).fill("h-20")
   await expect(button).toHaveCSS("height", "80px")
   expect(await compiles()).toBeGreaterThan(compilesBefore)
 })

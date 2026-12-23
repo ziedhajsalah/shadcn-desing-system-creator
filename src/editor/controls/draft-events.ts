@@ -37,7 +37,7 @@ export function draftEvents(draft: TextDraft) {
  * Says what the browser says when someone leaves a field: the text is no longer
  * half typed. From then on, the undo keys are for the design.
  */
-function endTyping(field: TextField) {
+export function endTyping(field: TextField) {
   field.dispatchEvent(new Event("change", { bubbles: true }))
 }
 

@@ -3,6 +3,7 @@ import {
   useEffect,
   useEffectEvent,
   useLayoutEffect,
+  useRef,
   useState,
 } from "react"
 import type { ComponentType } from "react"
@@ -17,10 +18,12 @@ import { DashboardPage } from "./examples/dashboard/dashboard-page"
 import { SettingsPage } from "./examples/settings/settings-page"
 import { SignInPage } from "./examples/sign-in/sign-in-page"
 import { findRuleNames } from "./find-rule-names"
+import { findSelected } from "./find-selected"
 import { markElements } from "./mark-elements"
 import { createPreviewSurface } from "./preview-surface"
 import { hasSample } from "./samples"
 import { stayOnPage } from "./stay-on-page"
+import { shownStateOf } from "./samples/layout/shown-state"
 import { useScrollPosition } from "./use-scroll-position"
 import { watchClicks } from "./watch-clicks"
 
@@ -43,7 +46,9 @@ export function PreviewPage() {
   const [selection, setSelection] = useState<PreviewSelection>({
     componentId: null,
     ruleId: null,
+    stateId: "default",
   })
+  const previous = useRef<PreviewSelection | null>(null)
   const [rules, setRules] = useState<StyleRules | null>(null)
   const { componentId } = selection
   const isOneComponent = view === "component" && hasSample(componentId)
@@ -76,7 +81,10 @@ export function PreviewPage() {
       const ruleNames = findRuleNames(element)
       if (ruleNames.length === 0) return
       onClicked(element)
-      editor.send({ type: "clicked", ruleNames })
+      editor.send({
+        type: "clicked",
+        element: { ruleNames, shownState: shownStateOf(element) },
+      })
     })
     editor.send({ type: "ready" })
 
@@ -92,9 +100,9 @@ export function PreviewPage() {
   // The selection is a new object each time that someone selects something, also
   // when it is the same part again.
   useLayoutEffect(() => {
-    if (selection.ruleId === null) return
-    const elements = document.querySelectorAll(`.${selection.ruleId}`)
-    return markElements(document, [...elements])
+    const elements = findSelected(document, selection, previous.current)
+    previous.current = selection
+    if (elements.length > 0) return markElements(document, elements)
   }, [selection])
 
   // Without its CSS, a component would show for a moment as plain HTML.

@@ -2,7 +2,12 @@ import { expect, test } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
-import { navItem, openEditor, openEditorAt } from "./support/editor"
+import {
+  navItem,
+  openEditor,
+  openEditorAt,
+  openOtherClasses,
+} from "./support/editor"
 
 test.describe("in the Component view", () => {
   test("a click selects the part of what is clicked", async ({ page }) => {
@@ -265,7 +270,9 @@ test("a rule edit still shows at once after a click", async ({ page }) => {
   const button = sample("button/outline/default/hover")
 
   await button.click()
-  await page.getByLabel("Classes").fill("border-border hover:bg-[rgb(255,0,0)]")
+  await (
+    await openOtherClasses(page)
+  ).fill("border-border hover:bg-[rgb(255,0,0)]")
   await expect(button).toHaveCSS("background-color", "rgb(255, 0, 0)")
   await page.mouse.move(0, 0)
   await expect(button).toHaveCSS("background-color", "rgb(255, 0, 0)")

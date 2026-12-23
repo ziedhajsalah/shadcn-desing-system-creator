@@ -7,6 +7,8 @@ import {
   FIRST_LOAD,
   openEditor,
   openEditorAt,
+  openOtherClasses,
+  panelField,
 } from "./support/editor"
 
 const unedited = createDesign(currentCatalog, "nova", "Test")
@@ -207,7 +209,7 @@ test.describe("a rule change", () => {
   test("shows in the preview", async ({ page }) => {
     const { sample, selectPart } = await openEditor(page)
     await selectPart("Button", "Size lg")
-    await page.getByLabel("Classes").fill("h-14 px-8")
+    await (await openOtherClasses(page)).fill("h-14 px-8")
 
     await expect(sample("button/default/lg")).toHaveCSS("height", "56px")
     await expect(sample("button/default/default")).toHaveCSS("height", "32px")
@@ -248,12 +250,12 @@ test.describe("a rule change", () => {
     await expect(large).toHaveCSS("justify-content", "center")
 
     await selectPart("Button", "Size lg")
-    await page.getByLabel("Classes").fill("h-14 w-60 justify-start")
+    await (await openOtherClasses(page)).fill("h-14 w-60 justify-start")
     await expect(large).toHaveCSS("height", "56px")
     await expect(large).not.toHaveCSS("justify-content", "center")
 
     await selectPart("Button", "Variant ghost")
-    await page.getByLabel("Classes").fill("transition-colors")
+    await (await openOtherClasses(page)).fill("transition-colors")
     await expect(large).not.toHaveCSS("transition-property", "all")
     await expect(sample("button/ghost/default")).toHaveCSS(
       "justify-content",
@@ -265,10 +267,10 @@ test.describe("a rule change", () => {
     const { preview, sample, selectPart, setColorScheme } =
       await openEditor(page)
     await selectPart("Button", "Size lg")
-    await page.getByLabel("Classes").fill("h-14 duration-[10s]")
+    await (await openOtherClasses(page)).fill("h-14 duration-[10s]")
     await expect(sample("button/default/lg")).toHaveCSS("height", "56px")
 
-    await page.getByLabel("Classes").fill("h-20 duration-[10s]")
+    await (await openOtherClasses(page)).fill("h-20 duration-[10s]")
     await expect(sample("button/default/lg")).toHaveCSS("height", "80px")
     await setColorScheme("dark")
     expect(
@@ -284,6 +286,7 @@ test.describe("a rule change", () => {
       rules: { "cn-button-size-default": "h-1" },
     })
     await selectPart("Button", "Size default")
+    await openOtherClasses(page)
 
     const heights = await page.evaluate(async () => {
       const classes = document.querySelector("textarea")
@@ -325,9 +328,9 @@ test.describe("a class that does not work", () => {
     page,
   }) => {
     const { sample, selectPart } = await openEditor(page)
-    const classes = page.getByLabel("Classes")
     const button = sample("button/default/lg")
     await selectPart("Button", "Size lg")
+    const classes = await openOtherClasses(page)
     await classes.fill("h-14")
     await expect(button).toHaveCSS("height", "56px")
 
@@ -347,29 +350,30 @@ test.describe("a class that does not work", () => {
   test("stays visible, and leads to the part to fix", async ({ page }) => {
     const { select, selectPart } = await openEditor(page)
     await selectPart("Button", "Size lg")
-    await page.getByLabel("Classes").fill("rounded-hug")
+    await (await openOtherClasses(page)).fill("rounded-hug")
     await select("Card")
 
-    await expect(page.getByLabel("Classes")).toHaveAttribute(
+    await expect(await openOtherClasses(page)).toHaveAttribute(
       "aria-invalid",
       "false"
     )
     await expect(page.getByRole("alert")).toContainText("Button, Size lg:")
     await page.getByRole("button", { name: "Go to Size lg" }).click()
 
-    await expect(page.getByLabel("Classes")).toHaveValue("rounded-hug")
+    // The field is open, because that is where the problem is.
+    await expect(panelField(page, "Other classes")).toHaveValue("rounded-hug")
     await page.keyboard.press("Tab")
     await expect(
-      page.getByRole("button", { name: "Reset", exact: true })
+      page.getByRole("button", { name: "Reset all parts" })
     ).toBeFocused()
   })
 
   test("cannot write CSS of its own", async ({ page }) => {
     const { preview, select } = await openEditor(page)
     await select("Button")
-    await page
-      .getByLabel("Classes")
-      .fill("h-8; } body { display: none } .x { color: red")
+    await (
+      await openOtherClasses(page)
+    ).fill("h-8; } body { display: none } .x { color: red")
 
     await expect(page.getByRole("alert")).toContainText(
       `Button, Base: "h-8;" is not a complete class.`

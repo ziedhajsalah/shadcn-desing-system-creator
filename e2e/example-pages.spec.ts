@@ -7,7 +7,7 @@ import { resolveDesign } from "@/domain/resolve-design"
 import type { EditorMessage } from "@/preview/protocol"
 import { PREVIEW_VIEWS } from "@/preview/views"
 import type { PreviewViewId } from "@/preview/views"
-import { countCompiles, openEditor } from "./support/editor"
+import { countCompiles, openEditor, openOtherClasses } from "./support/editor"
 
 const unedited = createDesign(currentCatalog, "nova", "Test")
 
@@ -116,7 +116,7 @@ test.describe("the design", () => {
     await expect(link.locator("svg")).toHaveCSS("width", "14px")
 
     await selectPart("Button", "Size sm")
-    const classes = page.getByLabel("Classes")
+    const classes = await openOtherClasses(page)
     await classes.fill(`${await classes.inputValue()} rounded-[3px]`)
 
     await expect(link).toHaveCSS("border-radius", "3px")
@@ -164,7 +164,7 @@ test.describe("popups", () => {
     await dialog.getByLabel("Customer").fill("Priya")
 
     await selectPart("Dialog", "Content")
-    const classes = page.getByLabel("Classes")
+    const classes = await openOtherClasses(page)
     await classes.fill(`${await classes.inputValue()} rounded-[7px]`)
 
     await expect(dialog).toHaveCSS("border-radius", "7px")
@@ -188,7 +188,7 @@ test.describe("popups", () => {
     expect(before).toBeGreaterThan(0)
 
     await selectPart("Select", "Item")
-    const classes = page.getByLabel("Classes")
+    const classes = await openOtherClasses(page)
     await classes.fill(`${await classes.inputValue()} text-[#ff0000]`)
 
     await expect(last).toHaveCSS("color", "rgb(255, 0, 0)")

@@ -2,7 +2,12 @@ import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
-import { navItem, openEditorAt } from "./support/editor"
+import {
+  navItem,
+  openEditorAt,
+  openOtherClasses,
+  panelField,
+} from "./support/editor"
 import { watchRenders } from "./support/rendered-components"
 import { chooseInMenu } from "./support/saved-designs"
 
@@ -18,7 +23,7 @@ function controlsOf(page: Page) {
     redo: page.getByRole("button", { name: "Redo" }),
     radius: page.getByRole("textbox", { name: "Radius" }),
     radiusSlider: page.getByRole("slider", { name: "Radius" }),
-    classes: page.getByLabel("Classes"),
+    classes: panelField(page, "Other classes"),
   }
 }
 
@@ -31,7 +36,8 @@ test("the buttons undo and redo every kind of edit", async ({ page }) => {
 
   await radiusSlider.press("Home")
   await selectPart("Button", "Size lg")
-  await page.getByLabel("Classes").fill("h-14")
+  await panelField(page, "Height in pixels").fill("56")
+  await page.keyboard.press("Enter")
   await expect(button).toHaveCSS("height", "56px")
 
   await undo.click()
@@ -158,6 +164,7 @@ test.describe("one step", () => {
     await expect(radius).toHaveValue("10")
 
     await select("Button")
+    await openOtherClasses(page)
     const before = await classes.inputValue()
     await classes.press("Control+End")
     await classes.pressSequentially(" underline italic")
@@ -172,6 +179,7 @@ test("while someone types, the keys take back the typing", async ({ page }) => {
   const { undo, classes } = controlsOf(page)
   await page.getByRole("slider", { name: "Radius" }).press("ArrowRight")
   await select("Button")
+  await openOtherClasses(page)
   const before = await classes.inputValue()
 
   // A field that only has the focus leaves the keys to the design.
@@ -210,8 +218,10 @@ test.describe("reset", () => {
       },
       rules: { "cn-button-size-lg": "h-14", "cn-badge": "underline" },
     })
-    const { undo, radius, classes } = controlsOf(page)
+    const { undo, radius } = controlsOf(page)
     const reset = page.getByRole("button", { name: "Reset", exact: true })
+    const resetParts = page.getByRole("button", { name: "Reset all parts" })
+    const height = panelField(page, "Height in pixels")
 
     await reset.click()
     await expect(radius).toHaveValue("10")
@@ -223,15 +233,16 @@ test.describe("reset", () => {
     await expect(radius).toHaveValue("16")
 
     await selectPart("Button", "Size lg")
-    await reset.click()
-    await expect(classes).not.toHaveValue("h-14")
+    await resetParts.click()
+    // The usual spacing is 4 pixels, and here it is 4.8.
+    await expect(height).toHaveValue("43.2")
     await expect(navItem(page, "Badge")).toContainText("changed")
     await undo.click()
-    await expect(classes).toHaveValue("h-14")
+    await expect(height).toHaveValue("67.2")
 
     // The colour has no section here, and it is still there.
     await select("Badge")
-    await reset.click()
+    await resetParts.click()
     await expect(
       page.getByRole("button", { name: "Reset all changes" })
     ).toHaveAttribute("aria-disabled", "false")
@@ -246,14 +257,16 @@ test.describe("reset", () => {
     await expect(radius).toBeFocused()
 
     await select("Button")
+    await openOtherClasses(page)
     const before = await classes.inputValue()
-    await classes.fill("h-20 ")
-    await page.getByRole("button", { name: "Reset Base" }).click()
+    await classes.fill("underline")
+    const resetPart = page.getByRole("button", { name: "Reset this part" })
+    await resetPart.click()
     await expect(classes).toHaveValue(before)
-    await expect(classes).toBeFocused()
+    await expect(resetPart).toBeFocused()
 
     await undo.click()
-    await expect(classes).toHaveValue(/^h-20/)
+    await expect(classes).toHaveValue("underline")
   })
 
   test("of everything removes every change, and can be undone", async ({
@@ -265,8 +278,9 @@ test.describe("reset", () => {
     const items = page.getByRole("navigation").getByRole("listitem")
     await radiusSlider.press("Home")
     await select("Button")
+    await openOtherClasses(page)
     const before = await classes.inputValue()
-    await classes.fill("h-20")
+    await classes.fill("underline")
     await expect(button).toHaveCSS("border-radius", "0px")
 
     await page.getByRole("button", { name: "Reset all changes" }).click()
@@ -275,7 +289,7 @@ test.describe("reset", () => {
     await expect(button).toHaveCSS("border-radius", "10px")
 
     await undo.click()
-    await expect(classes).toHaveValue("h-20")
+    await expect(classes).toHaveValue("underline")
     await select("Radius and spacing")
     await expect(radius).toHaveValue("0")
   })

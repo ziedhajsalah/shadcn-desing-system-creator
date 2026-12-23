@@ -24,6 +24,14 @@ const STATE_PROPS = {
 
 export type ShownState = keyof typeof STATE_PROPS
 
+/** The state that an element or the example around it shows, if any. */
+export function shownStateOf(element: Element): ShownState | null {
+  const state = element.closest(`[${SHOWN_STATE}]`)?.getAttribute(SHOWN_STATE)
+  return state && Object.hasOwn(STATE_PROPS, state)
+    ? (state as ShownState)
+    : null
+}
+
 /** The props for an element that has to show a state, whatever the mouse does. */
 export function showState(state: ShownState) {
   return { [SHOWN_STATE]: state, ...STATE_PROPS[state] }

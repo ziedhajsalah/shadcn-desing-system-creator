@@ -1,9 +1,13 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react"
-import type { RuleId, ThemeTokens } from "@/domain/catalog"
-import type { Selection } from "@/editor/state/view-store"
+import type { ThemeTokens } from "@/domain/catalog"
 import type { ComponentCss } from "@/preview/preview-compiler"
 import { connectToPreview } from "@/preview/protocol"
-import type { ColorScheme, EditorMessage } from "@/preview/protocol"
+import type {
+  ClickedElement,
+  ColorScheme,
+  EditorMessage,
+  PreviewSelection,
+} from "@/preview/protocol"
 import type { PreviewViewId } from "@/preview/views"
 
 export interface PreviewFrameProps {
@@ -12,12 +16,9 @@ export interface PreviewFrameProps {
   readonly componentCss: ComponentCss | null
   readonly colorScheme: ColorScheme
   readonly view: PreviewViewId
-  readonly selection: Selection
-  /**
-   * Called with the names of the rules of an element that someone clicked, and of
-   * each element around it, from the inside out.
-   */
-  readonly onClick: (ruleNames: ReadonlyArray<ReadonlyArray<RuleId>>) => void
+  /** Each new object marks its elements, also if it says the same. */
+  readonly selection: PreviewSelection
+  readonly onClick: (element: ClickedElement) => void
   /**
    * Called with the window inside the iframe each time a page has loaded in it.
    * Listeners on that window go away with the page.
@@ -65,7 +66,7 @@ export function PreviewFrame({
           failedFonts = new Set([...failedFonts, message.value])
           return reportFailedFonts(failedFonts)
         case "clicked":
-          return reportClick(message.ruleNames)
+          return reportClick(message.element)
       }
     })
     return connection.close
@@ -84,9 +85,7 @@ export function PreviewFrame({
   }, [preview, view])
 
   useEffect(() => {
-    const { componentId = null, ruleId = null } =
-      selection.kind === "component" ? selection : {}
-    preview?.send({ type: "selection", selection: { componentId, ruleId } })
+    preview?.send({ type: "selection", selection })
   }, [preview, selection])
 
   useEffect(() => {

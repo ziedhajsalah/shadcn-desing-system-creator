@@ -66,6 +66,7 @@ function SelectedComponent({ component, part }: FoundPart) {
   return (
     <InspectorPanel
       title={component.label}
+      resetLabel="Reset all parts"
       isChanged={useDesign((design) => hasRuleEdits(design, ruleIds))}
       onReset={() => store.edit(resetRules(ruleIds))}
     >

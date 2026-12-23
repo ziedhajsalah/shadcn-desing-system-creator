@@ -6,13 +6,14 @@ import { createDesign } from "@/domain/create-design"
 import { hasRuleEdits, hasTokenEdits } from "@/domain/edit-design"
 import { ActionButton } from "@/editor/controls/action-button"
 import { ChangedDot } from "@/editor/controls/changed-dot"
+import { selectedState } from "@/editor/rules/selected-part"
 import {
   useDesign,
   useDesignStore,
   useView,
   useViewStore,
 } from "@/editor/state/editor-context"
-import type { Selection } from "@/editor/state/view-store"
+import type { EditorView, Selection } from "@/editor/state/view-store"
 import type { ThemeSection } from "@/editor/theme/theme-section"
 import { themeSections } from "@/editor/theme/theme-sections"
 import { cn } from "@/lib/utils"
@@ -48,7 +49,7 @@ function ThemeItem({
   return (
     <NavItem
       label={label}
-      selection={{ kind: "theme", sectionId: id }}
+      select={() => ({ kind: "theme", sectionId: id })}
       isCurrent={useView(
         ({ selection }) =>
           selection.kind === "theme" && selection.sectionId === id
@@ -67,7 +68,12 @@ function ComponentItem({
   return (
     <NavItem
       label={label}
-      selection={{ kind: "component", componentId: id }}
+      select={({ selection }) => ({
+        kind: "component",
+        componentId: id,
+        // As when choosing another part: hover stays hover.
+        stateId: parts[0] && selectedState(selection, parts[0].ruleId).id,
+      })}
       isCurrent={useView(
         ({ selection }) =>
           selection.kind === "component" && selection.componentId === id
@@ -97,12 +103,13 @@ function NavGroup({
 
 interface NavItemProps {
   readonly label: string
-  readonly selection: Selection
+  /** What a click selects, from what the editor shows now. */
+  readonly select: (view: EditorView) => Selection
   readonly isCurrent: boolean
   readonly isChanged: boolean
 }
 
-function NavItem({ label, selection, isCurrent, isChanged }: NavItemProps) {
+function NavItem({ label, select, isCurrent, isChanged }: NavItemProps) {
   const viewStore = useViewStore()
   return (
     <li>
@@ -110,7 +117,9 @@ function NavItem({ label, selection, isCurrent, isChanged }: NavItemProps) {
         type="button"
         aria-current={isCurrent}
         className="flex h-7 w-full items-center justify-between gap-2 rounded-md px-2 text-left text-sm transition-colors outline-none hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 aria-[current=true]:bg-accent aria-[current=true]:font-medium"
-        onClick={() => viewStore.setState({ selection })}
+        onClick={() =>
+          viewStore.setState((view) => ({ selection: select(view) }))
+        }
       >
         {label}
         {isChanged && <ChangedDot />}

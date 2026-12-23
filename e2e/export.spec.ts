@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
-import { openEditor, openEditorAt } from "./support/editor"
+import { openEditor, openEditorAt, openOtherClasses } from "./support/editor"
 import { copyFrom, openExport } from "./support/export"
 import { findFont, withFonts } from "./support/fonts"
 
@@ -20,7 +20,7 @@ test("the install command installs the edited design", async ({
   })
   await page.getByRole("slider", { name: "Radius" }).press("ArrowRight")
   await selectPart("Button", "Size lg")
-  await page.getByLabel("Classes").fill("  h-14\n px-8 ")
+  await (await openOtherClasses(page)).fill("  h-14\n px-8 ")
   const dialog = await openExport(page)
   const command = await copyFrom(dialog, "Copy command")
   await expect(dialog.getByRole("status")).toHaveText("Copied.")
@@ -35,7 +35,7 @@ test("the install command installs the edited design", async ({
     files: expect.arrayContaining([
       expect.objectContaining({
         path: "registry/ui/button.tsx",
-        content: expect.stringContaining(`lg: "h-14 px-8"`),
+        content: expect.stringContaining(`lg: "gap-1.5 h-14 px-8"`),
       }),
     ]),
   })
@@ -68,7 +68,7 @@ test("a design that is too long has no install command", async ({ page }) => {
     (_, index) => `w-[${(index * 7919 * 104729) % 1_000_003}px]`
   )
   await select("Button")
-  await page.getByLabel("Classes").fill(classes.join(" "))
+  await (await openOtherClasses(page)).fill(classes.join(" "))
   const dialog = await openExport(page)
 
   await expect(
@@ -80,8 +80,8 @@ test("a design that is too long has no install command", async ({ page }) => {
 test("a class that does not work has to be fixed first", async ({ page }) => {
   const { select } = await openEditor(page)
   await select("Button")
-  await page.getByLabel("Classes").fill("rounded-hug")
-  await expect(page.getByLabel("Classes")).toHaveAttribute(
+  await (await openOtherClasses(page)).fill("rounded-hug")
+  await expect(await openOtherClasses(page)).toHaveAttribute(
     "aria-invalid",
     "true"
   )
@@ -92,8 +92,8 @@ test("a class that does not work has to be fixed first", async ({ page }) => {
   await expect(dialog.getByLabel("Install the design")).toBeHidden()
 
   await page.keyboard.press("Escape")
-  await page.getByLabel("Classes").fill("rounded-lg")
-  await expect(page.getByLabel("Classes")).toHaveAttribute(
+  await (await openOtherClasses(page)).fill("rounded-lg")
+  await expect(await openOtherClasses(page)).toHaveAttribute(
     "aria-invalid",
     "false"
   )
@@ -193,7 +193,7 @@ test("the CSS says that component changes are not included", async ({
 
   for (const component of ["Button", "Card"]) {
     await select(component)
-    await page.getByLabel("Classes").fill("p-9")
+    await (await openOtherClasses(page)).fill("p-9")
   }
   // The dialog opens with the tab that was used last.
   await page.getByRole("button", { name: "Export" }).click()

@@ -1,12 +1,13 @@
 import { Button } from "@/components/ui/button"
 import { useGoToPart } from "@/editor/layout/use-go-to-part"
 import { nameOf } from "@/editor/rules/find-part"
-import type { FoundPart } from "@/editor/rules/find-part"
+import { STATE_LABELS } from "@/editor/rules/state-labels"
 import { cn } from "@/lib/utils"
+import type { ClickedPart } from "./use-click-to-select"
 
 interface ClickHintProps {
-  /** The part that a click has just selected. */
-  readonly clickedPart: FoundPart | undefined
+  /** What a click has just selected. */
+  readonly clicked: ClickedPart | undefined
 }
 
 /**
@@ -14,32 +15,39 @@ interface ClickHintProps {
  * selected. In a narrow window the controls are above the preview, often out of
  * sight, so there it has a button that goes to them.
  */
-export function ClickHint({ clickedPart }: ClickHintProps) {
+export function ClickHint({ clicked }: ClickHintProps) {
   const goToPart = useGoToPart()
   return (
     <div className="flex h-7 items-center">
       <p
         className={cn(
           "text-xs text-muted-foreground",
-          clickedPart && "max-lg:hidden"
+          clicked && "max-lg:hidden"
         )}
       >
         Click an element to edit it.
       </p>
-      {clickedPart && (
+      {clicked && (
         <Button
           variant="outline"
           size="sm"
           className="lg:hidden"
-          onClick={() => goToPart(clickedPart)}
+          onClick={() => goToPart(clicked)}
         >
-          Go to {clickedPart.part.label}
+          Go to {clicked.part.label}
         </Button>
       )}
       {/* Always there: screen readers only announce text that is added to it. */}
       <div role="status" className="sr-only">
-        {clickedPart && `Selected: ${nameOf(clickedPart)}`}
+        {clicked && `Selected: ${nameWithState(clicked)}`}
       </div>
     </div>
   )
+}
+
+/** Such as "Button, Variant outline, Hover". */
+function nameWithState(clicked: ClickedPart): string {
+  const { stateId } = clicked
+  const state = stateId === "default" ? "" : `, ${STATE_LABELS[stateId]}`
+  return nameOf(clicked) + state
 }

@@ -1,4 +1,4 @@
-import type { RuleId, ThemeTokens } from "@/domain/catalog"
+import type { RuleId, StateId, ThemeTokens } from "@/domain/catalog"
 import type { ComponentCss } from "@/preview/preview-compiler"
 import type { PreviewViewId } from "@/preview/views"
 
@@ -20,6 +20,19 @@ export interface PreviewSelection {
   readonly componentId: string | null
   /** The page marks the elements with this rule for a moment. */
   readonly ruleId: RuleId | null
+  /** Only the ones that show this state, if there are any. */
+  readonly stateId: StateId
+}
+
+/** What someone clicked, as far as the rules are concerned. */
+export interface ClickedElement {
+  /**
+   * The names of its rules, and of the elements around it, from the inside out.
+   * Not every name is in the catalog.
+   */
+  readonly ruleNames: ReadonlyArray<ReadonlyArray<RuleId>>
+  /** Null for an example that shows no state in particular. */
+  readonly shownState: StateId | null
 }
 
 export type PreviewMessage =
@@ -27,14 +40,7 @@ export type PreviewMessage =
   | { readonly type: "ready" }
   /** The font of a font variable with this value did not load. */
   | { readonly type: "font-failed"; readonly value: string }
-  /**
-   * Someone clicked an element. The names of its rules, and of the elements
-   * around it, from the inside out. Not every name is in the catalog.
-   */
-  | {
-      readonly type: "clicked"
-      readonly ruleNames: ReadonlyArray<ReadonlyArray<RuleId>>
-    }
+  | { readonly type: "clicked"; readonly element: ClickedElement }
 
 export interface Connection<TMessage> {
   send: (message: TMessage) => void
