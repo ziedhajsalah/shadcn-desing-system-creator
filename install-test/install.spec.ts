@@ -1,5 +1,5 @@
 import { expect } from "@playwright/test"
-import { readFile, readdir } from "node:fs/promises"
+import { readFile } from "node:fs/promises"
 import { join } from "node:path"
 import postcss from "postcss"
 import { currentCatalog } from "@/catalog"
@@ -8,6 +8,7 @@ import { createDesign } from "@/domain/create-design"
 import type { DesignSystem } from "@/domain/design-schema"
 import { resolveDesign } from "@/domain/resolve-design"
 import { payloadOf } from "../e2e/support/editor"
+import { readFolder } from "./read-folder"
 import { test } from "./test"
 
 const design: DesignSystem = {
@@ -121,24 +122,6 @@ test("explains a damaged link and changes nothing", async ({
   })
   expect(await readFolder(source)).toEqual(before)
 })
-
-/** The text of each file, by its path in the folder. */
-async function readFolder(folder: string): Promise<Map<string, string>> {
-  const entries = await readdir(folder, {
-    recursive: true,
-    withFileTypes: true,
-  })
-  const files = entries.filter((entry) => entry.isFile())
-  return new Map(
-    await Promise.all(
-      files.map(async ({ name, parentPath }) => {
-        const file = join(parentPath, name)
-        const text = await readFile(file, "utf8")
-        return [file.slice(folder.length + 1), text] as const
-      })
-    )
-  )
-}
 
 /** The CSS variables in a rule, or in the `@theme` with these parameters. */
 function readVariables(css: string, block: string): Record<string, string> {
