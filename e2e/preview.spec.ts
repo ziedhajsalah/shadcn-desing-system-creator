@@ -289,6 +289,36 @@ test.describe("a rule change", () => {
     ).toBe(0)
   })
 
+  // Starting them and cancelling them again takes longer than the edit itself.
+  test("does not even start transitions, and leaves them on", async ({
+    page,
+  }) => {
+    const { preview, sample, selectPart } = await openEditor(page)
+    const button = sample("button/default/default")
+    await expect(button).toHaveCSS("transition-property", "all")
+    await selectPart("Button", "Base")
+    const classes = await openOtherClasses(page)
+    const html = preview.locator("html")
+    await html.evaluate(({ dataset, ownerDocument }) => {
+      dataset.started = "0"
+      ownerDocument.addEventListener("transitionrun", () => {
+        dataset.started = String(Number(dataset.started) + 1)
+      })
+    })
+
+    await classes.fill("rounded-lg tracking-[3px]")
+    await expect(button).toHaveCSS("letter-spacing", "3px")
+    // The browser sends the events with the next frame.
+    await html.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() => requestAnimationFrame(resolve))
+        )
+    )
+    await expect(html).toHaveAttribute("data-started", "0")
+    await expect(button).toHaveCSS("transition-property", "all")
+  })
+
   test("never goes back to an older edit", async ({ page }) => {
     const { selectPart } = await openEditor(page, {
       ...unedited,

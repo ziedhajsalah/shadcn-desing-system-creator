@@ -3,6 +3,7 @@ import type { ColorScheme } from "@/preview/protocol"
 import { createFontSwitch } from "./font-switch"
 import { createLiveStylesheet } from "./stylesheet/live-stylesheet"
 import { themeVariables } from "./theme-variables"
+import { changeWithoutTransitions } from "./without-transitions"
 
 /** The parts of the preview page's look that the editor controls. */
 export interface PreviewSurface {
@@ -37,22 +38,29 @@ export function createPreviewSurface(
       if (theme === shownTheme) return
       shownTheme = theme
 
-      // Not CSS text: here, a value that is not valid CSS is ignored and cannot
-      // break the values after it.
-      for (const [name, value] of variables.root) root.setProperty(name, value)
-      for (const [name, value] of variables.dark) dark.setProperty(name, value)
-      switchFonts(variables.fonts)
-      skipTransitions(page)
+      changeWithoutTransitions(page, () => {
+        // Not CSS text: here, a value that is not valid CSS is ignored and cannot
+        // break the values after it.
+        for (const [name, value] of variables.root) {
+          root.setProperty(name, value)
+        }
+        for (const [name, value] of variables.dark) {
+          dark.setProperty(name, value)
+        }
+        switchFonts(variables.fonts)
+      })
     },
     setComponentCss(css, setClasses) {
-      // The CSS first: a popup measures itself when its classes change.
-      componentStyle.setCss(css)
-      setClasses()
-      skipTransitions(page)
+      changeWithoutTransitions(page, () => {
+        // The CSS first: a popup measures itself when its classes change.
+        componentStyle.setCss(css)
+        setClasses()
+      })
     },
     setColorScheme(scheme) {
-      page.documentElement.classList.toggle("dark", scheme === "dark")
-      skipTransitions(page)
+      changeWithoutTransitions(page, () => {
+        page.documentElement.classList.toggle("dark", scheme === "dark")
+      })
     },
     remove() {
       themeStyle.remove()
@@ -60,26 +68,6 @@ export function createPreviewSurface(
       page.documentElement.classList.remove("dark")
     },
   }
-}
-
-/**
- * Components have transitions, so they would fade from the old look to the new
- * one. An edit has to show at once.
- */
-function skipTransitions(page: Document) {
-  let running = findTransitions(page)
-  // More than once: when an element gets its final colour, an element inside it
-  // that inherits the colour can start a transition of its own.
-  while (running.length > 0) {
-    for (const transition of running) transition.cancel()
-    running = findTransitions(page)
-  }
-}
-
-function findTransitions(page: Document): Array<Animation> {
-  return page
-    .getAnimations()
-    .filter((animation) => animation instanceof CSSTransition)
 }
 
 function addStyle(page: Document): HTMLStyleElement {

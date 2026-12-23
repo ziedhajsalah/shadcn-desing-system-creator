@@ -22,6 +22,8 @@ The compiler answers with the CSS of the whole page, and an edit changes one or 
 
 The result always has to be what the whole text would give, because the order of the rules decides which one wins. `e2e/live-stylesheet.spec.ts` compares the two.
 
+Components have transitions, so an edit would fade in. `page/without-transitions.ts` switches them off for the elements that get other classes, and cancels those that start anyway. Starting and cancelling them for a hundred buttons takes longer than the edit.
+
 A rule for `:root`, an `@property` and an `@keyframes` still make the browser style the whole page. So `compiler/build-css.ts` asks Tailwind for all variables of the theme at the start, not only for those in use. Otherwise the first `text-xl` would add one to `:root`.
 
 ## Samples
