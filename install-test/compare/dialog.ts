@@ -1,31 +1,26 @@
-import { COMMON_STATES, combineStates } from "./component"
+import { FOCUS, HOVER, combineStates } from "./component"
 import type { ComparedComponent } from "./component"
-import { findComponent, selectParts } from "./find-component"
 
-const component = findComponent("dialog")
-
-/** Dialog, held open, with its overlay. Only the close button has more states. */
+/** Dialog, held open, with its overlay. Only its close button has more states. */
 export const dialog: ComparedComponent = {
-  name: component.label,
+  id: "dialog",
   samples: ["dialog/open"],
   elements: {
-    ...selectParts(component),
-    "link in the description": '[data-slot="dialog-description"] > a',
-    "icon to close": '[data-slot="dialog-close"] > svg',
+    overlay: "[data-slot=dialog-overlay]",
+    dialog: "[data-slot=dialog-content]",
+    header: "[data-slot=dialog-header]",
+    title: "[data-slot=dialog-title]",
+    description: "[data-slot=dialog-description]",
+    "link in the description": "[data-slot=dialog-description] > a",
+    footer: "[data-slot=dialog-footer]",
+    // A Button too, so it also has the rules of that.
+    "button to close": "[data-slot=dialog-close]",
+    "icon to close": "[data-slot=dialog-close] > svg",
   },
-  stateful: {
-    selector: '[data-slot="dialog-close"]',
-    // It is a Button too.
-    ruleIds: [
-      "cn-dialog-close",
-      "cn-button",
-      "cn-button-variant-ghost",
-      "cn-button-size-icon-sm",
-    ],
-  },
-  states: combineStates(
-    // The sample is always open.
-    component.states.filter((state) => state !== "open"),
-    COMMON_STATES
-  ),
+  statesOn: ["button to close", "link in the description"],
+  states: combineStates(["default", "hover", "focus"], {
+    default: {},
+    hover: HOVER,
+    focus: FOCUS,
+  }),
 }

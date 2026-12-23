@@ -5,10 +5,9 @@ import type { ComparedComponent } from "./component"
 import { describeDifferences } from "./describe-differences"
 
 const component: ComparedComponent = {
-  name: "Button",
+  id: "button",
   samples: ["a/sm", "a/lg", "b/sm", "b/lg"],
   elements: { button: "button" },
-  stateful: { selector: "button", ruleIds: [] },
   states: combineStates(["default", "hover"], { default: {}, hover: {} }),
 }
 

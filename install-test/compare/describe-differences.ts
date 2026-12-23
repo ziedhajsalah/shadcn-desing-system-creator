@@ -10,7 +10,7 @@ const LIMITS = { groups: 12, values: 4, places: 3, samples: 6 }
  * same places are listed once, because one class often changes several.
  */
 export function describeDifferences(
-  { differences, compared }: Comparison,
+  { differences, compared }: Pick<Comparison, "differences" | "compared">,
   component: ComparedComponent
 ): string {
   const samples = new Set(differences.map(({ sample }) => sample))

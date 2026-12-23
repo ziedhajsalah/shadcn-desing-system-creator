@@ -1,19 +1,39 @@
+import { statefulElements } from "./component"
 import type { ComparedComponent, ComponentState } from "./component"
 import type { SamplePage } from "./sample-page"
 
 /**
- * Puts the elements of a component that can have states into one. The other samples
- * on the page stay as they are, because some show a state of their own.
+ * Puts the samples of a component into a state. The other samples on the page stay
+ * as they are.
  */
 export type StateSwitch = (state: ComponentState) => Promise<void>
 
 export async function createStateSwitch(
   { page, html }: SamplePage,
-  { samples, stateful, states }: ComparedComponent
+  component: ComparedComponent
 ): Promise<StateSwitch> {
-  const allAttributes = states.flatMap(({ attributes }) =>
-    Object.keys(attributes)
+  const { samples, states } = component
+  const selectors = statefulElements(component)
+  // With the attributes they have now: a checked checkbox stays checked.
+  const elements = await html.evaluateHandle(
+    (root, [sampleNames, css, attributes]) =>
+      sampleNames
+        .map((name) => root.querySelector(`[data-sample="${name}"]`))
+        .flatMap((sample) => css.map((one) => sample?.querySelector(one)))
+        .filter((element) => element instanceof Element)
+        .map((element) => ({
+          element,
+          atRest: Object.fromEntries(
+            attributes.map((name) => [name, element.getAttribute(name)])
+          ),
+        })),
+    [
+      samples,
+      selectors,
+      states.flatMap(({ attributes }) => Object.keys(attributes)),
+    ] as const
   )
+
   // A mouse can only hover one sample at a time, but Chromium's developer tools
   // can force the state on all of them.
   const devTools = await page.context().newCDPSession(page)
@@ -24,14 +44,14 @@ export async function createStateSwitch(
     pierce: true,
   })
   const found = await Promise.all(
-    findSamples(tree, new Set(samples)).map(({ nodeId }) =>
-      devTools.send("DOM.querySelectorAll", {
-        nodeId,
-        selector: stateful.selector,
-      })
+    findSamples(tree, new Set(samples)).flatMap(({ nodeId }) =>
+      selectors.map((selector) =>
+        devTools.send("DOM.querySelector", { nodeId, selector })
+      )
     )
   )
-  const nodeIds = found.flatMap((sample) => sample.nodeIds)
+  // Zero means that the sample has no such element.
+  const nodeIds = found.map(({ nodeId }) => nodeId).filter((id) => id !== 0)
 
   return async ({ pseudoClasses, attributes }) => {
     await Promise.all(
@@ -42,22 +62,14 @@ export async function createStateSwitch(
         })
       )
     )
-    await html.evaluate(
-      (root, [sampleNames, selector, names, values]) => {
-        const elements = sampleNames.flatMap((sample) => [
-          ...(root
-            .querySelector(`[data-sample="${sample}"]`)
-            ?.querySelectorAll(selector) ?? []),
-        ])
-        for (const element of elements) {
-          for (const name of names) element.removeAttribute(name)
-          for (const [name, value] of Object.entries(values)) {
-            element.setAttribute(name, value)
-          }
+    await elements.evaluate((all, changes) => {
+      for (const { element, atRest } of all) {
+        for (const [name, value] of Object.entries({ ...atRest, ...changes })) {
+          if (value === null) element.removeAttribute(name)
+          else element.setAttribute(name, value)
         }
-      },
-      [samples, stateful.selector, allAttributes, attributes] as const
-    )
+      }
+    }, attributes)
   }
 }
 
@@ -69,17 +81,17 @@ interface DomNode {
   readonly contentDocument?: DomNode
 }
 
-/** The samples with these names, on the page and in its iframes. */
+/** The cells with these samples, on the page and in its iframes. */
 function findSamples(
   node: DomNode,
   names: ReadonlySet<string>
 ): Array<DomNode> {
   const { attributes = [], children = [], contentDocument } = node
-  // Names and values take turns.
-  const name = attributes[attributes.indexOf("data-sample") + 1]
   if (attributes.includes("data-sample")) {
+    // Names and values take turns.
+    const name = attributes[attributes.indexOf("data-sample") + 1]
     return name !== undefined && names.has(name) ? [node] : []
   }
   const inner = contentDocument ? [contentDocument] : []
-  return [...children, ...inner].flatMap((one) => findSamples(one, names))
+  return [...children, ...inner].flatMap((child) => findSamples(child, names))
 }

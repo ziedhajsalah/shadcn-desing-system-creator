@@ -44,6 +44,6 @@ test("notices an element that only one page has", () => {
 function stylesWith(values: ReadonlyArray<string> | null): PageStyles {
   return {
     properties: ["height"],
-    elements: [{ sample: "button", element: "icon", values }],
+    elements: [{ sample: "button", element: "icon", rules: [], values }],
   }
 }

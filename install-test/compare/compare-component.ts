@@ -1,14 +1,17 @@
+import { currentCatalog } from "@/catalog"
 import type { DesignSystem } from "@/domain/design-schema"
+import { resolveDesign } from "@/domain/resolve-design"
 import type { ColorScheme } from "@/preview/protocol"
-import { checkSelectors } from "./check-selectors"
 import type { ComparedComponent, ComponentState } from "./component"
 import { trackCoverage } from "./coverage"
 import { findDifferences } from "./find-differences"
 import type { StyleDifference } from "./find-differences"
+import { fromCatalog } from "./from-catalog"
 import { readStyles } from "./read-styles"
 import type { PageStyles } from "./read-styles"
 import type { SamplePage } from "./sample-page"
 import { createStateSwitch } from "./state-switch"
+import { takeShownStates } from "./take-shown-states"
 
 export interface Difference extends StyleDifference {
   readonly state: string
@@ -19,29 +22,40 @@ export interface Comparison {
   readonly differences: ReadonlyArray<Difference>
   /** How many values were compared. */
   readonly compared: number
+  /** What the preview should have shown and did not. */
+  readonly missing: ReadonlyArray<string>
 }
 
-export const COLOR_SCHEMES: ReadonlyArray<ColorScheme> = ["light", "dark"]
-
-/** The same design in the preview and in the project that it is installed in. */
-export interface BothPages {
+/** The same design on both pages. */
+export interface ComparedPages {
+  readonly design: DesignSystem
   readonly preview: SamplePage
   readonly installed: SamplePage
 }
 
+export const COLOR_SCHEMES: ReadonlyArray<ColorScheme> = ["light", "dark"]
+
 /** Compares every sample in every state, in light and dark. */
 export async function compareComponent(
   component: ComparedComponent,
-  design: DesignSystem,
-  { preview, installed }: BothPages
+  { design, preview, installed }: ComparedPages
 ): Promise<Comparison> {
-  await checkSelectors(preview, component)
+  const [statesInSamples] = await Promise.all([
+    takeShownStates(preview.html, component),
+    takeShownStates(installed.html, component),
+  ])
   const [readPreview, readInstalled] = await Promise.all([
     createReader(component, preview),
     createReader(component, installed),
   ])
+  const { parts, states } = fromCatalog(component.id)
   const differences: Array<Difference> = []
-  const coverage = trackCoverage(component, design)
+  const coverage = trackCoverage(component, {
+    rules: resolveDesign(design, currentCatalog).rules,
+    ruleIds: parts.map(({ ruleId }) => ruleId),
+    states,
+    statesInSamples,
+  })
   let compared = 0
 
   for (const scheme of COLOR_SCHEMES) {
@@ -56,7 +70,7 @@ export async function compareComponent(
         readInstalled(state),
       ])
       atRest ??= ours
-      coverage.add(state.name, ours, atRest)
+      coverage.add(state, ours, atRest)
 
       const result = findDifferences(ours, theirs)
       compared += result.compared
@@ -65,8 +79,7 @@ export async function compareComponent(
       }
     }
   }
-  coverage.check()
-  return { differences, compared }
+  return { differences, compared, missing: coverage.findMissing() }
 }
 
 async function createReader(

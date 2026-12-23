@@ -1,11 +1,7 @@
-import { currentCatalog } from "@/catalog"
-import type { DesignSystem } from "@/domain/design-schema"
-import { resolveDesign } from "@/domain/resolve-design"
-import { splitClassList } from "@/properties/class-list"
-import { parseClassName } from "@/properties/class-name"
+import type { CatalogStyle, RuleId, StateId } from "@/domain/catalog"
 import type { ComparedComponent, ComponentState } from "./component"
-import { findDifferences } from "./find-differences"
-import type { PageStyles } from "./read-styles"
+import { hasClassFor } from "./has-class-for"
+import type { ElementStyles, PageStyles } from "./read-styles"
 
 /**
  * Keeps track of what the preview really showed. A state that the test failed to
@@ -14,48 +10,75 @@ import type { PageStyles } from "./read-styles"
  */
 export interface Coverage {
   /** `atRest` is the same page in the first state. */
-  readonly add: (state: string, styles: PageStyles, atRest: PageStyles) => void
-  /**
-   * Throws if an element was never there, or if a state never changed anything
-   * although the design has classes for it.
-   */
-  readonly check: () => void
+  readonly add: (
+    state: ComponentState,
+    styles: PageStyles,
+    atRest: PageStyles
+  ) => void
+  /** What never showed, for a message. */
+  readonly findMissing: () => ReadonlyArray<string>
+}
+
+export interface ExpectedCoverage {
+  /** The class lists of the design that the preview shows. */
+  readonly rules: CatalogStyle["rules"]
+  /** Every rule of the component. */
+  readonly ruleIds: ReadonlyArray<RuleId>
+  /** Every state of the component. */
+  readonly states: ReadonlyArray<StateId>
+  /** The states that some samples are in without the help of the test. */
+  readonly statesInSamples: ReadonlyArray<StateId>
 }
 
 export function trackCoverage(
-  { states, stateful, elements }: ComparedComponent,
-  design: DesignSystem
+  component: ComparedComponent,
+  { rules, ruleIds, states, statesInSamples }: ExpectedCoverage
 ): Coverage {
-  const { rules } = resolveDesign(design, currentCatalog)
-  const modifiers = new Set(
-    stateful.ruleIds
-      .flatMap((ruleId) => splitClassList(rules[ruleId] ?? ""))
-      .flatMap((name) => parseClassName(name).modifiers)
-  )
-  const missing = new Set([
-    ...states
-      .slice(1)
-      .filter((state) => modifiersOf(state).some((one) => modifiers.has(one)))
-      .map(({ name }) => `the state "${name}"`),
-    ...Object.keys(elements).map((name) => `the element "${name}"`),
+  const elements = new Set(Object.keys(component.elements))
+  // Without this, a selector that finds the wrong element would be right on both
+  // pages, and nobody would notice a new part in the catalog.
+  const uncompared = new Set(ruleIds)
+  const known = new Set([
+    ...statesInSamples,
+    ...component.states.flatMap(({ ids }) => ids),
   ])
+  // A state only changes something if the design has a class for it: the hover of
+  // an input looks like the default state until someone edits it. One variant can
+  // still look the same, because its class sets what it already has.
+  const expected = new Set<string>()
+  const changed = new Set<string>()
+
   return {
     add: (state, styles, atRest) => {
-      if (findDifferences(styles, atRest).differences.length > 0) {
-        missing.delete(`the state "${state}"`)
-      }
-      for (const { element, values } of styles.elements) {
-        if (values) missing.delete(`the element "${element}"`)
-      }
+      styles.elements.forEach((element, index) => {
+        if (element.values) elements.delete(element.element)
+        for (const ruleId of element.rules) {
+          uncompared.delete(ruleId)
+          const what = `the state "${state.name}" of ${elementOf(ruleId)}`
+          if (hasClassFor(rules, ruleId, state.ids)) expected.add(what)
+          if (isChanged(element, atRest.elements[index])) changed.add(what)
+        }
+      })
     },
-    check: () => {
-      if (missing.size === 0) return
-      throw new Error(`The preview never showed ${[...missing].join(", ")}.`)
-    },
+    findMissing: () => [
+      ...states.filter((id) => !known.has(id)).map((id) => `the state "${id}"`),
+      ...[...expected].filter((what) => !changed.has(what)),
+      ...[...elements].map((name) => `the element "${name}"`),
+      ...[...uncompared].map((ruleId) => `the rule ${ruleId}`),
+    ],
   }
 }
 
-/** Tailwind names its modifiers after the pseudo-classes and attributes. */
-function modifiersOf({ pseudoClasses, attributes }: ComponentState) {
-  return [...pseudoClasses, ...Object.keys(attributes)]
+/** The rule of the element that a variant or a size belongs to. */
+function elementOf(ruleId: RuleId): string {
+  return ruleId.replace(/-(variant|size)-.+$/, "")
+}
+
+function isChanged(
+  { values }: ElementStyles,
+  atRest: ElementStyles | undefined
+): boolean {
+  return (
+    values?.some((value, index) => value !== atRest?.values?.[index]) ?? false
+  )
 }
