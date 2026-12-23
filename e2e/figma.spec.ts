@@ -107,7 +107,7 @@ test("the tab says what the files do not have", async ({ page }) => {
   const dialog = await openExport(page, "Figma")
 
   await expect(dialog).toContainText(
-    "Components, their states and shadows are not included. The files have your colours, radius, spacing and fonts. This design also changes Button and the shadows."
+    "Components, their states and shadows are not included. The files have your colours, radius, spacing and fonts. This design also changes Button and the shadows. The install command and the zip include that."
   )
   await expect(dialog).toContainText("Not included: Code font.")
   await expect(dialog).toContainText(

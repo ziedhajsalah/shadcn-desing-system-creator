@@ -124,7 +124,7 @@ export const zipOutput: ExportOutput = {
 }
 ```
 
-`Panel` only exists while its tab is open. `CopyField` shows a text with its copy button, and `DownloadButton` saves a file that the browser makes itself. When an output lacks something that the design has, say so with `LeftOutNotice` before the text to copy or the files, and open the tab that has it with the panel's `showOutput(id)`. The panel's `fonts` says whether the person's project also needs the fonts that the design keeps from its starting style. `StartingFontsOption` asks for that. `UnfinishedDesign` says what is wrong when `useCompileProblem()` finds a class that does not work: an output with component files cannot be used then.
+`Panel` only exists while its tab is open. `CopyField` shows a text with its copy button, and `DownloadButton` saves a file that the browser makes itself. When an output lacks something that the design has, say so with `LeftOutChanges` before the text to copy or the files. It names the changes, and has the button to an output with the whole design. The panel's `fonts` says whether the person's project also needs the fonts that the design keeps from its starting style. `StartingFontsOption` asks for that. `UnfinishedDesign` says what is wrong when `useCompileProblem()` finds a class that does not work: an output with component files cannot be used then.
 
 ## How a design is saved
 

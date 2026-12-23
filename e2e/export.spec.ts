@@ -115,15 +115,17 @@ test("a design that is too long for the install command is offered the zip", asy
   // They all set the width, so the last one wins.
   expect(files["components/ui/button.tsx"]).toContain(classes.at(-1))
 
-  // The CSS has no command to send people to either.
-  await dialog.getByRole("tab", { name: "CSS" }).click()
-  await expect(dialog).toContainText(
-    "This design also changes Button. The zip includes that."
-  )
-  await dialog.getByRole("button", { name: "Show the zip" }).click()
-  await expect(
-    dialog.getByRole("button", { name: "Download zip" })
-  ).toBeVisible()
+  // The outputs with only the theme have no command to send people to either.
+  for (const tab of ["CSS", "Figma"]) {
+    await dialog.getByRole("tab", { name: tab }).click()
+    await expect(dialog).toContainText(
+      "This design also changes Button. The zip includes that."
+    )
+    await dialog.getByRole("button", { name: "Show the zip" }).click()
+    await expect(
+      dialog.getByRole("button", { name: "Download zip" })
+    ).toBeVisible()
+  }
 })
 
 test("a class that does not work has to be fixed first", async ({ page }) => {

@@ -1,5 +1,6 @@
 import { DownloadIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { saveFile } from "./save-file"
 
 interface DownloadButtonProps {
   /** Of the file, such as "Light.tokens.json". */
@@ -16,13 +17,7 @@ export function DownloadButton({
   mediaType,
 }: DownloadButtonProps) {
   function download() {
-    const url = URL.createObjectURL(new Blob([content], { type: mediaType }))
-    const link = document.createElement("a")
-    link.href = url
-    link.download = name
-    link.click()
-    // Not at once: some browsers only start to read the file after this.
-    setTimeout(() => URL.revokeObjectURL(url), 60_000)
+    saveFile(name, new Blob([content], { type: mediaType }))
   }
 
   return (

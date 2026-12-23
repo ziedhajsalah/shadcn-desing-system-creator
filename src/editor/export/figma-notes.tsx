@@ -2,6 +2,7 @@ import type { ColorTokenId } from "@/domain/catalog"
 import type { FigmaTokenId } from "@/domain/figma-tokens"
 import { colorLabel } from "@/editor/theme/colors/color-groups"
 import { listNames } from "./list-names"
+import { NoteList } from "./note-list"
 
 interface FigmaNotesProps {
   /** The variables that the files do not have. */
@@ -26,7 +27,7 @@ export function FigmaNotes({ leftOut, outsideSrgb }: FigmaNotesProps) {
   const others = leftOut.filter((id) => !fonts.includes(id))
 
   return (
-    <ul className="grid list-disc gap-2 pl-4 text-muted-foreground marker:text-muted-foreground/60">
+    <NoteList>
       <li>You need a paid or Education plan: Figma’s free one has no modes.</li>
       <li>
         If Dark comes first, right-click Light and choose “Set as default”.
@@ -50,7 +51,7 @@ export function FigmaNotes({ leftOut, outsideSrgb }: FigmaNotesProps) {
           {listNames(outsideSrgb.map(labelOf))}.
         </li>
       )}
-    </ul>
+    </NoteList>
   )
 }
 

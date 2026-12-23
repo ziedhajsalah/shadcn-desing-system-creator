@@ -8,8 +8,8 @@ import { changedComponents } from "./changed-components"
 import { DownloadButton } from "./download-button"
 import type { ExportOutput, OutputPanelProps } from "./export-output"
 import { FigmaNotes } from "./figma-notes"
-import { LeftOutNotice } from "./left-out-notice"
-import { listNames } from "./list-names"
+import { LeftOutChanges } from "./left-out-changes"
+import { Step } from "./step"
 
 export const figmaOutput: ExportOutput = {
   id: "figma",
@@ -28,14 +28,13 @@ function FigmaOutput({ showOutput }: OutputPanelProps) {
   return (
     <div className="grid grid-cols-1 gap-5">
       {changed.length > 0 ? (
-        <LeftOutNotice
+        <LeftOutChanges
           title="Components, their states and shadows are not included."
-          action="Show the install command"
-          onAction={() => showOutput("install")}
+          changed={changed}
+          showOutput={showOutput}
         >
-          The files have your colours, radius, spacing and fonts. This design
-          also changes {listNames(changed)}. The install command includes that.
-        </LeftOutNotice>
+          The files have your colours, radius, spacing and fonts.
+        </LeftOutChanges>
       ) : (
         <p>
           The files have your colours, radius, spacing and fonts. Components,
@@ -56,13 +55,10 @@ function FigmaOutput({ showOutput }: OutputPanelProps) {
           ))}
         </div>
       </section>
-      <section className="grid gap-2">
-        <h3 className="leading-none font-medium">2. Import them into Figma</h3>
-        <p className="text-muted-foreground">
-          Open the Variables view, create a collection, and drag both files into
-          it at the same time. They become its modes Light and Dark.
-        </p>
-      </section>
+      <Step title="2. Import them into Figma">
+        Open the Variables view, create a collection, and drag both files into
+        it at the same time. They become its modes Light and Dark.
+      </Step>
 
       <FigmaNotes
         leftOut={leftOut}
