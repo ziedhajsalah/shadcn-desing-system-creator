@@ -6,9 +6,9 @@ import {
   resetRules,
   resetTokens,
 } from "@/domain/edit-design"
+import type { FoundPart } from "@/domain/find-part"
 import { ActionButton } from "@/editor/controls/action-button"
 import { ComponentPanel } from "@/editor/rules/component-panel"
-import type { FoundPart } from "@/domain/find-part"
 import { findSelectedPart } from "@/editor/rules/selected-part"
 import {
   useDesign,

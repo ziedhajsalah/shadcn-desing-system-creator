@@ -16,7 +16,7 @@ const design: DesignSystem = {
     shared: {
       radius: "1.25rem",
       spacing: "0.3125rem",
-      "shadow-md": "4px 4px 0 0 rgb(255 0 0)",
+      "shadow-md": "4px 4px 0 0 oklch(0.6 0.2 30)",
     },
     light: { primary: "oklch(0.6 0.2 30)" },
     dark: { primary: "oklch(0.8 0.1 200)" },
@@ -96,7 +96,10 @@ test("leaves a project that builds and shows the edits", async ({
   await expect(button).toHaveCSS("border-radius", "20px")
 
   const card = page.locator("[data-slot=card]")
-  await expect(card).toHaveCSS("box-shadow", /rgb\(255, 0, 0\) 4px 4px 0px 0px/)
+  await expect(card).toHaveCSS(
+    "box-shadow",
+    /oklch\(0\.6 0\.2 30\) 4px 4px 0px 0px/
+  )
 
   await page.locator("html").evaluate((html) => html.classList.add("dark"))
   await expect(button).toHaveCSS("background-color", "oklch(0.8 0.1 200)")

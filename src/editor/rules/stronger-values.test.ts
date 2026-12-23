@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest"
 import { currentCatalog } from "@/catalog"
 import type { RuleId } from "@/domain/catalog"
+import { findPart } from "@/domain/find-part"
 import { backgroundColor } from "@/properties/background-color"
 import { fontSize } from "@/properties/font-size"
 import { gap } from "@/properties/gap"
@@ -11,7 +12,6 @@ import { ringColor } from "@/properties/ring-color"
 import { statesOf } from "@/properties/states"
 import { TEST_RULES } from "@/properties/test-rules"
 import { elementRulesOf } from "./element-rules"
-import { findPart } from "@/domain/find-part"
 import { describeStrongerValues } from "./stronger-values"
 
 const [usual, ...others] = statesOf("cn-button")

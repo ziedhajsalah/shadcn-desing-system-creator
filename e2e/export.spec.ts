@@ -1,7 +1,12 @@
 import { expect, test } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
-import { openEditor, openEditorAt, openOtherClasses } from "./support/editor"
+import {
+  openEditor,
+  openEditorAt,
+  openOtherClasses,
+  payloadOf,
+} from "./support/editor"
 import { copyFrom, openExport } from "./support/export"
 import { findFont, withFonts } from "./support/fonts"
 
@@ -16,7 +21,7 @@ test("the install command installs the edited design", async ({
   await context.grantPermissions(["clipboard-read", "clipboard-write"])
   const { selectPart } = await openEditorAt(page, "Radius and spacing", {
     ...unedited,
-    tokens: { shared: {}, light: {}, dark: { primary: "#ff0000" } },
+    tokens: { shared: {}, light: {}, dark: { primary: "oklch(0.6 0.2 30)" } },
   })
   await page.getByRole("slider", { name: "Radius" }).press("ArrowRight")
   await selectPart("Button", "Size lg")
@@ -31,7 +36,10 @@ test("the install command installs the edited design", async ({
   // What shadcn's CLI gets when someone runs the command.
   const item = await (await request.get(link)).json()
   expect(item).toMatchObject({
-    cssVars: { light: { radius: "0.6875rem" }, dark: { primary: "#ff0000" } },
+    cssVars: {
+      light: { radius: "0.6875rem" },
+      dark: { primary: "oklch(0.6 0.2 30)" },
+    },
     files: expect.arrayContaining([
       expect.objectContaining({
         path: "registry/ui/button.tsx",
@@ -109,8 +117,8 @@ test("one click copies the CSS of the edited theme", async ({
   await openEditorAt(page, "Radius and spacing", {
     ...unedited,
     tokens: {
-      shared: { "shadow-md": "4px 4px 0 0 rgb(255 0 0)" },
-      light: { primary: "#ff0000" },
+      shared: { "shadow-md": "4px 4px 0 0 oklch(0.6 0.2 30)" },
+      light: { primary: "oklch(0.6 0.2 30)" },
       dark: {},
     },
   })
@@ -120,12 +128,12 @@ test("one click copies the CSS of the edited theme", async ({
 
   await expect(dialog.getByRole("status")).toHaveText("Copied.")
   expect(css).toMatch(
-    /:root {[^}]*--primary: #ff0000;[^}]*--radius: 0.6875rem;/
+    /:root {[^}]*--primary: oklch\(0\.6 0\.2 30\);[^}]*--radius: 0.6875rem;/
   )
-  // Not #ff0000 here too: the design only changes light.
+  // Not the same here: the design only changes light.
   expect(css).toMatch(/\.dark {[^}]*--primary: oklch\(0\.922 0 0\);/)
   expect(css).toMatch(
-    /@theme inline {[^}]*--shadow-md: 4px 4px 0 0 rgb\(255 0 0\);/
+    /@theme inline {[^}]*--shadow-md: 4px 4px 0 0 oklch\(0\.6 0\.2 30\);/
   )
   // The fonts are those of a new project, so there is nothing to do for them.
   expect(css).not.toContain("--font-")
@@ -228,16 +236,23 @@ test("the install command says that fonts are not included", async ({
   await expect(dialog.getByRole("tab", { name: "CSS" })).toBeFocused()
 })
 
-// Until M3-02 checks what a link contains, a value can be any text.
-test("the CSS is shown as text only", async ({ page }) => {
-  const value = "red; } </textarea><img src=x onerror=alert(1)>"
-  await openEditor(page, {
+test("a link with more than a colour in a colour is refused", async ({
+  page,
+  request,
+}) => {
+  const value = "red; } </p><img src=x onerror=alert(1)>"
+  const payload = payloadOf({
     ...unedited,
     tokens: { shared: {}, light: { "chart-1": value }, dark: {} },
   })
-  const dialog = await openExport(page, "CSS")
+  const reason = `The light theme variable "chart-1" cannot be "${value}".`
 
-  const css = await dialog.getByLabel("Add the theme").inputValue()
-  expect(css).toContain(value)
-  await expect(dialog.locator("img")).toHaveCount(0)
+  // The page quotes it, as text only.
+  await page.goto(`/editor#${payload}`)
+  await expect(page.getByText(reason)).toBeVisible()
+  await expect(page.locator("img")).toHaveCount(0)
+
+  const item = await request.get(`/r/${payload}`)
+  expect(item.status()).toBe(404)
+  expect((await item.json()).message).toContain(reason)
 })

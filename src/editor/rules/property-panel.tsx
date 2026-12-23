@@ -1,5 +1,6 @@
 import { useId } from "react"
 import type { ReactNode } from "react"
+import type { FoundPart } from "@/domain/find-part"
 import { useDesign, useDesignStore } from "@/editor/state/editor-context"
 import { isOffered } from "@/properties/offered-properties"
 import { PROPERTIES, PROPERTY_GROUPS } from "@/properties/property-groups"
@@ -8,7 +9,6 @@ import { statesOf } from "@/properties/states"
 import type { PartState } from "@/properties/states"
 import { classesOf, startingClassesOf } from "./class-lists"
 import { elementRulesOf } from "./element-rules"
-import type { FoundPart } from "@/domain/find-part"
 import { PropertyRow } from "./property-row"
 
 interface PropertyPanelProps extends FoundPart {

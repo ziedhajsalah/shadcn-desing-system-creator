@@ -166,38 +166,28 @@ test("a font can be chosen with the keyboard", async ({ page }) => {
   await expect(body).toBeFocused()
 })
 
-test("a font that is not in the list is shown and kept", async ({ page }) => {
-  const other =
-    "'Comic Neue', 'Comic Sans MS', 'Chalkboard SE', 'Comic Relief', cursive"
-  await openFonts(
-    page,
-    withFonts({ "font-sans": other, "font-mono": findFont("inter").value })
-  )
-  const body = selectFor(page, "Body")
-  const notListed = /This font is not in the list/
-  await expect(chosen(page, "Body")).toHaveText(other)
-  await expect(body).toHaveAccessibleDescription(notListed)
-  // It is longer than the panel is wide.
-  const { width } = page.viewportSize() ?? { width: 0 }
-  const box = await body.boundingBox()
-  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThan(width)
+test("a font that the control does not offer is shown and kept", async ({
+  page,
+}) => {
   // The catalog has it, only not for code.
-  await expect(chosen(page, "Code")).toHaveText("Inter")
-  await expect(selectFor(page, "Code")).not.toHaveAccessibleDescription(
-    notListed
-  )
-
-  await body.click()
-  await expect(page.getByRole("option", { selected: true })).toHaveText(other)
-  await closeList(page)
-  await expect(chosen(page, "Body")).toHaveText(other)
+  const inter = findFont("inter").value
+  await openFonts(page, withFonts({ "font-mono": inter }))
+  const code = selectFor(page, "Code")
   const undo = page.getByRole("button", { name: "Undo" })
+  await expect(chosen(page, "Code")).toHaveText("Inter")
+
+  await code.click()
+  await expect(
+    page.getByRole("group", { name: "From this design" })
+  ).toHaveText(/Inter$/)
+  await expect(page.getByRole("option", { selected: true })).toHaveText("Inter")
+  await closeList(page)
+  await expect(chosen(page, "Code")).toHaveText("Inter")
   await expect(undo).toHaveAttribute("aria-disabled", "true")
 
-  await choose(page, "Body", "Lora")
-  await expect(body).not.toHaveAccessibleDescription(notListed)
+  await choose(page, "Code", "JetBrains Mono")
   await undo.click()
-  await expect(chosen(page, "Body")).toHaveText(other)
+  await expect(chosen(page, "Code")).toHaveText("Inter")
 })
 
 test("says so when a font does not load", async ({ page }) => {

@@ -272,20 +272,3 @@ test("says where a size is used, from the rules of the design", async ({
   await size("xl").click()
   await expect(page.getByText("Used by Button (Size lg).")).toBeVisible()
 })
-
-test("a value that is not a list of shadows is kept", async ({ page }) => {
-  const { css, slider, undo } = await openShadows(page, {
-    ...withShadows,
-    tokens: { shared: { "shadow-sm": "var(--x)" }, light: {}, dark: {} },
-  })
-  await expect(css).toHaveValue("var(--x)")
-  await expect(slider("Blur")).toHaveCount(0)
-  await css.focus()
-  await css.blur()
-  await expect(undo).toHaveAttribute("aria-disabled", "true")
-
-  await page.getByRole("button", { name: "Reset shadow-sm" }).click()
-  await expect(css).toHaveValue(NOVA_SM)
-  await expect(css).toBeFocused()
-  await expect(slider("Blur")).toBeVisible()
-})

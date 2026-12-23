@@ -12,3 +12,15 @@ export function useSettled<T>(value: T, pause: number): T {
   }, [value, pause])
   return settled
 }
+
+/** In milliseconds: longer than between two keys, for most people. */
+const TYPING_PAUSE = 400
+
+/**
+ * A problem with what someone types, once it has not changed for a moment. While
+ * they type a class name, nearly every letter on the way is a problem of its own.
+ */
+export function useSettledProblem<T>(problem: T | null): T | null {
+  const settled = useSettled(problem, problem ? TYPING_PAUSE : 0)
+  return problem && settled
+}

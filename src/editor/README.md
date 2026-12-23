@@ -64,7 +64,7 @@ export const shadows: ThemeSection = {
 - `property-notes.ts` has short notes for things in a class list that would surprise someone. To add one, add an entry. With `goTo`, it gets a link to another part.
 - `stronger-values.ts` says which variants or sizes have a value of their own, because the value of the base does not show there.
 - A padding that follows the spacing of the card shows that spacing. `use-card-spacing.ts` looks it up.
-- `OtherClassesField` has the classes that no control shows. It opens by itself when one of them does not work.
+- `OtherClassesField` has the classes that no control shows. It opens by itself when one of them does not work. A class that a design cannot contain (`domain/classes/findClassProblem`) stays in the field with the reason, and never gets into the design: a design with it could not be opened or installed again.
 
 A new property appears by itself. A new `kind` needs a control: add a file in `rules/controls/`, and a line in `rules/controls/property-controls.ts`. A control gets the props in `property-control.ts` and returns a `MainLine`, with a `SubLine` for each further part of the value. `NumberLine` and `ChoiceSelect` do most of the work.
 

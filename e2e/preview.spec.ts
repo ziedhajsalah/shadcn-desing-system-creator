@@ -10,6 +10,7 @@ import {
   openOtherClasses,
   panelField,
 } from "./support/editor"
+import { findFont } from "./support/fonts"
 
 const unedited = createDesign(currentCatalog, "nova", "Test")
 
@@ -19,14 +20,14 @@ test.describe("isolation", () => {
       ...unedited,
       tokens: {
         shared: { radius: "0rem", spacing: "1rem" },
-        light: { background: "#00ff00", border: "#ff0000" },
+        light: { background: "oklch(0.9 0.2 145)" },
         dark: {},
       },
     })
     const reset = page.getByRole("button", { name: "Reset light and dark" })
 
     const outline = sample("button/outline/default")
-    await expect(outline).toHaveCSS("background-color", "rgb(0, 255, 0)")
+    await expect(outline).toHaveCSS("background-color", "oklch(0.9 0.2 145)")
     await expect(outline).toHaveCSS("border-radius", "0px")
     await expect(outline).toHaveCSS("height", "128px")
 
@@ -87,12 +88,13 @@ test.describe("isolation", () => {
 test.describe("a variable change", () => {
   test("shows at once, without a compile", async ({ page }) => {
     const compiles = await countCompiles(page)
+    const primary = "oklch(0.6 0.2 30)"
     const { sample } = await openEditorAt(page, "Radius and spacing", {
       ...unedited,
-      tokens: { shared: {}, light: { primary: "#ff0000" }, dark: {} },
+      tokens: { shared: {}, light: { primary }, dark: {} },
     })
     const button = sample("button/default/default")
-    await expect(button).toHaveCSS("background-color", "rgb(255, 0, 0)")
+    await expect(button).toHaveCSS("background-color", primary)
     const compilesBefore = await compiles()
 
     const radius = await page.evaluate(async () => {
@@ -126,22 +128,27 @@ test.describe("a variable change", () => {
   })
 
   test("works for every kind of variable, also shadows", async ({ page }) => {
+    const { value: sans } = findFont("lora")
+    const { value: mono } = findFont("jetbrains-mono")
+    const { value: heading } = findFont("inter")
+    const light = "oklch(0.4 0.2 265)"
+    const dark = "oklch(0.9 0.2 110)"
     const { sample, setColorScheme } = await openEditor(page, {
       ...unedited,
       tokens: {
         shared: {
           radius: "1rem",
           spacing: "5px",
-          "font-sans": "Georgia, serif",
-          "font-mono": "Courier, monospace",
-          "font-heading": "Verdana, sans-serif",
-          "shadow-sm": "0 0 1px 0 rgb(1 1 1)",
-          "shadow-md": "0 0 2px 0 rgb(2 2 2)",
-          "shadow-lg": "0 0 3px 0 rgb(3 3 3)",
-          "shadow-xl": "0 0 4px 0 rgb(4 4 4)",
+          "font-sans": sans,
+          "font-mono": mono,
+          "font-heading": heading,
+          "shadow-sm": "0 0 1px 0 oklch(0.1 0 0)",
+          "shadow-md": "0 0 2px 0 oklch(0.2 0 0)",
+          "shadow-lg": "0 0 3px 0 oklch(0.3 0 0)",
+          "shadow-xl": "0 0 4px 0 oklch(0.4 0 0)",
         },
-        light: { primary: "#0000ff" },
-        dark: { primary: "#ffff00" },
+        light: { primary: light },
+        dark: { primary: dark },
       },
       rules: {
         "cn-button-size-xs": "shadow-sm",
@@ -154,16 +161,18 @@ test.describe("a variable change", () => {
     const base = sample("button/default/default")
     await expect(base).toHaveCSS("border-radius", "16px")
     await expect(base).toHaveCSS("height", "40px")
-    await expect(base).toHaveCSS("font-family", "Georgia, serif")
-    await expect(base).toHaveCSS("background-color", "rgb(0, 0, 255)")
-    await expect(sample("button/default/sm")).toHaveCSS(
-      "font-family",
-      "Courier, monospace"
-    )
-    await expect(sample("button/default/lg")).toHaveCSS(
-      "font-family",
-      "Verdana, sans-serif"
-    )
+    await expect(base).toHaveCSS("background-color", light)
+    for (const [size, font] of [
+      ["default", sans],
+      ["sm", mono],
+      ["lg", heading],
+    ] as const) {
+      await expect(sample(`button/default/${size}`)).toHaveCSS(
+        "font-family",
+        // As browsers write it.
+        font.replaceAll("'", `"`)
+      )
+    }
     for (const [size, px] of [
       ["xs", 1],
       ["sm", 2],
@@ -172,12 +181,12 @@ test.describe("a variable change", () => {
     ] as const) {
       await expect(sample(`button/default/${size}`)).toHaveCSS(
         "box-shadow",
-        new RegExp(`rgb\\(${px}, ${px}, ${px}\\) 0px 0px ${px}px 0px$`)
+        new RegExp(`oklch\\(0\\.${px} 0 0\\) 0px 0px ${px}px 0px$`)
       )
     }
 
     await setColorScheme("dark")
-    await expect(base).toHaveCSS("background-color", "rgb(255, 255, 0)")
+    await expect(base).toHaveCSS("background-color", dark)
   })
 })
 
@@ -367,25 +376,13 @@ test.describe("a class that does not work", () => {
       page.getByRole("button", { name: "Reset all parts" })
     ).toBeFocused()
   })
-
-  test("cannot write CSS of its own", async ({ page }) => {
-    const { preview, select } = await openEditor(page)
-    await select("Button")
-    await (
-      await openOtherClasses(page)
-    ).fill("h-8; } body { display: none } .x { color: red")
-
-    await expect(page.getByRole("alert")).toContainText(
-      `Button, Base: "h-8;" is not a complete class.`
-    )
-    await expect(preview.locator("body")).toHaveCSS("display", "block")
-  })
 })
 
 test("a preview that reloads shows the design again", async ({ page }) => {
+  const primary = "oklch(0.9 0.15 195)"
   const design: DesignSystem = {
     ...unedited,
-    tokens: { shared: {}, light: {}, dark: { primary: "#00ffff" } },
+    tokens: { shared: {}, light: {}, dark: { primary } },
     rules: { "cn-button-size-default": "h-14" },
   }
   const { preview, sample, setColorScheme } = await openEditor(page, design)
@@ -398,5 +395,5 @@ test("a preview that reloads shows the design again", async ({ page }) => {
   await expect(preview.locator("#before-reload")).toHaveCount(0)
   const button = sample("button/default/default")
   await expect(button).toHaveCSS("height", "56px")
-  await expect(button).toHaveCSS("background-color", "rgb(0, 255, 255)")
+  await expect(button).toHaveCSS("background-color", primary)
 })

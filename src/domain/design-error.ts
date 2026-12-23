@@ -24,8 +24,19 @@ export interface DesignError {
 
 const MAX_QUOTED_LENGTH = 60
 
-/** Rejected input can be huge or hold line breaks. Keep messages to one line. */
+/** Such as a sign that shows the rest of a message backwards. */
+const INVISIBLE = /[\p{C}\p{Zl}\p{Zp}]/gu
+
+/**
+ * Rejected input can be huge, or hold line breaks and signs that change how the
+ * text around them looks, also in the terminal of someone who installs a design.
+ * This keeps messages to one line that shows what is there.
+ */
 export function quote(text: string): string {
   const isLong = text.length > MAX_QUOTED_LENGTH
-  return JSON.stringify(isLong ? `${text.slice(0, MAX_QUOTED_LENGTH)}…` : text)
+  const start = isLong ? `${text.slice(0, MAX_QUOTED_LENGTH)}…` : text
+  return JSON.stringify(start).replace(
+    INVISIBLE,
+    (sign) => `\\u{${sign.codePointAt(0)?.toString(16)}}`
+  )
 }

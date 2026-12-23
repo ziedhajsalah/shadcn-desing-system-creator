@@ -120,9 +120,10 @@ test.describe("popups", () => {
   test("show the edited design in dark, inside the iframe", async ({
     page,
   }) => {
+    const popover = "oklch(0.24 0.04 250)"
     const preview = await openExample(page, "dashboard", {
       ...unedited,
-      tokens: { shared: {}, light: {}, dark: { popover: "#102030" } },
+      tokens: { shared: {}, light: {}, dark: { popover } },
       rules: {
         "cn-dialog-content": "bg-popover rounded-[7px] max-w-sm",
         "cn-select-content": "bg-popover rounded-[9px]",
@@ -132,14 +133,14 @@ test.describe("popups", () => {
 
     await preview.getByRole("button", { name: "New order" }).click()
     const dialog = preview.getByRole("dialog", { name: "New order" })
-    await expect(dialog).toHaveCSS("background-color", "rgb(16, 32, 48)")
+    await expect(dialog).toHaveCSS("background-color", popover)
     await expect(dialog).toHaveCSS("border-radius", "7px")
     await expect(dialog.getByLabel("Customer")).toBeFocused()
     await expectInside(dialog, page.locator("iframe"))
 
     await dialog.getByRole("combobox", { name: "Delivery" }).click()
     const list = preview.locator(`[data-slot="select-content"]`)
-    await expect(list).toHaveCSS("background-color", "rgb(16, 32, 48)")
+    await expect(list).toHaveCSS("background-color", popover)
     await expect(list).toHaveCSS("border-radius", "9px")
     await expectInside(list, page.locator("iframe"))
 

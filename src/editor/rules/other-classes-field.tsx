@@ -8,6 +8,7 @@ import {
 import { Textarea } from "@/components/ui/textarea"
 import type { RuleId } from "@/domain/catalog"
 import { useCompileProblem } from "@/editor/preview/compiled-design"
+import { useSettledProblem } from "@/editor/state/use-settled"
 import { splitClassList } from "@/properties/class-list"
 import { useOtherClasses } from "./use-other-classes"
 
@@ -20,6 +21,7 @@ export function OtherClassesField({ ruleId }: { readonly ruleId: RuleId }) {
   const compileProblem = useCompileProblem()
   const problem =
     compileProblem?.ruleId === ruleId ? compileProblem.message : null
+  const refusal = useSettledProblem(others.refusal)
   const count = splitClassList(others.text).length
 
   const [isOpen, setOpen] = useState(problem !== null)
@@ -46,8 +48,12 @@ export function OtherClassesField({ ruleId }: { readonly ruleId: RuleId }) {
           <Textarea
             id={id}
             aria-labelledby={`${id}-label`}
-            aria-describedby={`${id}-description`}
-            aria-invalid={problem !== null}
+            aria-describedby={
+              refusal === null
+                ? `${id}-description`
+                : `${id}-refusal ${id}-description`
+            }
+            aria-invalid={problem !== null || refusal !== null}
             className="min-h-24 font-mono text-xs/relaxed md:text-xs/relaxed"
             spellCheck={false}
             autoCapitalize="off"
@@ -56,6 +62,16 @@ export function OtherClassesField({ ruleId }: { readonly ruleId: RuleId }) {
             onChange={(event) => others.type(event.target.value)}
             onBlur={others.finish}
           />
+          {refusal !== null && (
+            // Not a <p>: the accordion puts a large space after those.
+            <div
+              id={`${id}-refusal`}
+              role="alert"
+              className="text-xs wrap-anywhere text-destructive"
+            >
+              {refusal} This class is not in the design.
+            </div>
+          )}
           <p
             id={`${id}-description`}
             className="text-xs wrap-anywhere text-muted-foreground"

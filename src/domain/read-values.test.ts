@@ -156,6 +156,14 @@ describe("a design is refused for", () => {
     })
   })
 
+  it("an invisible character, and shows it", () => {
+    expect(
+      errorOf(withRule("cn-card", "h-8\u202e\u009b31m\u2028")).message
+    ).toBe(
+      String.raw`Card, Card: "h-8\u{202e}\u{9b}31m" has an invisible character in it, which a class cannot have.`
+    )
+  })
+
   it("a name, and quotes it", () => {
     expect(errorOf({ name: `"Acme"` })).toEqual({
       code: "invalid-value",

@@ -11,7 +11,7 @@ import {
   panelField,
 } from "./support/editor"
 import { watchRenders } from "./support/rendered-components"
-import { storedTexts } from "./support/saved-designs"
+import { reload, storedTexts } from "./support/saved-designs"
 
 const unedited = createDesign(currentCatalog, "nova", "Test")
 
@@ -528,6 +528,64 @@ test.describe("other classes", () => {
     await others.fill("italic")
     await expect(others).toHaveAttribute("aria-invalid", "false")
     await expect(button).toHaveCSS("font-style", "italic")
+  })
+})
+
+test.describe("a class that a design cannot contain", () => {
+  const URL_PROBLEM =
+    /"bg-\[url\(\/a\.png\)\]" uses "url\(\)"\. .+ This class is not in the design\./
+
+  test("stays in the field, and out of the design", async ({ page }) => {
+    const { sample, selectPart } = await openEditor(page)
+    const button = sample("button/default/lg")
+    await selectPart("Button", "Size lg")
+    const others = await openOtherClasses(page)
+
+    await others.fill("bg-[url(/a.png)] italic")
+    await expect(page.getByRole("alert").filter({ hasText: "url" })).toHaveText(
+      URL_PROBLEM
+    )
+    await expect(others).toHaveAttribute("aria-invalid", "true")
+    await expect(others).toHaveAccessibleDescription(URL_PROBLEM)
+    await expect(button).toHaveCSS("font-style", "italic")
+    await expect(button).toHaveCSS("background-image", "none")
+
+    // Still there when the person goes on with something else.
+    await type(panelField(page, "Height in pixels"), "56")
+    await expect(button).toHaveCSS("height", "56px")
+    await expect(others).toHaveValue("italic bg-[url(/a.png)]")
+    await expect(others).toHaveAttribute("aria-invalid", "true")
+
+    // What is stored can be opened again.
+    await reload(page)
+    await selectPart("Button", "Size lg")
+    await expect(await openOtherClasses(page)).toHaveValue("italic")
+  })
+
+  test("is no problem once it is complete", async ({ page }) => {
+    const { sample, selectPart } = await openEditor(page)
+    const button = sample("button/default/lg")
+    await selectPart("Button", "Size lg")
+    const others = await openOtherClasses(page)
+
+    await others.fill("w-[calc(100px+20px")
+    await expect(others).toHaveAccessibleDescription(/is not a complete class/)
+    await others.pressSequentially(")]")
+    await expect(others).toHaveAttribute("aria-invalid", "false")
+    await expect(others).toHaveValue("w-[calc(100px+20px)]")
+    await expect(button).toHaveCSS("width", "120px")
+  })
+
+  test("cannot write CSS of its own", async ({ page }) => {
+    const { preview, select } = await openEditor(page)
+    await select("Button")
+    const others = await openOtherClasses(page)
+    await others.fill("h-8; } body { display: none } .x { color: red")
+
+    await expect(others).toHaveAccessibleDescription(
+      /^"h-8;" has ";" in it, which a class cannot have\./
+    )
+    await expect(preview.locator("body")).toHaveCSS("display", "block")
   })
 })
 

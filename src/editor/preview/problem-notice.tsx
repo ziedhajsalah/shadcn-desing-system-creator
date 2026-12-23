@@ -1,11 +1,10 @@
 import { TriangleAlertIcon } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { useGoToPart } from "@/editor/layout/use-go-to-part"
 import { findPart, nameOf } from "@/domain/find-part"
+import { useGoToPart } from "@/editor/layout/use-go-to-part"
 import { findSelectedPart } from "@/editor/rules/selected-part"
 import { useDesignStore, useView } from "@/editor/state/editor-context"
-import { useSettled } from "@/editor/state/use-settled"
-import type { CompileProblem } from "@/preview/preview-compiler"
+import { useSettledProblem } from "@/editor/state/use-settled"
 import { useCompileProblem } from "./compiled-design"
 
 /**
@@ -16,7 +15,7 @@ import { useCompileProblem } from "./compiled-design"
 export function ProblemNotice() {
   const { catalog } = useDesignStore()
   const goToPart = useGoToPart()
-  const problem = useSettledProblem()
+  const problem = useSettledProblem(useCompileProblem())
   const found = problem && findPart(catalog, problem.ruleId)
   const isSelected = useView(
     ({ selection }) =>
@@ -48,17 +47,4 @@ export function ProblemNotice() {
       )}
     </div>
   )
-}
-
-/** In milliseconds: longer than between two keys, for most people. */
-const TYPING_PAUSE = 400
-
-/**
- * The problem, once it has not changed for a moment. While someone types a class
- * name, nearly every letter on the way is a problem of its own.
- */
-function useSettledProblem(): CompileProblem | null {
-  const problem = useCompileProblem()
-  const settled = useSettled(problem, problem ? TYPING_PAUSE : 0)
-  return problem && settled
 }

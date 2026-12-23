@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { currentCatalog } from "@/catalog"
 import type { RuleId } from "@/domain/catalog"
-import { elementRulesOf } from "./element-rules"
 import { findPart } from "@/domain/find-part"
+import { elementRulesOf } from "./element-rules"
 
 function rulesOf(ruleId: RuleId) {
   const { component, part } = findPart(currentCatalog, ruleId)!

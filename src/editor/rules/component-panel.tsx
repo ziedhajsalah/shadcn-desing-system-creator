@@ -2,6 +2,7 @@ import { useId } from "react"
 import type { ReactNode } from "react"
 import { Label } from "@/components/ui/label"
 import type { StateId } from "@/domain/catalog"
+import type { FoundPart } from "@/domain/find-part"
 import { ColorSchemeSwitch } from "@/editor/controls/color-scheme-switch"
 import {
   useDesign,
@@ -12,7 +13,6 @@ import {
 import { PROPERTIES } from "@/properties/property-groups"
 import { hasDarkValue, statesOf } from "@/properties/states"
 import { classesOf } from "./class-lists"
-import type { FoundPart } from "@/domain/find-part"
 import { OtherClassesField } from "./other-classes-field"
 import { PartSelect } from "./part-select"
 import { PropertyPanel } from "./property-panel"

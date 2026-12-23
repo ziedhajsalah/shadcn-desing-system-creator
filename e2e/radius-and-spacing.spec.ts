@@ -84,7 +84,7 @@ test("a value from outside the range is shown and kept", async ({ page }) => {
   const { sample } = await openEditorAt(page, "Radius and spacing", {
     ...unedited,
     tokens: {
-      shared: { radius: "calc(1rem + 2px)", spacing: "0.5rem" },
+      shared: { radius: "2.5rem", spacing: "0.5rem" },
       light: {},
       dark: {},
     },
@@ -93,14 +93,13 @@ test("a value from outside the range is shown and kept", async ({ page }) => {
   const radius = page.getByRole("textbox", { name: "Radius" })
   const spacing = page.getByRole("textbox", { name: "Spacing" })
 
-  await expect(page.getByText("calc(1rem + 2px)")).toBeVisible()
-  await expect(radius).toHaveValue("")
+  await expect(radius).toHaveValue("40")
   await expect(spacing).toHaveValue("8")
   for (const field of [radius, spacing]) {
     await field.focus()
     await field.blur()
   }
-  await expect(button).toHaveCSS("border-radius", "18px")
+  await expect(button).toHaveCSS("border-radius", "40px")
   await expect(button).toHaveCSS("height", "64px")
   await expect(page.getByRole("button", { name: "Undo" })).toHaveAttribute(
     "aria-disabled",

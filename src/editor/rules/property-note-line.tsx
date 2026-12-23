@@ -1,8 +1,8 @@
 import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
+import { findPart } from "@/domain/find-part"
 import { useGoToPart } from "@/editor/layout/use-go-to-part"
 import { useDesignStore } from "@/editor/state/editor-context"
-import { findPart } from "@/domain/find-part"
 import type { PropertyNote } from "./property-notes"
 
 interface PropertyNoteLineProps {
