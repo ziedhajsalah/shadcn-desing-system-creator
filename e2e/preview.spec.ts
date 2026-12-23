@@ -225,8 +225,8 @@ test.describe("a rule change", () => {
     await expect(button).toHaveCSS("animation-name", "enter")
   })
 
-  test("does not beat a utility class", async ({ page }) => {
-    // Button has the utilities inline-flex and whitespace-nowrap.
+  test("does not beat the component's own classes", async ({ page }) => {
+    // Button has inline-flex and whitespace-nowrap beside its base rule.
     const { sample } = await openEditor(page, {
       ...unedited,
       rules: { "cn-button": "block whitespace-pre underline" },
@@ -236,6 +236,29 @@ test.describe("a rule change", () => {
     await expect(button).toHaveCSS("text-decoration-line", "underline")
     await expect(button).toHaveCSS("display", "inline-flex")
     await expect(button).toHaveCSS("white-space", "nowrap")
+  })
+
+  // Button has justify-center and transition-all beside its base rule. Classes
+  // of a size or a variant come after those in the same list.
+  test("beats the component's own classes from a later rule", async ({
+    page,
+  }) => {
+    const { sample, selectPart } = await openEditor(page)
+    const large = sample("button/ghost/lg")
+    await expect(large).toHaveCSS("justify-content", "center")
+
+    await selectPart("Button", "Size lg")
+    await page.getByLabel("Classes").fill("h-14 w-60 justify-start")
+    await expect(large).toHaveCSS("height", "56px")
+    await expect(large).not.toHaveCSS("justify-content", "center")
+
+    await selectPart("Button", "Variant ghost")
+    await page.getByLabel("Classes").fill("transition-colors")
+    await expect(large).not.toHaveCSS("transition-property", "all")
+    await expect(sample("button/ghost/default")).toHaveCSS(
+      "justify-content",
+      "center"
+    )
   })
 
   test("shows at once, although buttons have transitions", async ({ page }) => {

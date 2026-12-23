@@ -9,7 +9,8 @@ import { Input } from "@/catalog/2026-12/preview/input"
 import { Select, SelectTrigger } from "@/catalog/2026-12/preview/select"
 import { Tabs, TabsList, TabsTrigger } from "@/catalog/2026-12/preview/tabs"
 import type { RuleId, StateId } from "@/domain/catalog"
-import { loadModifierOrder } from "@/preview/compiler/modifier-order"
+import { compileCss } from "@/preview/compiler/compile-css"
+import { findPlace } from "@/preview/compiler/test-css"
 import { splitClassList } from "./class-list"
 import { parseClassName } from "./class-name"
 import { height } from "./height"
@@ -175,26 +176,43 @@ describe("the modifier of a state", () => {
   })
 
   it("lets a new value win over the usual look", async () => {
-    const groupByModifiers = await loadModifierOrder()
-
-    for (const { ruleId, classes } of TEST_RULES) {
+    const pairs = TEST_RULES.flatMap(({ ruleId, classes }) => {
       const names = splitClassList(classes)
       const [usual, ...states] = statesOf(ruleId)
 
-      for (const property of PROPERTIES) {
+      return PROPERTIES.flatMap((property) => {
         const [place = -1] = usual ? property.findShown(classes, usual) : []
         const className = names[place]
-        if (className === undefined) continue
+        if (className === undefined) return []
         const custom = parseClassName(className).utility
 
-        for (const state of states) {
-          if (property.read(classes, state) !== null) continue
-          const written = property.write(classes, state, { custom })
-          const added = splitClassList(written).slice(names.length)
-          const strongest = groupByModifiers([className, ...added]).at(-1)
+        return states
+          .filter((state) => property.read(classes, state) === null)
+          .map((state) => {
+            const written = property.write(classes, state, { custom })
+            const added = splitClassList(written).slice(names.length)
+            return { className, added }
+          })
+      })
+    })
+    expect(pairs.length).toBeGreaterThan(100)
 
-          expect(strongest).toEqual(new Set(added))
-        }
+    const everyClass = pairs.flatMap(({ className, added }) => [
+      className,
+      ...added,
+    ])
+    const result = await compileCss({
+      tokens: {},
+      rules: { "cn-button": everyClass.join(" ") },
+    })
+    const css = result.ok ? result.value.css : ""
+
+    for (const { className, added } of pairs) {
+      const usualPlace = findPlace(css, className)
+      expect(usualPlace, className).toBeGreaterThan(-1)
+      // Of two that apply, the one that is later in the CSS wins.
+      for (const name of added) {
+        expect(findPlace(css, name), name).toBeGreaterThan(usualPlace)
       }
     }
   })

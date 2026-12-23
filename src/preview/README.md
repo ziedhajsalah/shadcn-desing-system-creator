@@ -1,7 +1,7 @@
 The page inside the preview iframe, and the web worker that compiles its CSS.
 May depend on `domain`, `catalog` and `components`, not on `editor`.
 
-- `preview-compiler.ts` is the interface the editor uses: a design goes in, the CSS of its components comes out.
+- `preview-compiler.ts` is the interface the editor uses: a design goes in, the class lists of its rules and the CSS for them come out.
 - `views.ts` lists what the preview can show: the components, or an example page.
 - `protocol.ts` has the messages between the editor and the iframe.
 - `theme.css` is the theme of a shadcn project. The page and the compiler both use it.
@@ -31,14 +31,18 @@ A page cannot switch on `:hover` or `:focus`. So `compiler/show-states.ts` chang
 To add an example page, add it to `views.ts`. TypeScript then asks for the page in `preview-page.tsx`. An example page:
 
 - uses only the components from `src/catalog/<version>/preview`, plain elements and text,
-- has colours, sizes and fonts from the theme (`bg-card`, `gap-4`, `font-heading`), so that it follows the design,
-- has no `shadow-*` classes. Shadows need the compiler (see above), so on a page they would be Tailwind's own,
+- has colours, sizes and fonts from the theme (`bg-card`, `gap-4`, `shadow-md`, `font-heading`), so that it follows the design,
 - brings its own `<main>` and `<h1>`,
 - can have links and forms that do nothing: `stay-on-page.ts` stops them from leaving the page,
 - spreads `noAutofill` on text fields, so that password managers leave them alone.
 
-## Differences from an install
+## The same look as after an install
 
-An installed component has all its classes in one list, where `cn` removes the ones that a later class replaces. In the preview each rule is CSS of its own and the browser decides. `rules-to-css.ts` covers the cases where that would look different, except for a component's own layout classes: see `install-test/known-differences.ts`.
+The components look as they do after an install, because they get the same classes in the same way:
 
-Tailwind's version is pinned because `modifier-order.ts` uses a function that Tailwind calls unstable.
+- `src/catalog/live-rules.ts` gives each component the classes of its rules, and `cn` combines them with the component's own.
+- The compiler writes one stylesheet for all classes on the page: those of the rules, of the components and of the pages. So they are in Tailwind's order, as in a project. `compiler/static-classes.ts` finds those that no rule has.
+- Class lists and CSS come in one message, and the page changes both before the browser paints.
+- An element also keeps the names of its rules, such as `cn-button`, in its `class` attribute. An install removes them. No CSS uses them, and the compiler refuses a class that does.
+
+Tailwind skips a class that it does not know without an error. `compiler/known-classes.ts` finds those with a function that Tailwind calls unstable, so its version is pinned.

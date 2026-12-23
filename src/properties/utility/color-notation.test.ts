@@ -4,6 +4,7 @@ import { FIXED_COLORS } from "@/properties/color"
 import type { ColorValue } from "@/properties/color"
 import { PROPERTIES } from "@/properties/property-groups"
 import { compileCss } from "@/preview/compiler/compile-css"
+import { findDeclarations } from "@/preview/compiler/test-css"
 import { colorNotation } from "./color-notation"
 
 const primary = (opacity: number): ColorValue => ({ color: "primary", opacity })
@@ -36,10 +37,15 @@ describe("colorNotation", () => {
   })
 
   it("writes what Tailwind takes for the same colour", async () => {
+    const result = await compile(
+      SPELLINGS.flatMap(([text, , written]) => [`bg-${text}`, `bg-${written}`])
+    )
+    const css = result.ok ? result.value.css : ""
+
     for (const [text, , written] of SPELLINGS) {
-      expect(await compile([`bg-${written}`]), text).toEqual(
-        await compile([`bg-${text}`])
-      )
+      const declarations = findDeclarations(css, `bg-${text}`)
+      expect(declarations, text).not.toEqual([])
+      expect(findDeclarations(css, `bg-${written}`), text).toEqual(declarations)
     }
   })
 
@@ -82,8 +88,7 @@ describe("colorNotation", () => {
   })
 })
 
-/** Each class in a rule of its own, because `cn` keeps only one of them. */
 function compile(classes: ReadonlyArray<string>) {
-  const rules = classes.map((text, index) => [`cn-${index}`, text])
-  return compileCss({ tokens: {}, rules: Object.fromEntries(rules) })
+  const rules = { "cn-button": classes.join(" ") }
+  return compileCss({ tokens: {}, rules })
 }

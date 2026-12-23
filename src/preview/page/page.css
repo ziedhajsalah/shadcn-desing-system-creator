@@ -1,19 +1,13 @@
-/* Everything on the preview page that does not depend on the design. The theme's
-   values and the component rules are added while it runs. */
+/* What the preview page has before it knows the design. The theme's values, and
+   the CSS of all classes on the page, are added while it runs. */
 @import "../theme.css";
 @import "tailwindcss/preflight.css" layer(base);
 @import "tailwindcss/utilities.css" layer(utilities) source(none);
 @import "./fonts.css";
 
-/* The layout classes that components keep in their own source. */
-@source "../../catalog/*/preview/*.tsx";
-@source "./**/*.tsx";
-
-/* In a real project the shadcn CLI turns this name into the font-heading class
-   during the install. */
-@utility cn-font-heading {
-  @apply font-heading;
-}
+/* For the page while it loads. All other classes come from the compiler: here,
+   they would not be in the right order with those of the design. */
+@source inline("sr-only");
 
 /* The base styles shadcn adds to a project. */
 @layer base {

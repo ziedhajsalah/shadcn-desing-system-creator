@@ -1,5 +1,14 @@
-import { useEffect, useEffectEvent, useLayoutEffect, useState } from "react"
+import {
+  memo,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useState,
+} from "react"
 import type { ComponentType } from "react"
+import { flushSync } from "react-dom"
+import { RulesContext } from "@/catalog/live-rules"
+import type { StyleRules } from "@/preview/preview-compiler"
 import { connectToEditor } from "@/preview/protocol"
 import type { PreviewSelection } from "@/preview/protocol"
 import type { PreviewViewId } from "@/preview/views"
@@ -15,14 +24,17 @@ import { stayOnPage } from "./stay-on-page"
 import { useScrollPosition } from "./use-scroll-position"
 import { watchClicks } from "./watch-clicks"
 
-/** Each one brings its own landmarks and headings. */
+/**
+ * Each one brings its own landmarks and headings. With `memo`, a rule change only
+ * renders the components that use rules.
+ */
 const PAGES: Readonly<
   Record<PreviewViewId, ComponentType<{ componentId: string | null }>>
 > = {
-  component: ComponentPage,
-  dashboard: DashboardPage,
-  settings: SettingsPage,
-  "sign-in": SignInPage,
+  component: memo(ComponentPage),
+  dashboard: memo(DashboardPage),
+  settings: memo(SettingsPage),
+  "sign-in": memo(SignInPage),
 }
 
 /** The page inside the editor's iframe. It shows what the editor sends. */
@@ -32,7 +44,7 @@ export function PreviewPage() {
     componentId: null,
     ruleId: null,
   })
-  const [hasComponentCss, setHasComponentCss] = useState(false)
+  const [rules, setRules] = useState<StyleRules | null>(null)
   const { componentId } = selection
   const isOneComponent = view === "component" && hasSample(componentId)
   const shown = isOneComponent ? `component ${componentId}` : view
@@ -54,8 +66,10 @@ export function PreviewPage() {
         case "selection":
           return setSelection(message.selection)
         case "component-css":
-          surface.setComponentCss(message.css)
-          return setHasComponentCss(true)
+          // At once, so that no frame shows new CSS with old classes.
+          return surface.setComponentCss(message.css, () =>
+            flushSync(() => setRules(message.rules))
+          )
       }
     })
     const stopWatching = watchClicks(document, (element) => {
@@ -84,9 +98,13 @@ export function PreviewPage() {
   }, [selection])
 
   // Without its CSS, a component would show for a moment as plain HTML.
-  if (!hasComponentCss) return <LoadingPage />
+  if (!rules) return <LoadingPage />
   const Page = PAGES[view]
-  return <Page componentId={componentId} />
+  return (
+    <RulesContext value={rules}>
+      <Page componentId={componentId} />
+    </RulesContext>
+  )
 }
 
 function LoadingPage() {

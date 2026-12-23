@@ -38,6 +38,7 @@ describe("findClassSlots", () => {
     ["compound variants", `cva("cn-a", { compoundVariants: [] })`],
     ["a computed option", `cva("cn-a", { variants: { size: sizes } })`],
     ["a cn-* name elsewhere", `const name = "cn-a"`],
+    ["a cn-* name later in cn()", `<A className={cn("flex", "cn-a")} />`],
   ])("refuses %s and says where it is", (_, source) => {
     expect(() => slots(source)).toThrow(/^test\.tsx:1: unrecognised /)
   })

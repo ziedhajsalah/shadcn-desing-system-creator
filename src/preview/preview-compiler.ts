@@ -12,8 +12,16 @@ export interface CompileProblem {
   readonly message: string
 }
 
+/** What the preview needs to show a design. One is of no use without the other. */
+export interface ComponentCss {
+  /** The class list of each rule, for the components. */
+  readonly rules: StyleRules
+  /** The CSS of all classes on the page, in Tailwind's order. */
+  readonly css: string
+}
+
 /** The CSS of all components, or what has to be fixed first. */
-export type CompileResult = Result<string, CompileProblem>
+export type CompileResult = Result<ComponentCss, CompileProblem>
 
 /** Turns a design into the CSS that its components have in the preview. */
 export interface PreviewCompiler {

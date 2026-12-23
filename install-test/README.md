@@ -11,7 +11,7 @@ Installs a design into a real project with shadcn's CLI, the way a user does, an
   })
   ```
 
-- `preview-matches-install.spec.ts` checks that the preview shows what gets installed. It compares the computed styles of the examples on both pages, in every state, in light and dark, for each design in `designs.ts`. `known-differences.ts` lists the edits that we know look different, and why. The test fails if one of them starts to match, or if anything else differs.
+- `preview-matches-install.spec.ts` checks that the preview shows what gets installed. It compares the computed styles of the examples on both pages, in every state, in light and dark, for each design in `designs.ts`. It compares Button only. `src/export/preview-classes.test.tsx` checks without a browser that every component gets the same classes.
 - `paste-css.spec.ts` does what the CSS tab of the export dialog tells a person to do, with what its copy buttons give, and compares the result with the preview in the same way. Its design also changes fonts.
 - `compare` has the parts of that comparison. To compare another component, describe its examples, elements and states as `compare/button.ts` does, and compare it on the pages that the test has already opened. The comparison puts only those examples into its states. Leave out the ones that show a state themselves, such as `button/outline/default/hover`: the installed project does not have the CSS for that.
 

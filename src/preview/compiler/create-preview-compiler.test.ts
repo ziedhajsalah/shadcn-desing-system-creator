@@ -29,9 +29,9 @@ describe("createPreviewCompiler", () => {
   it("answers with the worker's result", async () => {
     const { compiler, answer } = setUp()
     const outcome = compiler.compile(A)
-    answer(ok("a"))
+    answer(answerWith("a"))
 
-    expect(await outcome).toEqual(ok("a"))
+    expect(await outcome).toEqual(answerWith("a"))
   })
 
   it("skips the edits between the running one and the latest", async () => {
@@ -39,14 +39,14 @@ describe("createPreviewCompiler", () => {
     const outcomes = [A, B, C].map((design) => compiler.compile(design))
     expect(compiled()).toEqual(["h-8"])
 
-    answer(ok("a"))
+    answer(answerWith("a"))
     expect(compiled()).toEqual(["h-8", "h-10"])
-    answer(ok("c"))
+    answer(answerWith("c"))
 
     expect(await Promise.all(outcomes)).toEqual([
-      ok("a"),
+      answerWith("a"),
       "superseded",
-      ok("c"),
+      answerWith("c"),
     ])
   })
 
@@ -54,20 +54,20 @@ describe("createPreviewCompiler", () => {
     const { compiler, compiled, answer } = setUp()
     const first = compiler.compile(A)
     const whileRunning = compiler.compile(withButton("h-8"))
-    answer(ok("a"))
+    answer(answerWith("a"))
     await first
     const afterwards = compiler.compile(withButton("h-8"))
 
     expect(compiled()).toEqual(["h-8"])
-    expect(await whileRunning).toEqual(ok("a"))
-    expect(await afterwards).toEqual(ok("a"))
+    expect(await whileRunning).toEqual(answerWith("a"))
+    expect(await afterwards).toEqual(answerWith("a"))
   })
 
   it("compiles again when an edit is undone", async () => {
     const { compiler, compiled, answer } = setUp()
     for (const design of [A, B, A]) {
       const outcome = compiler.compile(design)
-      answer(ok("css"))
+      answer(answerWith("css"))
       await outcome
     }
 
@@ -84,7 +84,7 @@ describe("createPreviewCompiler", () => {
     async (id, value, isNeeded) => {
       const { compiler, inputs, answer } = setUp()
       const outcome = compiler.compile(A)
-      answer(ok("css"))
+      answer(answerWith("css"))
       await outcome
       void compiler.compile({ ...A, tokens: withShared({ [id]: value }) })
 
@@ -96,13 +96,13 @@ describe("createPreviewCompiler", () => {
   it("does not compile again for a colour", async () => {
     const { compiler, inputs, answer } = setUp()
     const outcome = compiler.compile(A)
-    answer(ok("css"))
+    answer(answerWith("css"))
     await outcome
     const light = { ...tokens.light, primary: "red" }
 
     expect(
       await compiler.compile({ ...A, tokens: { ...tokens, light } })
-    ).toEqual(ok("css"))
+    ).toEqual(answerWith("css"))
     expect(inputs()).toHaveLength(1)
   })
 
@@ -116,8 +116,8 @@ describe("createPreviewCompiler", () => {
     expect(workers.map(({ isStopped }) => isStopped)).toEqual([true, false])
     expect(compiled()).toEqual(["h-8", "h-9"])
 
-    answer(ok("b"))
-    expect(await waiting).toEqual(ok("b"))
+    answer(answerWith("b"))
+    expect(await waiting).toEqual(answerWith("b"))
   })
 
   it("tries the same design again after a crash", async () => {
@@ -175,6 +175,10 @@ function setUp() {
     answer: (answer: CompileResult | "crashed") =>
       workers.at(-1)?.onAnswer(answer),
   }
+}
+
+function answerWith(css: string): CompileResult {
+  return ok({ css, rules: {} })
 }
 
 function withButton(classes: string): ResolvedDesign {

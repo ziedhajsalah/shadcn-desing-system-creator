@@ -1,0 +1,184 @@
+import { cloneElement } from "react"
+import type { ComponentType, ReactElement, ReactNode } from "react"
+import { renderToStaticMarkup } from "react-dom/server"
+import { describe, expect, it, vi } from "vitest"
+import { currentCatalog } from "@/catalog"
+import { RulesContext } from "@/catalog/live-rules"
+import { getComponentSources } from "@/catalog/sources.server"
+import type { CatalogComponent, CatalogStyle } from "@/domain/catalog"
+import { installComponents } from "./test-install.server"
+import type { ComponentFile } from "./test-install.server"
+
+/*
+ * The preview gives its components the classes of the rules while it runs. An
+ * install writes them into the files. Every element has to get the same classes
+ * either way. Then it also looks the same, with the CSS of the same Tailwind:
+ * `install-test` checks that in a real browser.
+ */
+
+type Rules = CatalogStyle["rules"]
+
+// Stands in for the parts of Base UI, which show a popup only in a browser. Each
+// is a plain element here, with the classes and the content that it is given.
+const { Part, parts } = vi.hoisted(() => {
+  const BasePart = ({
+    render,
+    className,
+    children,
+  }: {
+    readonly render?: ReactElement<{ children?: ReactNode }>
+    readonly className?: string
+    readonly children?: ReactNode
+  }) =>
+    render ? (
+      cloneElement(render, {}, children)
+    ) : (
+      <div className={className}>{children}</div>
+    )
+  return { Part: BasePart, parts: new Proxy({}, { get: () => BasePart }) }
+})
+vi.mock("@base-ui/react/button", () => ({ Button: Part }))
+vi.mock("@base-ui/react/checkbox", () => ({ Checkbox: parts }))
+vi.mock("@base-ui/react/dialog", () => ({ Dialog: parts }))
+vi.mock("@base-ui/react/input", () => ({ Input: Part }))
+vi.mock("@base-ui/react/select", () => ({ Select: parts }))
+vi.mock("@base-ui/react/tabs", () => ({ Tabs: parts }))
+
+const { components, styles, version } = currentCatalog
+const start = styles[0]?.rules ?? {}
+
+/**
+ * Each of these meets a class that a component has in its own source, or another
+ * one of these.
+ */
+const CONFLICTS = [
+  ...["justify-start", "whitespace-normal", "transition-colors", "block"],
+  ...["focus-visible:outline-solid", "disabled:pointer-events-auto"],
+  ...["overflow-x-visible", "overflow-visible", "line-clamp-2"],
+  ...["w-10", "size-9", "[height:40px]", "static", "top-3", "inset-1"],
+  ...["font-mono", "font-heading", "[&_svg]:shrink", "px-4", "pl-1", "px-2"],
+]
+
+const designs: ReadonlyArray<readonly [name: string, rules: Rules]> = [
+  ["the starting style", start],
+  ["conflicts at the end of each rule", edit((old) => [old, ...CONFLICTS])],
+  ["conflicts at the start of each rule", edit((old) => [...CONFLICTS, old])],
+  [
+    "another conflict in each rule",
+    edit((old, index) => [old, CONFLICTS[index % CONFLICTS.length] ?? ""]),
+  ],
+  ["rules without classes", edit(() => [])],
+]
+
+const previews = import.meta.glob<ComponentFile>("../catalog/*/preview/*.tsx", {
+  eager: true,
+})
+
+describe.each(designs)("with %s", async (_, rules) => {
+  const installed = await installComponents(
+    getComponentSources(version) ?? new Map(),
+    rules
+  )
+
+  it.each(components)(
+    "$label has the same classes in the preview as after an install",
+    (component) => {
+      const inPreview = renderAll(
+        previews[`../catalog/${version}/preview/${component.id}.tsx`],
+        component,
+        rules
+      )
+      const afterInstall = renderAll(installed.get(component.id), component, {})
+
+      expect(Object.keys(afterInstall).length).toBeGreaterThan(0)
+      expect(withoutNames(inPreview)).toEqual(afterInstall)
+      // The preview needs them to tell which rules an element has.
+      expect(findNames(inPreview)).toEqual(
+        expect.arrayContaining(component.parts.map(({ ruleId }) => ruleId))
+      )
+      expect(findNames(afterInstall)).toEqual([])
+    }
+  )
+})
+
+function edit(
+  change: (old: string, index: number) => ReadonlyArray<string>
+): Rules {
+  return Object.fromEntries(
+    Object.entries(start).map(([id, old], index) => [
+      id,
+      change(old, index).join(" "),
+    ])
+  )
+}
+
+type Html = Readonly<Record<string, string>>
+
+/** The HTML of everything that a component's file exports, in every variant. */
+function renderAll(
+  file: ComponentFile | undefined,
+  component: CatalogComponent,
+  rules: Rules
+): Html {
+  const variants = listOptions(component, "variant")
+  const sizes = listOptions(component, "size")
+  const examples = variants.flatMap((variant) =>
+    sizes.flatMap((size) => [
+      { variant, size },
+      { variant, size, className: "justify-end line-clamp-3 w-20 pr-3" },
+    ])
+  )
+  return Object.fromEntries(
+    Object.entries(file ?? {}).flatMap(([name, exported]) => {
+      const Component = toComponent(name, exported)
+      return examples.map((props) => [
+        `${name} ${JSON.stringify(props)}`,
+        renderToStaticMarkup(
+          <RulesContext value={rules}>
+            <Component {...props} />
+          </RulesContext>
+        ),
+      ])
+    })
+  )
+}
+
+/** The names of the variants or sizes, and `undefined` for the default. */
+function listOptions(
+  { parts: ownParts }: CatalogComponent,
+  kind: "variant" | "size"
+): Array<string | undefined> {
+  const names = ownParts
+    .filter((part) => part.kind === kind)
+    .map(({ ruleId }) => ruleId.replace(new RegExp(`^.*?-${kind}-`), ""))
+  return [undefined, ...names]
+}
+
+/** A file also exports functions such as `buttonVariants`, for other elements. */
+function toComponent(name: string, exported: unknown): ComponentType<object> {
+  if (!name.endsWith("Variants")) return exported as ComponentType<object>
+  const getClasses = exported as (props: object) => string
+  return (props) => <a className={getClasses(props)} />
+}
+
+function withoutNames(html: Html): Html {
+  return Object.fromEntries(
+    Object.entries(html).map(([key, text]) => [
+      key,
+      text.replaceAll(/class="([^"]*)"/g, (_, classes: string) => {
+        const names = classes.split(" ").filter((name) => !isRuleName(name))
+        return `class="${names.join(" ")}"`
+      }),
+    ])
+  )
+}
+
+function findNames(html: Html): Array<string> {
+  return Object.values(html)
+    .flatMap((text) => text.split(/[" ]/))
+    .filter(isRuleName)
+}
+
+function isRuleName(className: string): boolean {
+  return className.startsWith("cn-")
+}

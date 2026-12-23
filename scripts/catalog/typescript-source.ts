@@ -14,6 +14,11 @@ export interface ClassLiteral {
   readonly end: number
   /** Where the next argument starts. Cut to here to remove this one. */
   readonly nextStart: number
+  /**
+   * What the text is part of. Code can take its place in an "expression" as it
+   * is, and in an "attribute" with braces around it.
+   */
+  readonly place: "attribute" | "expression" | "cva"
 }
 
 /**
@@ -35,17 +40,23 @@ export function findClassSlots(
   const slots: Array<ClassSlot> = []
   const found = new Set<ts.Node>()
 
-  function addSlot(literals: ReadonlyArray<ts.StringLiteral>) {
+  function addSlot(
+    literals: ReadonlyArray<ts.StringLiteral>,
+    place: ClassLiteral["place"]
+  ) {
     if (literals.length === 0) return
     literals.forEach((literal) => found.add(literal))
-    slots.push(literals.map((literal) => toClassLiteral(literal, file)))
+    slots.push(literals.map((literal) => toClassLiteral(literal, place, file)))
   }
 
   function readClassName(value: ts.Expression) {
     if (ts.isIdentifier(value)) return
-    if (ts.isStringLiteral(value)) return addSlot([value])
+    if (ts.isStringLiteral(value)) {
+      const isAttribute = ts.isJsxAttribute(value.parent)
+      return addSlot([value], isAttribute ? "attribute" : "expression")
+    }
     if (!isCallTo("cn", value)) throw unexpected(value, "className value")
-    for (const argument of value.arguments) {
+    for (const [index, argument] of value.arguments.entries()) {
       if (
         !ts.isStringLiteral(argument) &&
         !ts.isIdentifier(argument) &&
@@ -53,21 +64,26 @@ export function findClassSlots(
       ) {
         throw unexpected(argument, "argument of cn()")
       }
+      // shadcn puts the classes of a rule in front of the first argument,
+      // wherever the name is.
+      if (index > 0 && hasName(argument)) {
+        throw unexpected(argument, "place for a cn-* name")
+      }
     }
-    addSlot(value.arguments.filter(ts.isStringLiteral))
+    addSlot(value.arguments.filter(ts.isStringLiteral), "expression")
   }
 
   function readCva(call: ts.CallExpression) {
     const [base, options] = call.arguments
     if (!base) throw unexpected(call, "call")
-    addSlot([expectString(base)])
+    addSlot([expectString(base)], "cva")
     if (!options) return
     for (const [name, value] of readProperties(options)) {
       if (name === "defaultVariants") continue
       if (name !== "variants") throw unexpected(value, "option of cva()")
       for (const [, choices] of readProperties(value)) {
         for (const [, classes] of readProperties(choices)) {
-          addSlot([expectString(classes)])
+          addSlot([expectString(classes)], "cva")
         }
       }
     }
@@ -90,7 +106,7 @@ export function findClassSlots(
       node.name.getText(file) === "className"
     ) {
       readClassName(node.initializer)
-    } else if (isText(node) && /\bcn-/.test(node.text) && !found.has(node)) {
+    } else if (hasName(node) && !found.has(node)) {
       throw unexpected(node, "place for a cn-* name")
     }
     ts.forEachChild(node, visit)
@@ -118,6 +134,20 @@ export function rewriteImports(
       }
     })
   return applyEdits(source, edits)
+}
+
+/** Adds an import after the others, below a "use client" at the top. */
+export function addImport(
+  fileName: string,
+  source: string,
+  statement: string
+): string {
+  const last = parse(fileName, source)
+    .statements.filter(ts.isImportDeclaration)
+    .at(-1)
+  if (!last) throw new Error(`${fileName}: expected an import`)
+  const end = last.getEnd()
+  return applyEdits(source, [{ start: end, end, text: `\n${statement}` }])
 }
 
 /**
@@ -192,6 +222,7 @@ function readProperties(node: ts.Node): Array<[string, ts.Expression]> {
 
 function toClassLiteral(
   literal: ts.StringLiteral,
+  place: ClassLiteral["place"],
   file: ts.SourceFile
 ): ClassLiteral {
   const siblings = ts.isCallExpression(literal.parent)
@@ -203,6 +234,7 @@ function toClassLiteral(
     end: literal.getEnd(),
     nextStart: next?.getStart(file) ?? literal.getEnd(),
     text: literal.text,
+    place,
   }
 }
 
@@ -217,6 +249,11 @@ function isCallTo(name: string, node: ts.Node): node is ts.CallExpression {
     ts.isIdentifier(node.expression) &&
     node.expression.text === name
   )
+}
+
+/** Whether a text has a `cn-*` name. */
+function hasName(node: ts.Node): boolean {
+  return isText(node) && /\bcn-/.test(node.text)
 }
 
 function isText(node: ts.Node): node is ts.LiteralLikeNode {

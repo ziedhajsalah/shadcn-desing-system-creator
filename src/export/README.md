@@ -6,4 +6,4 @@ May depend on `domain` and `catalog`.
 - `Exporter` turns a `CompiledDesignSystem` into one kind of output. To add an output, add a file with its exporter.
 - The CSS to paste is not made here. It needs only the theme, so the editor makes it itself with `themeCss` from `domain`.
 - `respondToInstall` answers shadcn's CLI, for the route `/r/$payload`. `npm run test:install` checks the result in a real project.
-- `shadcn.server.ts` is the only module that uses the `shadcn` package. The version is pinned in `package.json` because its compiler can change without notice.
+- `shadcn.server.ts` is the only module that uses the `shadcn` package, apart from a test helper that does the rest of what its CLI does. The version is pinned in `package.json` because its compiler can change without notice.

@@ -6,7 +6,8 @@ import { themeVariables } from "./theme-variables"
 /** The parts of the preview page's look that the editor controls. */
 export interface PreviewSurface {
   setTheme: (tokens: ThemeTokens) => void
-  setComponentCss: (css: string) => void
+  /** `setClasses` puts the classes that the CSS is for on the components. */
+  setComponentCss: (css: string, setClasses: () => void) => void
   setColorScheme: (scheme: ColorScheme) => void
   /** Removes everything it added to the page. */
   remove: () => void
@@ -42,8 +43,10 @@ export function createPreviewSurface(
       switchFonts(variables.fonts)
       skipTransitions(page)
     },
-    setComponentCss(css) {
+    setComponentCss(css, setClasses) {
+      // The CSS first: a popup measures itself when its classes change.
       componentStyle.textContent = css
+      setClasses()
       skipTransitions(page)
     },
     setColorScheme(scheme) {

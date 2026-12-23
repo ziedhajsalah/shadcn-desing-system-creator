@@ -6,6 +6,7 @@ import { cn } from "cn"
 
 import { Button } from "./button"
 import { XIcon } from "lucide-react"
+import { withRules } from "@/catalog/live-rules"
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
@@ -30,7 +31,7 @@ function DialogOverlay({
   return (
     <DialogPrimitive.Backdrop
       data-slot="dialog-overlay"
-      className={cn("cn-dialog-overlay fixed inset-0 isolate z-50", className)}
+      className={cn(withRules("cn-dialog-overlay fixed inset-0 isolate z-50"), className)}
       {...props}
     />
   )
@@ -50,7 +51,7 @@ function DialogContent({
       <DialogPrimitive.Popup
         data-slot="dialog-content"
         className={cn(
-          "cn-dialog-content fixed top-1/2 left-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2 outline-none",
+          withRules("cn-dialog-content fixed top-1/2 left-1/2 z-50 w-full -translate-x-1/2 -translate-y-1/2 outline-none"),
           className
         )}
         {...props}
@@ -62,7 +63,7 @@ function DialogContent({
             render={
               <Button
                 variant="ghost"
-                className="cn-dialog-close"
+                className={withRules("cn-dialog-close")}
                 size="icon-sm"
               />
             }
@@ -81,7 +82,7 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="dialog-header"
-      className={cn("cn-dialog-header flex flex-col", className)}
+      className={cn(withRules("cn-dialog-header flex flex-col"), className)}
       {...props}
     />
   )
@@ -99,7 +100,7 @@ function DialogFooter({
     <div
       data-slot="dialog-footer"
       className={cn(
-        "cn-dialog-footer flex flex-col-reverse sm:flex-row sm:justify-end",
+        withRules("cn-dialog-footer flex flex-col-reverse sm:flex-row sm:justify-end"),
         className
       )}
       {...props}
@@ -118,7 +119,7 @@ function DialogTitle({ className, ...props }: DialogPrimitive.Title.Props) {
   return (
     <DialogPrimitive.Title
       data-slot="dialog-title"
-      className={cn("cn-dialog-title cn-font-heading", className)}
+      className={cn(withRules("cn-dialog-title cn-font-heading"), className)}
       {...props}
     />
   )
@@ -131,7 +132,7 @@ function DialogDescription({
   return (
     <DialogPrimitive.Description
       data-slot="dialog-description"
-      className={cn("cn-dialog-description", className)}
+      className={cn(withRules("cn-dialog-description"), className)}
       {...props}
     />
   )

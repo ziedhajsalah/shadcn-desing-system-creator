@@ -4,6 +4,7 @@ import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
+import { withRules } from "@/catalog/live-rules"
 
 const Select = SelectPrimitive.Root
 
@@ -11,7 +12,7 @@ function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (
     <SelectPrimitive.Group
       data-slot="select-group"
-      className={cn("cn-select-group", className)}
+      className={cn(withRules("cn-select-group"), className)}
       {...props}
     />
   )
@@ -21,7 +22,7 @@ function SelectValue({ className, ...props }: SelectPrimitive.Value.Props) {
   return (
     <SelectPrimitive.Value
       data-slot="select-value"
-      className={cn("cn-select-value", className)}
+      className={cn(withRules("cn-select-value"), className)}
       {...props}
     />
   )
@@ -40,7 +41,7 @@ function SelectTrigger({
       data-slot="select-trigger"
       data-size={size}
       className={cn(
-        "cn-select-trigger flex w-fit items-center justify-between whitespace-nowrap outline-none disabled:cursor-not-allowed *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        withRules("cn-select-trigger flex w-fit items-center justify-between whitespace-nowrap outline-none disabled:cursor-not-allowed *:data-[slot=select-value]:line-clamp-1 *:data-[slot=select-value]:flex *:data-[slot=select-value]:items-center [&_svg]:pointer-events-none [&_svg]:shrink-0"),
         className
       )}
       {...props}
@@ -48,7 +49,7 @@ function SelectTrigger({
       {children}
       <SelectPrimitive.Icon
         render={
-          <ChevronDownIcon className="cn-select-trigger-icon pointer-events-none" />
+          <ChevronDownIcon className={withRules("cn-select-trigger-icon pointer-events-none")} />
         }
       />
     </SelectPrimitive.Trigger>
@@ -83,7 +84,7 @@ function SelectContent({
           data-slot="select-content"
           data-align-trigger={alignItemWithTrigger}
           className={cn(
-            "cn-select-content cn-select-content-logical cn-menu-target cn-menu-translucent relative isolate z-50 max-h-(--available-height) w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto data-[align-trigger=true]:animate-none",
+            withRules("cn-select-content cn-select-content-logical cn-menu-target cn-menu-translucent relative isolate z-50 max-h-(--available-height) w-(--anchor-width) origin-(--transform-origin) overflow-x-hidden overflow-y-auto data-[align-trigger=true]:animate-none"),
             className
           )}
           {...props}
@@ -104,7 +105,7 @@ function SelectLabel({
   return (
     <SelectPrimitive.GroupLabel
       data-slot="select-label"
-      className={cn("cn-select-label", className)}
+      className={cn(withRules("cn-select-label"), className)}
       {...props}
     />
   )
@@ -119,18 +120,18 @@ function SelectItem({
     <SelectPrimitive.Item
       data-slot="select-item"
       className={cn(
-        "cn-select-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0",
+        withRules("cn-select-item relative flex w-full cursor-default items-center outline-hidden select-none data-disabled:pointer-events-none [&_svg]:pointer-events-none [&_svg]:shrink-0"),
         className
       )}
       {...props}
     >
-      <SelectPrimitive.ItemText className="cn-select-item-text shrink-0 whitespace-nowrap">
+      <SelectPrimitive.ItemText className={withRules("cn-select-item-text shrink-0 whitespace-nowrap")}>
         {children}
       </SelectPrimitive.ItemText>
       <SelectPrimitive.ItemIndicator
-        render={<span className="cn-select-item-indicator" />}
+        render={<span className={withRules("cn-select-item-indicator")} />}
       >
-        <CheckIcon className="cn-select-item-indicator-icon pointer-events-none" />
+        <CheckIcon className={withRules("cn-select-item-indicator-icon pointer-events-none")} />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   )
@@ -143,7 +144,7 @@ function SelectSeparator({
   return (
     <SelectPrimitive.Separator
       data-slot="select-separator"
-      className={cn("cn-select-separator pointer-events-none", className)}
+      className={cn(withRules("cn-select-separator pointer-events-none"), className)}
       {...props}
     />
   )
@@ -156,7 +157,7 @@ function SelectScrollUpButton({
   return (
     <SelectPrimitive.ScrollUpArrow
       data-slot="select-scroll-up-button"
-      className={cn("cn-select-scroll-up-button top-0 w-full", className)}
+      className={cn(withRules("cn-select-scroll-up-button top-0 w-full"), className)}
       {...props}
     >
       <ChevronUpIcon
@@ -172,7 +173,7 @@ function SelectScrollDownButton({
   return (
     <SelectPrimitive.ScrollDownArrow
       data-slot="select-scroll-down-button"
-      className={cn("cn-select-scroll-down-button bottom-0 w-full", className)}
+      className={cn(withRules("cn-select-scroll-down-button bottom-0 w-full"), className)}
       {...props}
     >
       <ChevronDownIcon

@@ -1,4 +1,5 @@
 import type { RuleId, ThemeTokens } from "@/domain/catalog"
+import type { ComponentCss } from "@/preview/preview-compiler"
 import type { PreviewViewId } from "@/preview/views"
 
 /** The messages between the editor and the preview page in its iframe. */
@@ -8,7 +9,7 @@ export type ColorScheme = "light" | "dark"
 /** Each message replaces one thing the preview shows. */
 export type EditorMessage =
   | { readonly type: "theme"; readonly tokens: ThemeTokens }
-  | { readonly type: "component-css"; readonly css: string }
+  | ({ readonly type: "component-css" } & ComponentCss)
   | { readonly type: "color-scheme"; readonly scheme: ColorScheme }
   | { readonly type: "view"; readonly view: PreviewViewId }
   | { readonly type: "selection"; readonly selection: PreviewSelection }

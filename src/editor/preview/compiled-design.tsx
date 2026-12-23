@@ -5,13 +5,14 @@ import type { ResolvedDesign } from "@/domain/resolve-design"
 import { useDesign, useDesignStore } from "@/editor/state/editor-context"
 import type {
   CompileProblem,
+  ComponentCss,
   PreviewCompiler,
 } from "@/preview/preview-compiler"
 import { useComponentCss } from "./use-component-css"
 
 // Two contexts, because the CSS changes with every edit of a rule, and the
 // problem seldom does.
-const ComponentCssContext = createContext<string | null>(null)
+const ComponentCssContext = createContext<ComponentCss | null>(null)
 const CompileProblemContext = createContext<CompileProblem | null>(null)
 
 /** Compiles the design after each edit. */
@@ -31,7 +32,7 @@ export function CompiledDesignProvider({
 }
 
 /** The CSS of the last design that worked. Null until the first result. */
-export function useCompiledCss(): string | null {
+export function useCompiledCss(): ComponentCss | null {
   return useContext(ComponentCssContext)
 }
 

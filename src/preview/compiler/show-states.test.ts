@@ -47,22 +47,23 @@ describe("showStates", () => {
 
   // Tailwind's hover: does nothing there, and a tap must not switch it on.
   it("shows hover on a device without a mouse, but only in samples", async () => {
-    const css = await compile("cn-button", "hover:h-9 focus:h-7")
+    const css = await compile("hover:h-[9px] focus:h-[7px]")
 
-    expect(css).toContain(
+    expect(findBlocks(css, "@media (hover: hover)")).toContain(
       `
-    @media (hover: hover) {
-      .cn-button${HOVER} {
-        height: calc(var(--spacing) * 9);
-      }
-    }
-    @media not (hover: hover) {
-      .cn-button[data-shown-state="hover"] {
-        height: calc(var(--spacing) * 9);
-      }
-    }`.replaceAll("\n  ", "\n")
+    .hover\\:h-\\[9px\\]${HOVER} {
+      height: 9px;
+    }`
     )
-    expect(css).toContain(`.cn-button:is(:focus, [data-shown-state="focus"])`)
+    expect(findBlocks(css, "@media not (hover: hover)")).toContain(
+      `
+    .hover\\:h-\\[9px\\][data-shown-state="hover"] {
+      height: 9px;
+    }`
+    )
+    expect(css).toContain(
+      `.focus\\:h-\\[7px\\]:is(:focus, [data-shown-state="focus"])`
+    )
   })
 
   it.each(currentCatalog.styles)(
@@ -70,7 +71,7 @@ describe("showStates", () => {
     async ({ rules }) => {
       const result = await compileCss({ tokens: {}, rules })
       if (!result.ok) throw new Error(result.error.message)
-      const css = result.value
+      const { css } = result.value
 
       expect(css).toContain(HOVER)
       // Each one that is left is inside an :is() with the attribute.
@@ -87,8 +88,18 @@ function count(text: string, char: string): number {
   return text.split(char).length - 1
 }
 
-async function compile(ruleId: "cn-button", classes: string): Promise<string> {
-  const result = await compileCss({ tokens: {}, rules: { [ruleId]: classes } })
+/** What is in the blocks of Tailwind's output that start with this. */
+function findBlocks(css: string, start: string): string {
+  return css
+    .split(`\n  ${start} {`)
+    .slice(1)
+    .map((rest) => rest.slice(0, rest.indexOf("\n  }")))
+    .join("")
+}
+
+async function compile(classes: string): Promise<string> {
+  const rules = { "cn-button": classes }
+  const result = await compileCss({ tokens: {}, rules })
   if (!result.ok) throw new Error(result.error.message)
-  return result.value
+  return result.value.css
 }

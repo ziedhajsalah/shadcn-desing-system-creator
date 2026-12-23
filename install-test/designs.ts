@@ -48,8 +48,8 @@ export const edited: DesignSystem = {
 }
 
 /**
- * Rules that set the same property. An installed Button has their classes in one
- * list, and in the preview each rule is CSS of its own.
+ * Rules that set the same property. Button has their classes in one list, where a
+ * later class replaces an earlier one.
  */
 export const overlapping: DesignSystem = {
   ...unedited,
@@ -90,6 +90,45 @@ export const overlapping: DesignSystem = {
     "cn-button-size-icon-sm":
       "size-7 rounded-t-none [&>svg]:size-5 [&_svg]:rotate-45",
     "cn-button-size-icon-lg": "size-9 rounded-[7px] bg-[#ff5500]/50 md:size-12",
+  },
+}
+
+/**
+ * Classes that meet those in Button's own source, such as `justify-center`. The
+ * visual controls do not write them. They come from the "Other classes" field.
+ */
+export const conflicting: DesignSystem = {
+  ...unedited,
+  name: "Conflicts with Button's own classes",
+  rules: {
+    "cn-button": addTo(
+      "cn-button",
+      // Button's own classes replace the first two.
+      "block transition-none",
+      "focus-visible:outline-solid disabled:pointer-events-auto",
+      // Not a class that `cn` can compare with the h-* of a size. Both stay.
+      "[height:40px]"
+    ),
+    "cn-button-variant-default": addTo(
+      "cn-button-variant-default",
+      "inline-grid justify-items-end"
+    ),
+    "cn-button-variant-outline": addTo(
+      "cn-button-variant-outline",
+      "select-text outline-2 outline-ring"
+    ),
+    "cn-button-variant-ghost": addTo(
+      "cn-button-variant-ghost",
+      "transition-colors"
+    ),
+    "cn-button-variant-link": addTo(
+      "cn-button-variant-link",
+      "[&_svg]:pointer-events-auto [transition-property:height]"
+    ),
+    "cn-button-size-default": addTo("cn-button-size-default", "items-end"),
+    "cn-button-size-sm": addTo("cn-button-size-sm", "whitespace-normal"),
+    "cn-button-size-lg": addTo("cn-button-size-lg", "justify-start"),
+    "cn-button-size-icon": addTo("cn-button-size-icon", "shrink grow"),
   },
 }
 

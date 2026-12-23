@@ -91,7 +91,8 @@ test.describe("the design", () => {
     await expect(sidebar).toHaveCSS("background-color", "rgb(0, 255, 0)")
     await expect(sidebar).toHaveCSS("padding", "15px")
     await expect(heading).toHaveCSS("font-family", "Georgia, serif")
-    // No rule has this class, so it only works if page.css has it.
+    // No rule has this class, so it only works if the compiler finds it in the
+    // source of the page.
     await expect(total).toHaveCSS("font-variant-numeric", "tabular-nums")
   })
 
@@ -139,6 +140,45 @@ test.describe("popups", () => {
     await expect(dialog.getByRole("combobox")).toContainText(
       "Express, next day"
     )
+  })
+
+  test("follow an edited rule, and keep the typed text", async ({ page }) => {
+    const { preview, selectPart } = await openEditor(page)
+    await showExample(page, "dashboard")
+    await preview.getByRole("button", { name: "New order" }).click()
+    const dialog = preview.getByRole("dialog", { name: "New order" })
+    await dialog.getByLabel("Customer").fill("Priya")
+
+    await selectPart("Dialog", "Content")
+    const classes = page.getByLabel("Classes")
+    await classes.fill(`${await classes.inputValue()} rounded-[7px]`)
+
+    await expect(dialog).toHaveCSS("border-radius", "7px")
+    await expect(dialog.getByLabel("Customer")).toHaveValue("Priya")
+    await expect(classes).toBeFocused()
+  })
+
+  test("follow an edited rule, and stay scrolled", async ({ page }) => {
+    // So low that the open list has to scroll.
+    await page.setViewportSize({ width: 1280, height: 480 })
+    const { preview, selectPart } = await openEditor(page)
+    await showExample(page, "settings")
+    await preview.getByRole("combobox", { name: "Time zone" }).click()
+    const list = preview.getByRole("listbox")
+    const last = list.getByRole("option").last()
+    await expect(list.getByRole("option", { name: "London" })).toBeFocused()
+    await page.keyboard.press("End")
+    await expect(last).toBeInViewport()
+    const scrollTop = () => list.evaluate((element) => element.scrollTop)
+    const before = await scrollTop()
+    expect(before).toBeGreaterThan(0)
+
+    await selectPart("Select", "Item")
+    const classes = page.getByLabel("Classes")
+    await classes.fill(`${await classes.inputValue()} text-[#ff0000]`)
+
+    await expect(last).toHaveCSS("color", "rgb(255, 0, 0)")
+    expect(await scrollTop()).toBe(before)
   })
 
   // So that people can open one, and then edit how it looks.

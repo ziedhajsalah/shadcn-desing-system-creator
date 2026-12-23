@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react"
 import type { RuleId, ThemeTokens } from "@/domain/catalog"
 import type { Selection } from "@/editor/state/view-store"
+import type { ComponentCss } from "@/preview/preview-compiler"
 import { connectToPreview } from "@/preview/protocol"
 import type { ColorScheme, EditorMessage } from "@/preview/protocol"
 import type { PreviewViewId } from "@/preview/views"
@@ -8,7 +9,7 @@ import type { PreviewViewId } from "@/preview/views"
 export interface PreviewFrameProps {
   readonly tokens: ThemeTokens
   /** Null while there is nothing to show yet. */
-  readonly componentCss: string | null
+  readonly componentCss: ComponentCss | null
   readonly colorScheme: ColorScheme
   readonly view: PreviewViewId
   readonly selection: Selection
@@ -90,7 +91,7 @@ export function PreviewFrame({
 
   useEffect(() => {
     if (componentCss === null) return
-    preview?.send({ type: "component-css", css: componentCss })
+    preview?.send({ type: "component-css", ...componentCss })
   }, [preview, componentCss])
 
   return (

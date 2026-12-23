@@ -7,10 +7,7 @@ import type { ClassSlot, TextEdit } from "./typescript-source.ts"
 export interface LiftedComponent {
   /** The component's source with only layout classes beside its cn-* names. */
   readonly source: string
-  /**
-   * The component's rules, in source order. Later ones must win where two style
-   * the same element, as an option does over the base in `cva()`.
-   */
+  /** The component's rules, in source order. */
   readonly rules: ReadonlyMap<RuleId, string>
   readonly moved: ReadonlyArray<string>
 }

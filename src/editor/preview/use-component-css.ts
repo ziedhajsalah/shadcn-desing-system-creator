@@ -2,12 +2,13 @@ import { useEffect, useState } from "react"
 import type { ResolvedDesign } from "@/domain/resolve-design"
 import type {
   CompileProblem,
+  ComponentCss,
   PreviewCompiler,
 } from "@/preview/preview-compiler"
 
-export interface ComponentCss {
-  /** The CSS of the last design that worked. Null until the first result. */
-  readonly css: string | null
+export interface CompiledDesign {
+  /** For the last design that worked. Null until the first result. */
+  readonly css: ComponentCss | null
   /** What is wrong with the current design, if anything. */
   readonly problem: CompileProblem | null
 }
@@ -16,8 +17,8 @@ export interface ComponentCss {
 export function useComponentCss(
   compiler: PreviewCompiler,
   design: ResolvedDesign
-): ComponentCss {
-  const [css, setCss] = useState<string | null>(null)
+): CompiledDesign {
+  const [css, setCss] = useState<ComponentCss | null>(null)
   const [problem, setProblem] = useState<CompileProblem | null>(null)
 
   useEffect(() => {

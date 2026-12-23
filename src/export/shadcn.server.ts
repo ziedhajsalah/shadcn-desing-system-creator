@@ -1,6 +1,6 @@
 /**
- * The only module that uses the shadcn package. Its compiler can change without
- * notice, so the version is pinned and the tests here compare its results.
+ * The only module of the app that uses the shadcn package. Its compiler can change
+ * without notice, so the version is pinned and the tests here compare its results.
  */
 import { transformStyle } from "shadcn/utils"
 import type { RuleId } from "@/domain/catalog"
