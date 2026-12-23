@@ -1,16 +1,23 @@
-import { FOCUS, HOVER, combineStates } from "./component"
+import { FOCUS, HOVER, INVALID, combineStates } from "./component"
 import type { ComparedComponent } from "./component"
 
+const EXAMPLES = [
+  "unchecked",
+  "checked",
+  "with-label",
+  "in-box",
+  "in-box-checked",
+]
+
 /**
- * Checkbox, checked and not, and with a label. Some samples are really disabled,
- * invalid or checked, so the test does not have to show those states.
+ * Checkbox, checked and not, with a label, and in a label with a border. Some
+ * samples are really disabled or checked, so the test does not have to show those
+ * states.
  */
 export const checkbox: ComparedComponent = {
   id: "checkbox",
-  samples: ["unchecked", "checked", "with-label"].flatMap((example) =>
-    ["default", "disabled", "invalid"].map(
-      (state) => `checkbox/${example}/${state}`
-    )
+  samples: EXAMPLES.flatMap((example) =>
+    ["default", "disabled"].map((state) => `checkbox/${example}/${state}`)
   ),
   elements: {
     checkbox: "[data-slot=checkbox]",
@@ -18,9 +25,10 @@ export const checkbox: ComparedComponent = {
     indicator: "[data-slot=checkbox-indicator]",
     icon: "[data-slot=checkbox-indicator] svg",
   },
-  states: combineStates(["default", "hover", "focus"], {
+  states: combineStates(["default", "hover", "focus", "invalid"], {
     default: {},
     hover: HOVER,
     focus: FOCUS,
+    invalid: INVALID,
   }),
 }

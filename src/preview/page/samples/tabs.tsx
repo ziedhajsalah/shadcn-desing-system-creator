@@ -1,4 +1,3 @@
-import { StarIcon } from "lucide-react"
 import type { ComponentProps } from "react"
 import {
   Tabs,
@@ -11,6 +10,7 @@ import { SampleTable } from "./layout/sample-table"
 import { showState } from "./layout/shown-state"
 import type { ShownState } from "./layout/shown-state"
 import { stayAsItIs } from "./layout/stay-as-it-is"
+import { WithIcon } from "./layout/with-icon"
 
 type Variant = NonNullable<ComponentProps<typeof TabsList>["variant"]>
 type Direction = NonNullable<ComponentProps<typeof Tabs>["orientation"]>
@@ -25,6 +25,12 @@ const TABS = [
   { state: "disabled", label: "Disabled" },
   { state: "selected", label: "Selected" },
 ] as const satisfies ReadonlyArray<{ state: ShownState; label: string }>
+
+/** Two more, because a tab has less space at the side of an icon. */
+const TABS_WITH_ICON = [
+  { place: "inline-start", label: "Icon first" },
+  { place: "inline-end", label: "Icon last" },
+] as const
 
 const CONTENT_STATES = [
   "default",
@@ -94,7 +100,7 @@ interface TabsInEveryStateProps {
 }
 
 /**
- * One bar with a tab in each state, and one with an icon. A click selects no other
+ * One bar with a tab in each state, and two with an icon. A click selects no other
  * tab, or the names of the tabs would no longer say what they show.
  */
 function TabsInEveryState({ variant, direction }: TabsInEveryStateProps) {
@@ -106,10 +112,11 @@ function TabsInEveryState({ variant, direction }: TabsInEveryStateProps) {
             {label}
           </TabsTrigger>
         ))}
-        <TabsTrigger value="icon" {...showState("default")}>
-          <StarIcon />
-          Icon
-        </TabsTrigger>
+        {TABS_WITH_ICON.map(({ place, label }) => (
+          <TabsTrigger key={place} value={place} {...showState("default")}>
+            <WithIcon place={place}>{label}</WithIcon>
+          </TabsTrigger>
+        ))}
       </TabsList>
       <TabsContent value="selected">Content</TabsContent>
     </Tabs>

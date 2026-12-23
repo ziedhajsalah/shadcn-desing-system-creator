@@ -4,6 +4,7 @@ import { SampleSection } from "./layout/sample-section"
 import { SampleTable } from "./layout/sample-table"
 import { showState } from "./layout/shown-state"
 import type { ShownState } from "./layout/shown-state"
+import { ICON_PLACES, WithIcon } from "./layout/with-icon"
 
 const VARIANTS = [
   "default",
@@ -21,7 +22,7 @@ const STATES = [
   "invalid",
 ] as const satisfies ReadonlyArray<ShownState>
 
-/** Badge in every variant and state. */
+/** Badge in every variant and state, and with an icon. */
 export function BadgeSample() {
   return (
     <SampleSection
@@ -42,6 +43,19 @@ export function BadgeSample() {
             {...showState(state)}
           >
             Badge
+          </Badge>
+        )}
+      />
+      <SampleTable
+        label="Badges with an icon"
+        rowKind="Icon"
+        rows={ICON_PLACES}
+        columnKind="Variant"
+        columns={["default"]}
+        nameOf={(place, variant) => `badge/${place}/${variant}`}
+        renderSample={(place, variant) => (
+          <Badge variant={variant}>
+            <WithIcon place={place}>Badge</WithIcon>
           </Badge>
         )}
       />

@@ -105,7 +105,7 @@ test.describe("in the Component view", () => {
       ["Default", "Default"],
       ["Hover", "Hover"],
       ["Selected", "Selected"],
-      ["Icon", "Default"],
+      ["Icon first", "Default"],
       ["Disabled", "Disabled"],
     ] as const) {
       await clickAt(page, bar.getByRole("tab", { name }))
@@ -320,7 +320,8 @@ test("shows for a moment where the selected part is", async ({ page }) => {
   const before = await button.evaluate(lookOf)
 
   await selectPart("Button", "Size lg")
-  await expect(layer.locator("div")).toHaveCount(6)
+  // In each of the six variants, and with an icon on each side.
+  await expect(layer.locator("div")).toHaveCount(8)
   expect(
     await layer.evaluate((node) => getComputedStyle(node).pointerEvents)
   ).toBe("none")

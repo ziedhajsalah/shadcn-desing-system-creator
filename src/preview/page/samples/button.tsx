@@ -5,6 +5,7 @@ import { SampleSection } from "./layout/sample-section"
 import { SampleTable } from "./layout/sample-table"
 import { showState } from "./layout/shown-state"
 import type { ShownState } from "./layout/shown-state"
+import { ICON_PLACES, WithIcon } from "./layout/with-icon"
 
 type ButtonProps = ComponentProps<typeof Button>
 
@@ -36,6 +37,14 @@ const STATES = [
   "invalid",
   "open",
 ] as const satisfies ReadonlyArray<ShownState>
+
+/** Those with text. An icon beside the text needs less space at its side. */
+const TEXT_SIZES = [
+  "xs",
+  "sm",
+  "default",
+  "lg",
+] as const satisfies ReadonlyArray<ButtonProps["size"]>
 
 /**
  * Button in every variant and size, and every variant in each state. The states
@@ -73,6 +82,19 @@ export function ButtonSample() {
         renderSample={(variant, state) => (
           <Button variant={variant} {...showState(state)}>
             Button
+          </Button>
+        )}
+      />
+      <SampleTable
+        label="Buttons with an icon and text"
+        rowKind="Icon"
+        rows={ICON_PLACES}
+        columnKind="Size"
+        columns={TEXT_SIZES}
+        nameOf={(place, size) => `button/${place}/${size}`}
+        renderSample={(place, size) => (
+          <Button size={size}>
+            <WithIcon place={place}>Button</WithIcon>
           </Button>
         )}
       />

@@ -245,7 +245,7 @@ test("the keyboard goes through tabs and checkboxes, and changes none", async ({
 
   await bar.getByRole("tab", { name: "Selected" }).focus()
   // After the last one comes the first.
-  for (const name of ["Icon", "Default", "Hover"]) {
+  for (const name of ["Icon first", "Icon last", "Default", "Hover"]) {
     await page.keyboard.press("ArrowRight")
     await expect(bar.getByRole("tab", { name })).toBeFocused()
     await page.keyboard.press("Enter")

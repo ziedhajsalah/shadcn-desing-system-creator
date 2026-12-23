@@ -16,7 +16,7 @@ export interface ComparedComponent {
   readonly statesOn?: ReadonlyArray<string>
   /**
    * The states that the test puts those elements into. The first is the component
-   * at rest. Leave out the states that some samples are really in.
+   * at rest. A state that some samples are really in can be left out.
    */
   readonly states: ReadonlyArray<ComponentState>
 }
@@ -28,14 +28,33 @@ export interface ComponentState {
   /** What it is in the catalog. Two if they come together. */
   readonly ids: ReadonlyArray<StateId>
   readonly pseudoClasses: ReadonlyArray<string>
-  readonly attributes: Readonly<Record<string, string>>
+  /** Null removes one. */
+  readonly attributes: Readonly<Record<string, string | null>>
+  /** For the element that the sample is in, because some classes look there. */
+  readonly attributesAround: Readonly<Record<string, string>>
+  /** The names of the elements that get into it, if not those of `statesOn`. */
+  readonly on?: ReadonlyArray<string>
 }
 
-type StateLook = Partial<Pick<ComponentState, "pseudoClasses" | "attributes">>
+type StateLook = Partial<Omit<ComponentState, "name" | "ids">>
+
+/** How a component looks at rest. */
+export const NOTHING = {
+  pseudoClasses: [],
+  attributes: {},
+  attributesAround: {},
+}
 
 export const HOVER: StateLook = { pseudoClasses: ["hover"] }
 export const FOCUS: StateLook = { pseudoClasses: ["focus", "focus-visible"] }
+/** The attributes that Base UI sets. */
+export const DISABLED: StateLook = {
+  attributes: { disabled: "", "data-disabled": "" },
+}
 export const INVALID: StateLook = { attributes: { "aria-invalid": "true" } }
+
+/** What a disabled element cannot be too. It can be invalid, for example. */
+const NOT_WHILE_DISABLED: ReadonlyArray<StateId> = ["hover", "focus", "open"]
 
 /**
  * Every one of these states, and every two of them that can come together: an open
@@ -46,33 +65,46 @@ export function combineStates(
   ids: ReadonlyArray<StateId>,
   looks: Readonly<Partial<Record<StateId, StateLook>>>
 ): Array<ComponentState> {
-  const states = ids.map((id): ComponentState => {
+  const states = ids.map((id) => {
     const look = looks[id]
     if (!look) throw new Error(`The test cannot show the state "${id}" yet.`)
-    return { name: id, ids: [id], pseudoClasses: [], attributes: {}, ...look }
+    return { id, ids: [id], name: id, ...NOTHING, ...look }
   })
-  const canCombine = states.filter(
-    ({ name }) => name !== "default" && name !== "disabled"
+  const others = states.filter(({ id }) => id !== "default")
+  const pairs = others.flatMap((first, index) =>
+    others
+      .slice(index + 1)
+      .filter((second) => canComeTogether(first.id, second.id))
+      .map((second) => ({
+        name: `${first.name} + ${second.name}`,
+        ids: [first.id, second.id],
+        pseudoClasses: [...first.pseudoClasses, ...second.pseudoClasses],
+        attributes: { ...first.attributes, ...second.attributes },
+        attributesAround: {},
+      }))
   )
-  const pairs = canCombine.flatMap((first, index) =>
-    canCombine.slice(index + 1).map((second) => ({
-      name: `${first.name} + ${second.name}`,
-      ids: [...first.ids, ...second.ids],
-      pseudoClasses: [...first.pseudoClasses, ...second.pseudoClasses],
-      attributes: { ...first.attributes, ...second.attributes },
-    }))
-  )
-  return [...states, ...pairs]
+  return [...states.map(({ id: _, ...state }) => state), ...pairs]
 }
 
-/** The selectors of the elements that get into the states. */
-export function statefulElements({
-  elements,
-  statesOn = Object.keys(elements).slice(0, 1),
-}: Pick<ComparedComponent, "elements" | "statesOn">): Array<string> {
-  return statesOn.map((name) => {
-    const selector = elements[name]
-    if (!selector) throw new Error(`There is no element "${name}".`)
-    return selector
-  })
+function canComeTogether(...ids: ReadonlyArray<StateId>): boolean {
+  return (
+    !ids.includes("disabled") ||
+    !ids.some((id) => NOT_WHILE_DISABLED.includes(id))
+  )
+}
+
+/**
+ * For classes that belong to no state of the catalog, so that no control edits
+ * them: those of a pressed button, for example.
+ */
+export function otherState(name: string, look: StateLook): ComponentState {
+  return { name, ids: [], ...NOTHING, ...look }
+}
+
+/** The names of the elements that get into this state. */
+export function elementsIn(
+  { on }: ComponentState,
+  { elements, statesOn }: Pick<ComparedComponent, "elements" | "statesOn">
+): ReadonlyArray<string> {
+  return on ?? statesOn ?? Object.keys(elements).slice(0, 1)
 }

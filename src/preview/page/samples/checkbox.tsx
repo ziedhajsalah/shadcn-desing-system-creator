@@ -6,9 +6,28 @@ import { showState } from "./layout/shown-state"
 import type { ShownState } from "./layout/shown-state"
 import { stayAsItIs } from "./layout/stay-as-it-is"
 
-const EXAMPLES = ["unchecked", "checked", "with-label"] as const
+/** The look of FieldLabel around a checkbox. */
+const BOX =
+  "group/field-label rounded-lg border p-2.5 has-focus-visible:border-ring has-focus-visible:ring-3 has-focus-visible:ring-ring/50 has-data-checked:border-primary/30 has-data-checked:bg-primary/5"
+
+const EXAMPLES = [
+  "unchecked",
+  "checked",
+  "with-label",
+  "in-box",
+  "in-box-checked",
+] as const
 
 type Example = (typeof EXAMPLES)[number]
+
+/** The classes of the label that an example has. */
+const LABELS: Readonly<Record<Example, string | null>> = {
+  unchecked: null,
+  checked: null,
+  "with-label": "",
+  "in-box": BOX,
+  "in-box-checked": BOX,
+}
 
 const STATES = [
   "default",
@@ -19,14 +38,15 @@ const STATES = [
 ] as const satisfies ReadonlyArray<ShownState>
 
 /**
- * Checkbox in every state, checked or not, and with a label beside it. A click does
- * not check it, or it would no longer show what its row says.
+ * Checkbox in every state, checked or not, with a label beside it, and in a label
+ * with a border. A click does not check it, or it would no longer show what its row
+ * says.
  */
 export function CheckboxSample() {
   return (
     <SampleSection
       title="Checkbox"
-      note="A disabled checkbox only looks faded inside shadcn's Field, like the one with a label."
+      note="A disabled checkbox only looks faded inside shadcn's Field, like those with a label."
     >
       <SampleTable
         label="Checkbox states"
@@ -35,36 +55,44 @@ export function CheckboxSample() {
         columnKind="State"
         columns={STATES}
         nameOf={(example, state) => `checkbox/${example}/${state}`}
-        renderSample={(example, state) =>
-          example === "with-label" ? (
-            <LabelledCheckbox {...showState(state)} />
-          ) : (
-            <Checkbox
-              aria-label="Checkbox"
-              checked={example === "checked"}
-              onCheckedChange={stayAsItIs}
-              {...showState(shownBy(example, state))}
-            />
-          )
-        }
+        renderSample={(example, state) => (
+          <CheckboxExample
+            example={example}
+            checked={isChecked(example)}
+            onCheckedChange={stayAsItIs}
+            {...showState(shownBy(example, state))}
+          />
+        )}
       />
     </SampleSection>
   )
 }
 
+function isChecked(example: Example): boolean {
+  return example === "checked" || example === "in-box-checked"
+}
+
 /** A checkbox that is only checked shows the state "selected". */
 function shownBy(example: Example, state: ShownState): ShownState {
-  return example === "checked" && state === "default" ? "selected" : state
+  return isChecked(example) && state === "default" ? "selected" : state
+}
+
+type CheckboxExampleProps = ComponentProps<typeof Checkbox> & {
+  readonly example: Example
 }
 
 /**
- * The group has the name that shadcn's own Field gives it: Checkbox's rule needs
- * it to fade a disabled checkbox.
+ * The groups have the names that shadcn's own Field and FieldLabel give them.
+ * Checkbox's rule needs them: to fade a disabled checkbox, and to show the focus on
+ * the box around it.
  */
-function LabelledCheckbox(props: ComponentProps<typeof Checkbox>) {
-  return (
-    <label className="group/field flex items-center gap-2 text-sm">
-      <Checkbox checked={false} onCheckedChange={stayAsItIs} {...props} />
+function CheckboxExample({ example, ...props }: CheckboxExampleProps) {
+  const look = LABELS[example]
+  return look === null ? (
+    <Checkbox aria-label="Checkbox" {...props} />
+  ) : (
+    <label className={`group/field flex items-center gap-2 text-sm ${look}`}>
+      <Checkbox {...props} />
       <span className="group-has-disabled/field:opacity-50">Label</span>
     </label>
   )

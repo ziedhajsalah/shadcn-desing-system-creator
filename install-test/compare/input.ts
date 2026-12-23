@@ -1,4 +1,4 @@
-import { FOCUS, HOVER, INVALID, combineStates } from "./component"
+import { DISABLED, FOCUS, HOVER, INVALID, combineStates } from "./component"
 import type { ComparedComponent } from "./component"
 import { fromCatalog } from "./from-catalog"
 
@@ -19,8 +19,7 @@ export const input: ComparedComponent = {
     default: {},
     hover: HOVER,
     focus: FOCUS,
-    // These are the attributes that Base UI sets.
-    disabled: { attributes: { disabled: "", "data-disabled": "" } },
+    disabled: DISABLED,
     invalid: INVALID,
   }),
 }

@@ -1,19 +1,21 @@
-import type { CatalogStyle, RuleId, StateId } from "@/domain/catalog"
+import type { CatalogStyle, RuleId } from "@/domain/catalog"
 import type { ComparedComponent, ComponentState } from "./component"
 import { hasClassFor } from "./has-class-for"
+import { partOf } from "./part-states"
+import type { PartInState } from "./part-states"
 import type { ElementStyles, PageStyles } from "./read-styles"
 
 /**
- * Keeps track of what the preview really showed. A state that the test failed to
- * show, or an element that it did not find, is the same on both pages, so they
- * would match without having been compared.
+ * Keeps track of what the preview really showed. A state that nothing was in, or
+ * an element that the test did not find, is the same on both pages, so they would
+ * match without having been compared.
  */
 export interface Coverage {
-  /** `atRest` is the same page in the first state. */
+  /** Call it with each state, and with the same page without that state. */
   readonly add: (
-    state: ComponentState,
+    state: Pick<ComponentState, "name" | "ids">,
     styles: PageStyles,
-    atRest: PageStyles
+    without: PageStyles
   ) => void
   /** What never showed, for a message. */
   readonly findMissing: () => ReadonlyArray<string>
@@ -24,24 +26,21 @@ export interface ExpectedCoverage {
   readonly rules: CatalogStyle["rules"]
   /** Every rule of the component. */
   readonly ruleIds: ReadonlyArray<RuleId>
-  /** Every state of the component. */
-  readonly states: ReadonlyArray<StateId>
-  /** The states that some samples are in without the help of the test. */
-  readonly statesInSamples: ReadonlyArray<StateId>
+  /** Every state of its parts. The styles have to come with the same objects. */
+  readonly partStates: ReadonlyArray<PartInState>
 }
 
 export function trackCoverage(
-  component: ComparedComponent,
-  { rules, ruleIds, states, statesInSamples }: ExpectedCoverage
+  component: Pick<ComparedComponent, "elements">,
+  { rules, ruleIds, partStates }: ExpectedCoverage
 ): Coverage {
   const elements = new Set(Object.keys(component.elements))
   // Without this, a selector that finds the wrong element would be right on both
   // pages, and nobody would notice a new part in the catalog.
   const uncompared = new Set(ruleIds)
-  const known = new Set([
-    ...statesInSamples,
-    ...component.states.flatMap(({ ids }) => ids),
-  ])
+  // For each part, because the examples of one part can lack a state that those
+  // of another part have.
+  const unseen = new Set(partStates)
   // A state only changes something if the design has a class for it: the hover of
   // an input looks like the default state until someone edits it. One variant can
   // still look the same, because its class sets what it already has.
@@ -49,36 +48,33 @@ export function trackCoverage(
   const changed = new Set<string>()
 
   return {
-    add: (state, styles, atRest) => {
+    add: (state, styles, without) => {
       styles.elements.forEach((element, index) => {
-        if (element.values) elements.delete(element.element)
+        if (element.values === null) return
+        elements.delete(element.element)
+        for (const partState of element.states) unseen.delete(partState)
         for (const ruleId of element.rules) {
           uncompared.delete(ruleId)
-          const what = `the state "${state.name}" of ${elementOf(ruleId)}`
+          const what = `what the state "${state.name}" changes in ${partOf(ruleId)}`
           if (hasClassFor(rules, ruleId, state.ids)) expected.add(what)
-          if (isChanged(element, atRest.elements[index])) changed.add(what)
+          if (isChanged(element, without.elements[index])) changed.add(what)
         }
       })
     },
     findMissing: () => [
-      ...states.filter((id) => !known.has(id)).map((id) => `the state "${id}"`),
-      ...[...expected].filter((what) => !changed.has(what)),
       ...[...elements].map((name) => `the element "${name}"`),
       ...[...uncompared].map((ruleId) => `the rule ${ruleId}`),
+      ...[...unseen].map(({ ruleId, id }) => `the state "${id}" of ${ruleId}`),
+      ...[...expected].filter((what) => !changed.has(what)),
     ],
   }
 }
 
-/** The rule of the element that a variant or a size belongs to. */
-function elementOf(ruleId: RuleId): string {
-  return ruleId.replace(/-(variant|size)-.+$/, "")
-}
-
 function isChanged(
   { values }: ElementStyles,
-  atRest: ElementStyles | undefined
+  without: ElementStyles | undefined
 ): boolean {
   return (
-    values?.some((value, index) => value !== atRest?.values?.[index]) ?? false
+    values?.some((value, index) => value !== without?.values?.[index]) ?? false
   )
 }

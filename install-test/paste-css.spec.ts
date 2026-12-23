@@ -40,7 +40,7 @@ test("The pasted CSS gives a new project the theme of the preview", async ({
 
   await project.runScript("build")
   const address = await project.serve()
-  const pasted = await openInstalled(await context.newPage(), address, preview)
+  const pasted = await openInstalled(await context.newPage(), address)
 
   await expectSameLook({ design: themed, preview, installed: pasted })
 })

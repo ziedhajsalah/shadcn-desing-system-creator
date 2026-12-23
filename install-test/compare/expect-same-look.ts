@@ -4,15 +4,31 @@ import type { ComparedPages, Comparison } from "./compare-component"
 import { comparedComponents } from "./compared-components"
 import type { ComparedComponent } from "./component"
 import { describeDifferences } from "./describe-differences"
+import { SCREENS, showOnScreen } from "./screens"
 
-/** Compares every component. The error says what is wrong with each of them. */
+/**
+ * Compares every component on every screen. The error says what is wrong with each
+ * of them.
+ */
 export async function expectSameLook(pages: ComparedPages): Promise<void> {
   const problems: Array<string> = []
-  for (const component of comparedComponents) {
-    await test.step(`compare ${component.id}`, async () => {
-      const comparison = await compareComponent(component, pages)
-      problems.push(...describeProblems(comparison, component))
-    })
+  for (const screen of SCREENS) {
+    await showOnScreen(screen, pages)
+    for (const component of comparedComponents) {
+      const what = `${component.id} on a ${screen.name}`
+      await test.step(`compare ${what}`, async () => {
+        const comparison = await compareComponent(
+          component,
+          pages,
+          screen.states
+        )
+        problems.push(
+          ...describeProblems(comparison, component).map(
+            (problem) => `${what}: ${problem}`
+          )
+        )
+      })
+    }
   }
   if (problems.length === 0) return
   throw new Error(
@@ -28,10 +44,10 @@ function describeProblems(
   const { differences, missing } = comparison
   return [
     ...(differences.length > 0
-      ? [`${component.id}: ${describeDifferences(comparison, component)}`]
+      ? [describeDifferences(comparison, component)]
       : []),
     ...(missing.length > 0
-      ? [`${component.id}: the preview never showed ${missing.join(", ")}.`]
+      ? [`The preview never showed ${missing.join(", ")}.`]
       : []),
   ]
 }

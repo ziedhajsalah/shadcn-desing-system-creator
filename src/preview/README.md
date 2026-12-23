@@ -20,7 +20,8 @@ May depend on `domain`, `catalog` and `components`, not on `editor`.
 - `showState("hover")` gives the props that make an element show a state. They include `data-shown-state`, so the state can be read from the element. An example without it shows no state in particular. A small card shows the state "small", because a card has no rule for each size. `showStateOf` does the same for an element that the component renders itself, such as the close button of a dialog.
 - `stayAsItIs` keeps a tab, a checkbox or a popup as it is when someone clicks it. The click only selects the part and the state in the editor. The example pages have ones that work.
 - `LabelledSample` is for one that is too large for a table.
-- `install-test` copies the folder into a real project. So the files use only the components from `src/catalog/<version>/preview`, plain elements, text, icons, Base UI's portal and each other.
+- `install-test` copies the folder into a real project. So the files use only the components from `src/catalog/<version>/preview`, plain elements, text, icons, images written in the file, Base UI's portal and each other.
+- Every class of a rule should have an example that it applies to. `WithIcon` puts an icon beside a text, for the classes that make the space there smaller. A state that would confuse a person here, such as a popup that closes, is only in `install-test/compare`.
 - `e2e/samples.spec.ts` checks that a person can see every part of a component, in every state that it can be in. The catalog and `src/properties/states.ts` list those.
 
 A page cannot switch on `:hover` or `:focus`. So `compiler/show-states.ts` changes the compiled CSS: each `:hover` also applies to `data-shown-state="hover"`, and the same for the focus. What the real mouse and keyboard do stays as it is. This is only in the preview, never in what gets installed. It has one gap: on a device without a mouse, `not-hover:` classes also apply to the examples that show hover.

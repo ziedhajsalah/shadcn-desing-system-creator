@@ -10,18 +10,16 @@ import { test as base } from "./test"
 /*
  * What the preview shows has to be what gets installed. So these tests compare
  * every computed CSS property of the samples, in every state, on both pages. Each
- * file in compare/ that describes a component says which samples and elements.
+ * file in compare/ that describes a component says which samples and elements. On a
+ * phone they are compared at rest.
  *
  * Not compared:
  * - Fonts that a design changes, because an install does not bring fonts yet. See
  *   paste-css.spec.ts for those.
  * - CSS variables, because they only matter through the properties that use them.
+ *   Those of an animation are compared, because it is not running then.
  * - Pseudo-elements that no component names, such as ::selection. The others, such
  *   as the ::placeholder of Input, are compared like elements.
- * - What the preview page has no example of: icons in badges and in buttons with
- *   text, an image or an action in a card, and a checkbox in a FieldLabel.
- * - Other window widths. Classes such as `md:` only show in a wide window here.
- * - What moves: a popup is compared after it has opened.
  */
 
 const test = base.extend<{
@@ -40,7 +38,7 @@ const test = base.extend<{
         openPreview(await context.newPage(), design),
       ])
       const page = await context.newPage()
-      const installed = await openInstalled(page, address, preview)
+      const installed = await openInstalled(page, address)
       return { design, preview, installed }
     })
   },

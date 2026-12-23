@@ -1,5 +1,6 @@
 import { FOCUS, HOVER, combineStates } from "./component"
 import type { ComparedComponent } from "./component"
+import { popupStates } from "./popup-states"
 
 /** Dialog, held open, with its overlay. Only its close button has more states. */
 export const dialog: ComparedComponent = {
@@ -18,9 +19,12 @@ export const dialog: ComparedComponent = {
     "icon to close": "[data-slot=dialog-close] > svg",
   },
   statesOn: ["button to close", "link in the description"],
-  states: combineStates(["default", "hover", "focus"], {
-    default: {},
-    hover: HOVER,
-    focus: FOCUS,
-  }),
+  states: [
+    ...combineStates(["default", "hover", "focus"], {
+      default: {},
+      hover: HOVER,
+      focus: FOCUS,
+    }),
+    ...popupStates({ on: ["overlay", "dialog"] }),
+  ],
 }

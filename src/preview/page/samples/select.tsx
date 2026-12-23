@@ -129,6 +129,16 @@ export function SelectSample() {
             </HeldList>
           </LabelledSample>
         ))}
+        <LabelledSample label="Value with an icon" name="select/with-icon">
+          <Select value="Value" modal={false} onOpenChange={stayAsItIs}>
+            <SelectTrigger aria-label="Select" {...showState("default")}>
+              <SelectValue>
+                <SunIcon />
+                Value
+              </SelectValue>
+            </SelectTrigger>
+          </Select>
+        </LabelledSample>
       </div>
     </SampleSection>
   )

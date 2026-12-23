@@ -1,87 +1,107 @@
 import { expect, test } from "@playwright/test"
 import type { RuleId } from "@/domain/catalog"
-import { combineStates } from "./component"
-import type { ComparedComponent, ComponentState } from "./component"
+import type { ComparedComponent } from "./component"
 import { trackCoverage } from "./coverage"
 import type { ExpectedCoverage } from "./coverage"
+import { listPartStates } from "./part-states"
+import type { PartInState } from "./part-states"
 import type { PageStyles } from "./read-styles"
 
-const states = combineStates(["default", "hover", "focus"], {
-  default: {},
-  hover: {},
-  focus: {},
-}).filter(({ ids }) => ids.length === 1)
-
-const component: ComparedComponent = {
-  id: "button",
-  samples: ["a"],
+const component: Pick<ComparedComponent, "elements"> = {
   elements: { button: "button", icon: "svg" },
-  states,
 }
 
+const ruleIds: Array<RuleId> = ["cn-input"]
+const partStates = listPartStates(ruleIds).filter(({ id }) =>
+  ["hover", "focus"].includes(id)
+)
 const expected: ExpectedCoverage = {
-  rules: { "cn-button": "h-8 dark:hover:h-9 focus-visible:h-10" },
-  ruleIds: ["cn-button"],
-  states: ["default", "hover", "focus"],
-  statesInSamples: [],
+  rules: { "cn-input": "h-8 dark:hover:h-9 focus-visible:h-10" },
+  ruleIds,
+  partStates,
 }
 
-test("notices a state that changed nothing, and a missing element", () => {
-  expect(
-    findMissing(expected, ({ name }) => (name === "hover" ? "20px" : "10px"))
-  ).toEqual([`the state "focus" of cn-button`, `the element "icon"`])
+/** How high a button is in each state. */
+type Heights = Readonly<Record<string, string>>
+
+const ALL_DIFFERENT: Heights = { hover: "20px", focus: "30px" }
+
+test("notices a class for a state that changes nothing", () => {
+  expect(findMissing(expected, { ...ALL_DIFFERENT, focus: "10px" })).toEqual([
+    `what the state "focus" changes in cn-input`,
+  ])
 })
 
 test("expects no change from a state that the design has no class for", () => {
-  const rules = { "cn-button": "h-8 focus-visible:h-10" }
+  const rules = { "cn-input": "h-8 focus-visible:h-10" }
 
   expect(
-    findMissing({ ...expected, rules }, ({ name }) =>
-      name === "focus" ? "20px" : "10px"
-    )
-  ).toEqual([`the element "icon"`])
+    findMissing({ ...expected, rules }, { ...ALL_DIFFERENT, hover: "10px" })
+  ).toEqual([])
 })
 
-test("notices a state of the catalog that nothing shows", () => {
+test("notices an element that is nowhere", () => {
+  expect(findMissing(expected, ALL_DIFFERENT, { hasIcon: false })).toEqual([
+    `the element "icon"`,
+  ])
+})
+
+test("notices a state that one part is never in, though another part is", () => {
+  const ofIcon: PartInState = {
+    ruleId: "cn-select-trigger",
+    id: "hover",
+    selector: "",
+  }
+
   expect(
     findMissing(
-      {
-        ...expected,
-        rules: {},
-        states: [...expected.states, "disabled", "invalid"],
-        statesInSamples: ["disabled"],
-      },
-      () => "10px"
+      { ...expected, partStates: [...partStates, ofIcon] },
+      ALL_DIFFERENT
     )
-  ).toEqual([`the state "invalid"`, `the element "icon"`])
+  ).toEqual([`the state "hover" of cn-select-trigger`])
 })
 
 test("notices a rule of the catalog that no compared element has", () => {
-  const ruleIds: Array<RuleId> = ["cn-button", "cn-button-size-lg"]
-
   expect(
-    findMissing({ ...expected, rules: {}, ruleIds }, () => "10px")
-  ).toEqual([`the element "icon"`, "the rule cn-button-size-lg"])
+    findMissing(
+      { ...expected, ruleIds: [...ruleIds, "cn-button-size-lg"] },
+      ALL_DIFFERENT
+    )
+  ).toEqual(["the rule cn-button-size-lg"])
 })
 
-/** What is missing when a button has these heights and no icon. */
+/** What is missing when a button with these heights was in each of the states. */
 function findMissing(
   coverage: ExpectedCoverage,
-  heightIn: (state: ComponentState) => string
+  heights: Heights,
+  { hasIcon = true } = {}
 ): ReadonlyArray<string> {
   const { add, findMissing: find } = trackCoverage(component, coverage)
-  const atRest = stylesWith("10px")
-  for (const state of states) add(state, stylesWith(heightIn(state)), atRest)
+  const atRest = stylesOf("10px", [])
+  for (const partState of partStates) {
+    const { id } = partState
+    const styles = stylesOf(heights[id] ?? "", [partState])
+    add({ name: id, ids: [id] }, styles, atRest)
+  }
   return find()
-}
 
-function stylesWith(height: string): PageStyles {
-  const rules: Array<RuleId> = ["cn-button"]
-  return {
-    properties: ["height"],
-    elements: [
-      { sample: "a", element: "button", rules, values: [height] },
-      { sample: "a", element: "icon", rules: [], values: null },
-    ],
+  function stylesOf(
+    height: string,
+    states: ReadonlyArray<PartInState>
+  ): PageStyles {
+    const icon = hasIcon ? ["16px"] : null
+    return {
+      properties: ["height"],
+      elements: [
+        {
+          sample: "a",
+          element: "button",
+          rules: ruleIds,
+          states,
+          values: [height],
+        },
+        { sample: "a", element: "icon", rules: [], states: [], values: icon },
+      ],
+    }
   }
 }
