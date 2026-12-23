@@ -723,17 +723,17 @@ test("only the row that changes renders again", async ({ page }) => {
   await selectPart("Button", "Size lg")
   const slider = page.getByRole("slider", { name: "Height" })
   const field = panelField(page, "Height in pixels")
-  // The first edit also shows the arrow and makes the buttons available.
-  await slider.press("ArrowRight")
-  await expect(field).toHaveValue("38")
   await renderedSince()
 
-  await slider.press("ArrowRight")
-  await expect(field).toHaveValue("40")
+  // The first edit also shows the arrow and makes the buttons available.
+  for (const height of ["38", "40"]) {
+    await slider.press("ArrowRight")
+    await expect(field).toHaveValue(height)
 
-  const rendered = await renderedSince()
-  expect(rendered.filter((name) => name === "PropertyLine")).toHaveLength(1)
-  expect(rendered).not.toContain("PropertyPanel")
+    const rendered = await renderedSince()
+    expect(rendered.filter((name) => name === "PropertyLine")).toHaveLength(1)
+    expect(rendered).not.toContain("PropertyPanel")
+  }
 })
 
 test("the names of the controls say what they belong to", async ({ page }) => {

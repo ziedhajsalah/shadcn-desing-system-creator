@@ -6,6 +6,7 @@ import {
   resetRules,
   resetTokens,
 } from "@/domain/edit-design"
+import type { DesignSystem } from "@/domain/design-schema"
 import type { FoundPart } from "@/domain/find-part"
 import { ActionButton } from "@/editor/controls/action-button"
 import { ComponentPanel } from "@/editor/rules/component-panel"
@@ -64,7 +65,7 @@ function SelectedSection({
     <InspectorPanel
       title={label}
       resetLabel={resetLabel}
-      isChanged={useDesign((design) => hasTokenEdits(design, tokenIds))}
+      hasEdits={(design) => hasTokenEdits(design, tokenIds)}
       onReset={() => store.edit(resetTokens(tokenIds))}
     >
       <Panel />
@@ -79,7 +80,7 @@ function SelectedComponent({ component, part }: FoundPart) {
     <InspectorPanel
       title={component.label}
       resetLabel="Reset all parts"
-      isChanged={useDesign((design) => hasRuleEdits(design, ruleIds))}
+      hasEdits={(design) => hasRuleEdits(design, ruleIds)}
       onReset={() => store.edit(resetRules(ruleIds))}
     >
       <ComponentPanel component={component} part={part} />
@@ -87,39 +88,48 @@ function SelectedComponent({ component, part }: FoundPart) {
   )
 }
 
-interface InspectorPanelProps {
+interface InspectorPanelProps extends ResetButtonProps {
   readonly title: string
-  readonly resetLabel?: string
-  readonly isChanged: boolean
-  readonly onReset: () => void
   readonly children: ReactNode
 }
 
-function InspectorPanel({
-  title,
-  resetLabel = "Reset",
-  isChanged,
-  onReset,
-  children,
-}: InspectorPanelProps) {
+function InspectorPanel({ title, children, ...reset }: InspectorPanelProps) {
   return (
     <>
       <div className="sticky top-0 z-10 flex h-11 items-center justify-between gap-2 border-b bg-background pr-3 pl-4 group-focus-visible/inspector:inset-ring-3 group-focus-visible/inspector:inset-ring-ring/50">
         <h2 id={TITLE_ID} className="truncate font-medium">
           {title}
         </h2>
-        <ActionButton
-          variant="outline"
-          size="sm"
-          disabled={!isChanged}
-          aria-describedby={TITLE_ID}
-          onClick={onReset}
-        >
-          <RotateCcwIcon data-icon="inline-start" />
-          {resetLabel}
-        </ActionButton>
+        <ResetButton {...reset} />
       </div>
       <div className="grid gap-6 p-4">{children}</div>
     </>
+  )
+}
+
+interface ResetButtonProps {
+  readonly resetLabel?: string
+  readonly hasEdits: (design: DesignSystem) => boolean
+  readonly onReset: () => void
+}
+
+/** On its own, so that the first edit does not render the whole panel again. */
+function ResetButton({
+  resetLabel = "Reset",
+  hasEdits,
+  onReset,
+}: ResetButtonProps) {
+  const isChanged = useDesign(hasEdits)
+  return (
+    <ActionButton
+      variant="outline"
+      size="sm"
+      disabled={!isChanged}
+      aria-describedby={TITLE_ID}
+      onClick={onReset}
+    >
+      <RotateCcwIcon data-icon="inline-start" />
+      {resetLabel}
+    </ActionButton>
   )
 }
