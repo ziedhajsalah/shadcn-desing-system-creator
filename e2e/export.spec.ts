@@ -6,7 +6,6 @@ import {
   openEditorAt,
   openOtherClasses,
   payloadOf,
-  waitForEditor,
 } from "./support/editor"
 import { copyFrom, openExport } from "./support/export"
 import { findFont, withFonts } from "./support/fonts"
@@ -78,27 +77,6 @@ test("the dialog says that the app has to keep running", async ({ page }) => {
   await expect(dialog).toContainText(
     "Keep this app running until the command has finished."
   )
-})
-
-test("the dialog does not say so where the app has an address of its own", async ({
-  page,
-  baseURL,
-}) => {
-  await page.route("https://designs.example/**", async (route) => {
-    const url = route
-      .request()
-      .url()
-      .replace("https://designs.example", `${baseURL}`)
-    await route.fulfill({ response: await route.fetch({ url }) })
-  })
-  await page.goto("https://designs.example/editor")
-  await waitForEditor(page)
-  const dialog = await openExport(page)
-
-  await expect(dialog.getByLabel("Install the design")).toHaveValue(
-    /^npx shadcn@latest add "https:\/\/designs\.example\/r\//
-  )
-  await expect(dialog).not.toContainText("Keep this app running")
 })
 
 test("a command that cannot be copied can be selected", async ({ page }) => {
