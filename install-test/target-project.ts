@@ -74,7 +74,10 @@ export async function createTargetProject(): Promise<TargetProject> {
       await run("npm", ["run", name], { cwd: folder })
     },
     runCopied: async (command) => {
-      await runInShell(command, { cwd: folder })
+      // Vite's server sets this to "production" in our process. A person's shell
+      // does not have it, and with it npm removes the project's devDependencies.
+      const { NODE_ENV: _, ...env } = process.env
+      await runInShell(command, { cwd: folder, env })
     },
     resetCss: () => copyFile(join(TEMPLATE, "src/index.css"), cssFile),
     serve: async () => {
