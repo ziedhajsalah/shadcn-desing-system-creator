@@ -72,6 +72,11 @@ describe("the current catalog", () => {
     }
   })
 
+  // Figma has Google's fonts, and the token files name a font by its label.
+  it.each(fonts)("labels $label with Google's name", ({ label, google }) => {
+    expect(label).toBe(google.importName.replaceAll("_", " "))
+  })
+
   it.each(styles)("knows the fonts $label starts with", ({ tokens }) => {
     const read = (id: FontTokenId) => readFontChoice(tokens.shared[id], fonts)
 
