@@ -64,7 +64,7 @@ async function createReader(
   component: ComparedComponent,
   page: SamplePage
 ): Promise<(state: ComponentState) => Promise<PageStyles>> {
-  const showState = await createStateSwitch(page, component.states)
+  const showState = await createStateSwitch(page, component)
   return async (state) => {
     await showState(state)
     return readStyles(page.html, component)

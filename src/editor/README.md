@@ -1,5 +1,5 @@
 The editor screen: store, panels and controls.
-May depend on `domain`, `properties`, `catalog`, `components` and `saved-designs`. Uses the preview and storage through interfaces only.
+May depend on `domain`, `properties`, `catalog`, `components` and `saved-designs`. Uses the preview and storage through interfaces only, and the list of components that the preview has samples of.
 
 `routes/editor.tsx` creates the compiler, and gives it to `DesignEditor` with the repository and the id from the address. `DesignEditor` opens the design, creates its store and shows the `Editor`, or the reason why the design cannot be opened.
 
@@ -11,6 +11,12 @@ May depend on `domain`, `properties`, `catalog`, `components` and `saved-designs
 - `history/` has the undo buttons and keys.
 - `preview/` compiles the design after each edit, shows it in the iframe, and reports classes that do not work. Fonts that did not load are in the view store (`failedFonts`), and the Fonts section says so.
 - `export/` has the dialog with a tab for each output: the install command, and the theme as CSS to paste.
+
+## What is selected
+
+`selection` in the view store is a theme section or a part of a component. The list on the left, the panel's part field, "Go to …" buttons and clicks in the preview all set it. The panel and the Component view follow it.
+
+After a click, the preview sends the names of the rules around the clicked element. `rules/pick-clicked-part.ts` picks one of them, because a button has a base, a variant and a size. `preview/use-click-to-select.ts` selects it and remembers that it came from a click. `ClickHint` tells screen readers, and in a narrow window it shows a button that goes to the panel. The focus stays in the preview.
 
 ## The address
 

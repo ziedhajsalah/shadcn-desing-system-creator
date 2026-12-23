@@ -74,19 +74,21 @@ for (const [undoKey, redoKey] of [
 
 test("the keys also work after a click in the preview", async ({ page }) => {
   const { preview, sample } = await openRadius(page)
-  const { radius, radiusSlider } = controlsOf(page)
+  const { radiusSlider } = controlsOf(page)
+  const button = sample("button/outline/default")
   await radiusSlider.press("ArrowRight")
 
   // Also in a page that has loaded again.
-  await sample("button/default/default").evaluate((button) => {
-    button.id = "before-reload"
+  await sample("button/default/default").evaluate((node) => {
+    node.id = "before-reload"
   })
   await preview.locator("html").evaluate(() => window.location.reload())
   await expect(preview.locator("#before-reload")).toHaveCount(0)
-  await sample("button/outline/default").click()
+  await button.click()
+  await expect(button).toHaveCSS("border-radius", "11px")
 
   await page.keyboard.press("Control+z")
-  await expect(radius).toHaveValue("10")
+  await expect(button).toHaveCSS("border-radius", "10px")
 })
 
 test("the keys do nothing behind an open dialog", async ({ page }) => {

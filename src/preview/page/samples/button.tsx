@@ -1,6 +1,10 @@
 import { PlusIcon } from "lucide-react"
 import type { ComponentProps } from "react"
 import { Button } from "@/catalog/2026-12/preview/button"
+import { SampleSection } from "./layout/sample-section"
+import { SampleTable } from "./layout/sample-table"
+import { showState } from "./layout/shown-state"
+import type { ShownState } from "./layout/shown-state"
 
 type ButtonProps = ComponentProps<typeof Button>
 
@@ -24,58 +28,54 @@ const SIZES = [
   "icon-lg",
 ] as const satisfies ReadonlyArray<ButtonProps["size"]>
 
+const STATES = [
+  "default",
+  "hover",
+  "focus",
+  "disabled",
+  "invalid",
+  "open",
+] as const satisfies ReadonlyArray<ShownState>
+
 /**
- * Button in every variant and size. Tests find one by the cell around it, such
- * as `[data-sample="button/outline/lg"]`. The name is not on the button itself,
- * because a class could react to it.
+ * Button in every variant and size, and every variant in each state. The states
+ * are in the default size only: all of them together would be 288 buttons.
  */
 export function ButtonSample() {
   return (
-    <table>
-      <caption className="pb-4 text-left font-medium">Button</caption>
-      <thead>
-        <tr>
-          <td />
-          {SIZES.map((size) => (
-            <th
-              key={size}
-              scope="col"
-              className="px-2 pb-2 text-left text-xs font-normal text-muted-foreground"
-            >
-              {size}
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {VARIANTS.map((variant) => (
-          <tr key={variant}>
-            <th
-              scope="row"
-              className="pr-4 text-left text-xs font-normal text-muted-foreground"
-            >
-              {variant}
-            </th>
-            {SIZES.map((size) => (
-              <td
-                key={size}
-                data-sample={`button/${variant}/${size}`}
-                className="p-2"
-              >
-                {size.startsWith("icon") ? (
-                  <Button variant={variant} size={size} aria-label="Add">
-                    <PlusIcon />
-                  </Button>
-                ) : (
-                  <Button variant={variant} size={size}>
-                    Button
-                  </Button>
-                )}
-              </td>
-            ))}
-          </tr>
-        ))}
-      </tbody>
-    </table>
+    <SampleSection title="Button">
+      <SampleTable
+        label="Button variants and sizes"
+        rowKind="Variant"
+        rows={VARIANTS}
+        columnKind="Size"
+        columns={SIZES}
+        nameOf={(variant, size) => `button/${variant}/${size}`}
+        renderSample={(variant, size) =>
+          size.startsWith("icon") ? (
+            <Button variant={variant} size={size} aria-label="Add">
+              <PlusIcon />
+            </Button>
+          ) : (
+            <Button variant={variant} size={size}>
+              Button
+            </Button>
+          )
+        }
+      />
+      <SampleTable
+        label="Button variants and states"
+        rowKind="Variant"
+        rows={VARIANTS}
+        columnKind="State"
+        columns={STATES}
+        nameOf={(variant, state) => `button/${variant}/default/${state}`}
+        renderSample={(variant, state) => (
+          <Button variant={variant} {...showState(state)}>
+            Button
+          </Button>
+        )}
+      />
+    </SampleSection>
   )
 }

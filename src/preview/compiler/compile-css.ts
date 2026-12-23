@@ -8,6 +8,7 @@ import type {
 import type { CompileInput } from "./compile-input"
 import { loadModifierOrder } from "./modifier-order"
 import { findRuleUsing, rulesToCss, unknownClass } from "./rules-to-css"
+import { showStates } from "./show-states"
 import { loadStylesheet } from "./stylesheets"
 import { tokensToCss } from "./tokens-to-css"
 
@@ -29,7 +30,7 @@ export async function compileCss({
     ].join("\n")
     const { build } = await compile(source, { loadStylesheet })
     // No class names: page.css already has the utilities.
-    return ok(build([]))
+    return ok(showStates(build([])))
   } catch (error) {
     return fail(describeFailure(error, rules))
   }

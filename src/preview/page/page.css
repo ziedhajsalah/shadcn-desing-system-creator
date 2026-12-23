@@ -27,3 +27,15 @@
     @apply font-sans;
   }
 }
+
+/* The browser's own outline for what has the focus, on samples that only show it:
+   see compiler/show-states.ts. */
+@layer base {
+  [data-shown-state="focus"] {
+    outline-style: auto;
+    outline-width: 1px;
+  }
+  a[data-shown-state="focus"] {
+    outline-offset: 1px;
+  }
+}

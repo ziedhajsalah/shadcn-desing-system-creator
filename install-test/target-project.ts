@@ -10,7 +10,7 @@ import {
   writeFile,
 } from "node:fs/promises"
 import { tmpdir } from "node:os"
-import { join } from "node:path"
+import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { promisify } from "node:util"
 import { preview } from "vite"
@@ -101,15 +101,16 @@ export async function createTargetProject(): Promise<TargetProject> {
  * they use the installed components.
  */
 async function copySamples(folder: string): Promise<void> {
-  await mkdir(folder)
-  const names = (await readdir(SAMPLES)).filter((name) =>
-    /(?<!\.test)\.tsx$/.test(name)
+  const names = (await readdir(SAMPLES, { recursive: true })).filter((name) =>
+    /(?<!\.test)\.tsx?$/.test(name)
   )
   await Promise.all(
     names.map(async (name) => {
       const source = await readFile(join(SAMPLES, name), "utf8")
+      const copy = join(folder, name)
+      await mkdir(dirname(copy), { recursive: true })
       await writeFile(
-        join(folder, name),
+        copy,
         source.replaceAll(/@\/catalog\/[^/]+\/preview\//g, "@/components/ui/")
       )
     })

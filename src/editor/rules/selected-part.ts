@@ -16,3 +16,12 @@ export function findSelectedPart(
     component?.parts[0]
   return component && part && { component, part }
 }
+
+/** Selects this part. */
+export function selectionOf({ component, part }: FoundPart): Selection {
+  return {
+    kind: "component",
+    componentId: component.id,
+    ruleId: part.ruleId,
+  }
+}

@@ -1,12 +1,15 @@
-import type { ComponentState } from "./component"
+import type { ComparedComponent, ComponentState } from "./component"
 import type { SamplePage } from "./sample-page"
 
-/** Puts every sample on a page into a state. */
+/**
+ * Puts the samples of a component into a state. The other samples on the page stay
+ * as they are, because some show a state of their own.
+ */
 export type StateSwitch = (state: ComponentState) => Promise<void>
 
 export async function createStateSwitch(
   { page, html }: SamplePage,
-  states: ReadonlyArray<ComponentState>
+  { samples, states }: ComparedComponent
 ): Promise<StateSwitch> {
   const allAttributes = states.flatMap(({ attributes }) =>
     Object.keys(attributes)
@@ -20,7 +23,9 @@ export async function createStateSwitch(
     depth: -1,
     pierce: true,
   })
-  const nodeIds = findSamples(tree).map(({ nodeId }) => nodeId)
+  const nodeIds = findSamples(tree, new Set(samples)).map(
+    ({ nodeId }) => nodeId
+  )
 
   return async ({ pseudoClasses, attributes }) => {
     await Promise.all(
@@ -32,15 +37,17 @@ export async function createStateSwitch(
       )
     )
     await html.evaluate(
-      (root, [names, values]) => {
-        for (const sample of root.querySelectorAll("[data-sample] > *")) {
-          for (const name of names) sample.removeAttribute(name)
+      (root, [sampleNames, names, values]) => {
+        for (const element of root.querySelectorAll("[data-sample] > *")) {
+          const sample = element.parentElement?.dataset.sample ?? ""
+          if (!sampleNames.includes(sample)) continue
+          for (const name of names) element.removeAttribute(name)
           for (const [name, value] of Object.entries(values)) {
-            sample.setAttribute(name, value)
+            element.setAttribute(name, value)
           }
         }
       },
-      [allAttributes, attributes] as const
+      [samples, allAttributes, attributes] as const
     )
   }
 }
@@ -53,10 +60,16 @@ interface DomNode {
   readonly contentDocument?: DomNode
 }
 
-/** The components on the page and in its iframes. */
-function findSamples(node: DomNode): Array<DomNode> {
-  const children = node.children ?? []
-  if (node.attributes?.includes("data-sample")) return [...children]
-  const inner = node.contentDocument ? [node.contentDocument] : []
-  return [...children, ...inner].flatMap(findSamples)
+/** The components in these samples, on the page and in its iframes. */
+function findSamples(
+  { attributes = [], children = [], contentDocument }: DomNode,
+  names: ReadonlySet<string>
+): Array<DomNode> {
+  // Names and values take turns.
+  const name = attributes[attributes.indexOf("data-sample") + 1]
+  if (attributes.includes("data-sample")) {
+    return name !== undefined && names.has(name) ? [...children] : []
+  }
+  const inner = contentDocument ? [contentDocument] : []
+  return [...children, ...inner].flatMap((node) => findSamples(node, names))
 }

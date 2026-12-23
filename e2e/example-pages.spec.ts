@@ -255,7 +255,7 @@ test("switching pages starts at the top and compiles nothing", async ({
   await expect.poll(scrollTop).toBe(0)
   await showExample(page, "sign-in")
   await showExample(page, "component")
-  await expect(preview.getByRole("table")).toBeVisible()
+  await expect(preview.getByRole("table").first()).toBeVisible()
 
   expect(compilesBefore).toBeGreaterThan(0)
   expect(await compiles()).toBe(compilesBefore)

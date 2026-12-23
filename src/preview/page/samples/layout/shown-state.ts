@@ -1,0 +1,30 @@
+/**
+ * The attribute on a sample's element that says which state it shows. The state
+ * can be read from it, so a click on the sample can also tell the state.
+ *
+ * A page cannot switch on `:hover` or `:focus`. So for "hover" and "focus" the
+ * preview's CSS reacts to this attribute too: see `compiler/show-states.ts`.
+ */
+export const SHOWN_STATE = "data-shown-state"
+
+/** What else the element needs, as in a real app. */
+const STATE_PROPS = {
+  default: {},
+  hover: {},
+  focus: {},
+  disabled: { disabled: true },
+  invalid: { "aria-invalid": true },
+  // Base UI sets these on a button while its menu is open.
+  open: {
+    "aria-haspopup": "menu",
+    "aria-expanded": true,
+    "data-popup-open": "",
+  },
+} as const
+
+export type ShownState = keyof typeof STATE_PROPS
+
+/** The props for an element that has to show a state, whatever the mouse does. */
+export function showState(state: ShownState) {
+  return { [SHOWN_STATE]: state, ...STATE_PROPS[state] }
+}

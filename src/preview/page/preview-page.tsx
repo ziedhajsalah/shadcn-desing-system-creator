@@ -1,16 +1,24 @@
-import { useEffect, useLayoutEffect, useState } from "react"
+import { useEffect, useEffectEvent, useLayoutEffect, useState } from "react"
 import type { ComponentType } from "react"
 import { connectToEditor } from "@/preview/protocol"
+import type { PreviewSelection } from "@/preview/protocol"
 import type { PreviewViewId } from "@/preview/views"
 import { ComponentPage } from "./component-page"
 import { DashboardPage } from "./examples/dashboard/dashboard-page"
 import { SettingsPage } from "./examples/settings/settings-page"
 import { SignInPage } from "./examples/sign-in/sign-in-page"
+import { findRuleNames } from "./find-rule-names"
+import { markElements } from "./mark-elements"
 import { createPreviewSurface } from "./preview-surface"
+import { hasSample } from "./samples"
 import { stayOnPage } from "./stay-on-page"
+import { useScrollPosition } from "./use-scroll-position"
+import { watchClicks } from "./watch-clicks"
 
 /** Each one brings its own landmarks and headings. */
-const PAGES: Readonly<Record<PreviewViewId, ComponentType>> = {
+const PAGES: Readonly<
+  Record<PreviewViewId, ComponentType<{ componentId: string | null }>>
+> = {
   component: ComponentPage,
   dashboard: DashboardPage,
   settings: SettingsPage,
@@ -20,7 +28,16 @@ const PAGES: Readonly<Record<PreviewViewId, ComponentType>> = {
 /** The page inside the editor's iframe. It shows what the editor sends. */
 export function PreviewPage() {
   const [view, setView] = useState<PreviewViewId>("component")
+  const [selection, setSelection] = useState<PreviewSelection>({
+    componentId: null,
+    ruleId: null,
+  })
   const [hasComponentCss, setHasComponentCss] = useState(false)
+  const { componentId } = selection
+  const isOneComponent = view === "component" && hasSample(componentId)
+  const shown = isOneComponent ? `component ${componentId}` : view
+  const keepInPlace = useScrollPosition(shown, selection)
+  const onClicked = useEffectEvent(keepInPlace)
 
   useEffect(() => {
     const surface = createPreviewSurface(document, (value) =>
@@ -34,14 +51,23 @@ export function PreviewPage() {
           return surface.setColorScheme(message.scheme)
         case "view":
           return setView(message.view)
+        case "selection":
+          return setSelection(message.selection)
         case "component-css":
           surface.setComponentCss(message.css)
           return setHasComponentCss(true)
       }
     })
+    const stopWatching = watchClicks(document, (element) => {
+      const ruleNames = findRuleNames(element)
+      if (ruleNames.length === 0) return
+      onClicked(element)
+      editor.send({ type: "clicked", ruleNames })
+    })
     editor.send({ type: "ready" })
 
     return () => {
+      stopWatching()
       editor.close()
       surface.remove()
     }
@@ -49,15 +75,18 @@ export function PreviewPage() {
 
   useEffect(() => stayOnPage(document), [])
 
-  // Another page starts at its top, wherever the last one was scrolled to.
+  // The selection is a new object each time that someone selects something, also
+  // when it is the same part again.
   useLayoutEffect(() => {
-    window.scrollTo(0, 0)
-  }, [view])
+    if (selection.ruleId === null) return
+    const elements = document.querySelectorAll(`.${selection.ruleId}`)
+    return markElements(document, [...elements])
+  }, [selection])
 
   // Without its CSS, a component would show for a moment as plain HTML.
   if (!hasComponentCss) return <LoadingPage />
   const Page = PAGES[view]
-  return <Page />
+  return <Page componentId={componentId} />
 }
 
 function LoadingPage() {

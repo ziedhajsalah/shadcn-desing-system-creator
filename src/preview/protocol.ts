@@ -1,4 +1,4 @@
-import type { ThemeTokens } from "@/domain/catalog"
+import type { RuleId, ThemeTokens } from "@/domain/catalog"
 import type { PreviewViewId } from "@/preview/views"
 
 /** The messages between the editor and the preview page in its iframe. */
@@ -11,12 +11,29 @@ export type EditorMessage =
   | { readonly type: "component-css"; readonly css: string }
   | { readonly type: "color-scheme"; readonly scheme: ColorScheme }
   | { readonly type: "view"; readonly view: PreviewViewId }
+  | { readonly type: "selection"; readonly selection: PreviewSelection }
+
+/** What is being edited. */
+export interface PreviewSelection {
+  /** The component that the Component view shows. Null for all of them. */
+  readonly componentId: string | null
+  /** The page marks the elements with this rule for a moment. */
+  readonly ruleId: RuleId | null
+}
 
 export type PreviewMessage =
   /** The page has loaded. It shows nothing until it gets every message above. */
   | { readonly type: "ready" }
   /** The font of a font variable with this value did not load. */
   | { readonly type: "font-failed"; readonly value: string }
+  /**
+   * Someone clicked an element. The names of its rules, and of the elements
+   * around it, from the inside out. Not every name is in the catalog.
+   */
+  | {
+      readonly type: "clicked"
+      readonly ruleNames: ReadonlyArray<ReadonlyArray<RuleId>>
+    }
 
 export interface Connection<TMessage> {
   send: (message: TMessage) => void

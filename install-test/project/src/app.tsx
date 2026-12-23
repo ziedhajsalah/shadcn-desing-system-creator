@@ -1,4 +1,3 @@
-import type { ComponentType } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import {
@@ -24,12 +23,8 @@ import {
   SelectValue,
 } from "@/components/ui/select"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
-
-/** The examples of the preview page. The test copies them into this project. */
-const samples = import.meta.glob<Record<string, ComponentType>>(
-  "./samples/*.tsx",
-  { eager: true }
-)
+// The examples of the preview page. The test copies them into this project.
+import { samples } from "./samples"
 
 export function App() {
   return window.location.pathname === "/samples" ? <Samples /> : <Everything />
@@ -38,13 +33,11 @@ export function App() {
 /** Has the same elements as the preview page, because components inherit styles. */
 function Samples() {
   return (
-    <main className="p-6">
+    <main className="flex flex-col gap-12 p-6">
       <h1 className="sr-only">Preview</h1>
-      {Object.values(samples)
-        .flatMap((file) => Object.values(file))
-        .map((Sample) => (
-          <Sample key={Sample.name} />
-        ))}
+      {samples.map(({ componentId, Sample }) => (
+        <Sample key={componentId} />
+      ))}
     </main>
   )
 }

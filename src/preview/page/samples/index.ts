@@ -1,0 +1,26 @@
+import type { ComponentType } from "react"
+import { BadgeSample } from "./badge"
+import { ButtonSample } from "./button"
+import { CardSample } from "./card"
+import { InputSample } from "./input"
+
+export interface ComponentSample {
+  /** As in the catalog. */
+  readonly componentId: string
+  readonly Sample: ComponentType
+}
+
+/**
+ * What the Component view can show, in its order. To add a component, add its
+ * file and a line here.
+ */
+export const samples: ReadonlyArray<ComponentSample> = [
+  { componentId: "button", Sample: ButtonSample },
+  { componentId: "input", Sample: InputSample },
+  { componentId: "card", Sample: CardSample },
+  { componentId: "badge", Sample: BadgeSample },
+]
+
+export function hasSample(componentId: string | null): boolean {
+  return samples.some((sample) => sample.componentId === componentId)
+}
