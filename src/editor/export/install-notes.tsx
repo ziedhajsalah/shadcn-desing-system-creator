@@ -1,9 +1,9 @@
-import type { ReactNode } from "react"
 import { Button } from "@/components/ui/button"
-import { startingStyle } from "@/domain/starting-style"
-import { useDesign, useDesignStore } from "@/editor/state/editor-context"
+import { useDesignStore } from "@/editor/state/editor-context"
 import { isThisComputer } from "@/lib/is-this-computer"
 import { listNames } from "./list-names"
+import { Lead, NoteList } from "./note-list"
+import { ProjectNeeds } from "./project-needs"
 
 interface InstallNotesProps {
   /** Whether the command installs fonts. */
@@ -17,11 +17,10 @@ interface InstallNotesProps {
  */
 export function InstallNotes({ hasFonts, onShowCss }: InstallNotesProps) {
   const { catalog } = useDesignStore()
-  const style = useDesign((design) => startingStyle(design, catalog).label)
   const components = listNames(catalog.components.map(({ label }) => label))
 
   return (
-    <ul className="grid list-disc gap-2 pl-4 text-muted-foreground marker:text-muted-foreground/60">
+    <NoteList>
       {isThisComputer(window.location.hostname) && (
         <li>
           <Lead>Keep this app running until the command has finished.</Lead> The
@@ -34,22 +33,7 @@ export function InstallNotes({ hasFonts, onShowCss }: InstallNotesProps) {
         {components}. The command asks first. Answer each question with “y”,
         because Enter alone means no.
       </li>
-      <li>
-        <Lead>Your project needs:</Lead>
-        <ul className="mt-1 grid list-[circle] gap-1 pl-4">
-          <li>
-            shadcn/ui. If it is not set up yet, the command offers to do that.
-            Choose Base UI and {style}.
-          </li>
-          <li>
-            Base UI. In a project with Radix, code that uses the replaced
-            components can stop working.
-          </li>
-          <li>
-            Tailwind CSS v4. With v3, the project no longer builds afterwards.
-          </li>
-        </ul>
-      </li>
+      <ProjectNeeds setUp="If it is not set up yet, the command offers to do that." />
       {hasFonts && (
         <li>
           <Lead>With Next.js, the fonts need app/layout.tsx.</Lead> The command
@@ -71,10 +55,6 @@ export function InstallNotes({ hasFonts, onShowCss }: InstallNotesProps) {
         Have you pasted the CSS of an earlier version? Remove it first, or it
         still wins over the new theme.
       </li>
-    </ul>
+    </NoteList>
   )
-}
-
-function Lead({ children }: { readonly children: ReactNode }) {
-  return <strong className="font-medium text-foreground">{children}</strong>
 }

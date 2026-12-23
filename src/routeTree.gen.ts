@@ -10,6 +10,7 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as DownloadRouteImport } from './routes/download'
 import { Route as EditorRouteImport } from './routes/editor'
 import { Route as PreviewRouteImport } from './routes/preview'
 import { Route as RPayloadRouteImport } from './routes/r.$payload'
@@ -18,6 +19,11 @@ import { Route as RFontsVersionTokenFontRouteImport } from './routes/r.fonts.$ve
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const DownloadRoute = DownloadRouteImport.update({
+  id: '/download',
+  path: '/download',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EditorRoute = EditorRouteImport.update({
@@ -43,6 +49,7 @@ const RFontsVersionTokenFontRoute = RFontsVersionTokenFontRouteImport.update({
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/download': typeof DownloadRoute
   '/editor': typeof EditorRoute
   '/preview': typeof PreviewRoute
   '/r/$payload': typeof RPayloadRoute
@@ -50,6 +57,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/download': typeof DownloadRoute
   '/editor': typeof EditorRoute
   '/preview': typeof PreviewRoute
   '/r/$payload': typeof RPayloadRoute
@@ -58,6 +66,7 @@ export interface FileRoutesByTo {
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/download': typeof DownloadRoute
   '/editor': typeof EditorRoute
   '/preview': typeof PreviewRoute
   '/r/$payload': typeof RPayloadRoute
@@ -67,6 +76,7 @@ export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
+    | '/download'
     | '/editor'
     | '/preview'
     | '/r/$payload'
@@ -74,6 +84,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
+    | '/download'
     | '/editor'
     | '/preview'
     | '/r/$payload'
@@ -81,6 +92,7 @@ export interface FileRouteTypes {
   id:
     | '__root__'
     | '/'
+    | '/download'
     | '/editor'
     | '/preview'
     | '/r/$payload'
@@ -89,6 +101,7 @@ export interface FileRouteTypes {
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  DownloadRoute: typeof DownloadRoute
   EditorRoute: typeof EditorRoute
   PreviewRoute: typeof PreviewRoute
   RPayloadRoute: typeof RPayloadRoute
@@ -102,6 +115,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof IndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/download': {
+      id: '/download'
+      path: '/download'
+      fullPath: '/download'
+      preLoaderRoute: typeof DownloadRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/editor': {
@@ -137,6 +157,7 @@ declare module '@tanstack/react-router' {
 
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  DownloadRoute: DownloadRoute,
   EditorRoute: EditorRoute,
   PreviewRoute: PreviewRoute,
   RPayloadRoute: RPayloadRoute,

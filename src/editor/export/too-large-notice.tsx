@@ -6,24 +6,23 @@ import { longestRule } from "./longest-rule"
 interface TooLargeNoticeProps {
   /** Such as "It needs 12% more room than a command has." */
   readonly size: string
-  readonly onShowCss: () => void
+  readonly onShowZip: () => void
 }
 
 /** Why there is no install command for a large design, and what to do. */
-export function TooLargeNotice({ size, onShowCss }: TooLargeNoticeProps) {
+export function TooLargeNotice({ size, onShowZip }: TooLargeNoticeProps) {
   const { catalog } = useDesignStore()
   const longest = findPart(catalog, useDesign(longestRule))
 
   return (
     <LeftOutNotice
       title="This design is too large for an install command."
-      action="Show the CSS"
-      onAction={onShowCss}
+      action="Show the zip"
+      onAction={onShowZip}
     >
-      {size}{" "}
+      {size} The zip has the whole design.
       {longest &&
-        `To get the command, shorten the longest lists of classes. The longest one is in ${nameOf(longest)}. `}
-      The CSS still has the whole theme, without the component changes.
+        ` To get the command, shorten the longest lists of classes. The longest one is in ${nameOf(longest)}.`}
     </LeftOutNotice>
   )
 }

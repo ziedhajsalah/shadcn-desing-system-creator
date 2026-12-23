@@ -3,6 +3,7 @@ import { MAX_INSTALL_PAYLOAD_LENGTH } from "@/domain/link/limits"
 import { packDesign } from "@/domain/link/pack-design"
 import { fail, ok } from "@/domain/result"
 import type { Result } from "@/domain/result"
+import { toFontsQuery } from "@/domain/theme-fonts"
 import type { FontSelection } from "@/domain/theme-fonts"
 
 /**
@@ -24,8 +25,8 @@ export function installCommand(
 
   const { payload, fitsInstallCommand } = packed.value
   if (!fitsInstallCommand) return fail(describeSize(payload.length))
-  const query = fonts === "all" ? "?fonts=all" : ""
-  return ok(`npx shadcn@latest add "${origin}/r/${payload}${query}"`)
+  const address = `${origin}/r/${payload}${toFontsQuery(fonts)}`
+  return ok(`npx shadcn@latest add "${address}"`)
 }
 
 function describeSize(length: number): string {

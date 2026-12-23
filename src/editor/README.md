@@ -10,7 +10,7 @@ May depend on `domain`, `properties`, `catalog`, `components` and `saved-designs
 - `saving/` opens and saves designs. It has the menu at the name and the messages when saving fails.
 - `history/` has the undo buttons and keys.
 - `preview/` compiles the design after each edit, shows it in the iframe, and reports classes that do not work. Fonts that did not load are in the view store (`failedFonts`), and the Fonts section says so.
-- `export/` has the dialog with a tab for each output: the install command, the theme as CSS to paste, and the theme as token files for Figma.
+- `export/` has the dialog with a tab for each output: the install command, the theme as CSS to paste, a zip with the component files and that CSS, and the theme as token files for Figma.
 - `sharing/` has the dialog with the link to the design, opens such a link, and shows the banner of a shared design.
 
 ## What is selected
@@ -124,7 +124,7 @@ export const zipOutput: ExportOutput = {
 }
 ```
 
-`Panel` only exists while its tab is open. `CopyField` shows a text with its copy button, and `DownloadButton` saves a file that the browser makes itself. When an output lacks something that the design has, say so with `LeftOutNotice` before the text to copy or the files, and open the tab that has it with the panel's `showOutput(id)`. The panel's `fonts` says whether the person's project also needs the fonts that the design keeps from its starting style. `StartingFontsOption` asks for that.
+`Panel` only exists while its tab is open. `CopyField` shows a text with its copy button, and `DownloadButton` saves a file that the browser makes itself. When an output lacks something that the design has, say so with `LeftOutNotice` before the text to copy or the files, and open the tab that has it with the panel's `showOutput(id)`. The panel's `fonts` says whether the person's project also needs the fonts that the design keeps from its starting style. `StartingFontsOption` asks for that. `UnfinishedDesign` says what is wrong when `useCompileProblem()` finds a class that does not work: an output with component files cannot be used then.
 
 ## How a design is saved
 

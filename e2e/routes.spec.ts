@@ -8,6 +8,15 @@ const routes = [
   { path: "/preview", heading: "Preview", serverRendered: false },
 ]
 
+test("the address of the zip has no page", async ({ page }) => {
+  const response = await page.goto("/download")
+
+  expect(response?.status()).toBe(404)
+  await expect(
+    page.getByRole("heading", { name: "Page not found" })
+  ).toBeVisible()
+})
+
 for (const { path, heading, serverRendered } of routes) {
   test(`${path} opens without errors`, async ({ page }) => {
     const errors = collectErrors(page)

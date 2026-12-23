@@ -8,7 +8,7 @@ export interface CompiledComponent {
   /**
    * The text of its .tsx file, in the form shadcn's CLI expects. The CLI still
    * has to point the imports at the project and fill in the icons and the
-   * heading font.
+   * heading font. For an output without the CLI, `finishComponent` does that.
    */
   readonly source: string
 }
@@ -21,11 +21,11 @@ export interface CompiledDesignSystem {
   /** The part of the design's fonts to write into the project. */
   readonly fonts: ThemeFonts
   readonly components: ReadonlyArray<CompiledComponent>
-  /** The npm packages the components need, apart from React. */
+  /** The npm packages the components need, apart from React and the icons. */
   readonly dependencies: ReadonlyArray<string>
 }
 
-export type ExporterId = "registry-item"
+export type ExporterId = "registry-item" | "zip"
 
 /** Turns a compiled design into one kind of output. */
 export interface Exporter<TOutput> {

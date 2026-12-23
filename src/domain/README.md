@@ -12,9 +12,10 @@ May depend on small pure libraries only. No React and no other `src` folder (ESL
 - `findRulesUsing` lists the rules that have a Tailwind utility, such as `shadow-md`.
 - `edit-design` has the changes that the editor makes, as functions from a design to the next one, and tells which variables and rules are edited.
 - `design-name` checks a name that someone typed, and finds a name for a new design that is not taken.
+- `toFileName` makes a design's name safe for a file, on every system.
 - `pixels` turns CSS lengths into pixels and back. `number-range` keeps a number in the range of a control.
 - `readFontChoice` says which of the catalog's fonts the value of a font variable is, or that a heading font follows the body font.
-- `themeCss` writes a design's theme as CSS to paste into a project, and `fontImports` the lines that load its fonts. It has every variable, but only the fonts that the design changes: the comments there and in `theme-fonts.ts` say why. It writes values as they are, and trusts `parseDesign` to have read them.
+- `themeCss` writes a design's theme as CSS to paste into a project, and `fontImports` the lines that load its fonts. It has every variable, but only the fonts that the design changes: the comments there and in `theme-fonts.ts` say why. It writes values as they are, and trusts `parseDesign` to have read them. `writeTheme` does the same for a design that is compiled already.
 - `figmaTokens` writes the theme as two token files that Figma imports as variables, and says what it had to leave out. `design-token` has the format of one value. `color/findOutsideSrgb` lists the colours that Figma gets a little different.
 - `link/packDesign` and `link/unpackDesign` turn a design into the text of a link and back, in the browser and on the server. Unpacking ends with `parseDesign`. `link/checksum` finds links that were damaged on their way. It does not stop anyone who makes a link on purpose.
 - `findPart` finds the component and the part that a rule belongs to, and `nameOf` gives their name for people.

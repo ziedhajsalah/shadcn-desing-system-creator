@@ -4,11 +4,13 @@ import { createDesign } from "@/domain/create-design"
 import type { DesignSystem } from "@/domain/design-schema"
 import { packDesign } from "@/domain/link/pack-design"
 import { unpackDesign } from "@/domain/link/unpack-design"
+import { respondToDownload } from "@/export/respond-to-download.server"
 import { respondToInstall } from "@/export/respond-to-install.server"
 
 /*
  * Links that someone made by hand to get code or remote content into the project
- * of the person who installs the design. To add one, add a line.
+ * of the person who installs the design, or copies the files of its zip. To add
+ * one, add a line.
  */
 
 const unedited = createDesign(currentCatalog, "nova", "Acme UI")
@@ -188,5 +190,9 @@ describe("a link is refused if it has", () => {
     })
     expect(response.status).toBe(404)
     expect(await response.json()).toEqual(error)
+
+    const zip = await respondToDownload(new Blob([payload]).stream(), "changed")
+    expect(zip.status).toBe(400)
+    expect(await zip.json()).toEqual(error)
   })
 })

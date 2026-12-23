@@ -18,6 +18,16 @@ import { startingStyle } from "@/domain/starting-style"
  */
 export type FontSelection = "changed" | "all"
 
+/** How the address of an output says it, such as `/r/<payload>?fonts=all`. */
+export function toFontsQuery(selection: FontSelection): string {
+  return selection === "all" ? "?fonts=all" : ""
+}
+
+/** Reads it back, from the part of the address after the `?`. */
+export function readFontsQuery(query: URLSearchParams): FontSelection {
+  return query.get("fonts") === "all" ? "all" : "changed"
+}
+
 export interface ThemeFonts {
   readonly variables: Readonly<Partial<Record<FontTokenId, string>>>
   /** The fonts that the variables name. The project has to import each. */

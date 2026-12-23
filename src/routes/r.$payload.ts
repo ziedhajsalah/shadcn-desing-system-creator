@@ -1,4 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router"
+import { readFontsQuery } from "@/domain/theme-fonts"
 
 /**
  * The address in the install command: `npx shadcn add <origin>/r/<payload>`. With
@@ -15,7 +16,7 @@ export const Route = createFileRoute("/r/$payload")({
         const { origin, searchParams } = new URL(request.url)
         return respondToInstall(params.payload, {
           origin,
-          fonts: searchParams.get("fonts") === "all" ? "all" : "changed",
+          fonts: readFontsQuery(searchParams),
         })
       },
     },

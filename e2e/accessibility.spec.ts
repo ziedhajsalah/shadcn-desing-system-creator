@@ -120,7 +120,7 @@ test.describe("every control has a name, and every colour enough contrast", () =
     await page.keyboard.press("Escape")
     await page.getByRole("button", { name: "Export" }).click()
     const dialog = page.getByRole("dialog", { name: "Export" })
-    for (const tab of ["Install command", "CSS", "Figma"]) {
+    for (const tab of ["Install command", "CSS", "Zip", "Figma"]) {
       await dialog.getByRole("tab", { name: tab }).click()
       await expectAccessible(page)
     }

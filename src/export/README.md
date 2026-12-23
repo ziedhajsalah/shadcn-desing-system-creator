@@ -6,8 +6,10 @@ May depend on `domain` and `catalog`.
 - `Exporter` turns a `CompiledDesignSystem` into one kind of output. To add an output, add a file with its exporter.
 - The CSS to paste is not made here. It needs only the theme, so the editor makes it itself with `themeCss` from `domain`.
 - `respondToInstall` answers shadcn's CLI, for the route `/r/$payload`. `npm run test:install` checks the result in a real project.
+- `respondToDownload` answers the export dialog with a zip, for the route `/download`. It reads the payload from the body of the request, and stops at the longest that a design can need.
+- `zipExporter` makes that zip. To add a file to it, add a line to `CONTENTS` in `zip.server.ts`. The path of a file never comes from the design.
 - `respondToFont` answers the CLI when it asks for a font, for the route `/r/fonts/…`. `font-item.server.ts` decides which fonts it has to ask for.
-- `shadcn.server.ts` is the only module that uses the `shadcn` package, apart from a test helper that does the rest of what its CLI does. The version is pinned in `package.json` because its compiler can change without notice.
+- `shadcn.server.ts` is the only module that uses the `shadcn` package. `applyRules` prepares a component file for the CLI, and `finishComponent` does what the CLI does during an install. `npm run test:install` checks that both ways give the same files. The version is pinned in `package.json` because its compiler can change without notice.
 
 ## Fonts in an install
 

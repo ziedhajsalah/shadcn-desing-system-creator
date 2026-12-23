@@ -7,7 +7,7 @@ import {
   openOtherClasses,
   payloadOf,
 } from "./support/editor"
-import { copyFrom, openExport } from "./support/export"
+import { copyFrom, downloadZip, openExport } from "./support/export"
 import { findFont, withFonts } from "./support/fonts"
 
 const unedited = createDesign(currentCatalog, "nova", "Test")
@@ -90,7 +90,9 @@ test("a command that cannot be copied can be selected", async ({ page }) => {
   await expect(dialog.getByRole("status")).toHaveText(/^Could not copy\./)
 })
 
-test("a design that is too long has no install command", async ({ page }) => {
+test("a design that is too long for the install command is offered the zip", async ({
+  page,
+}) => {
   const { select } = await openEditor(page)
   const classes = Array.from(
     { length: 2000 },
@@ -105,9 +107,23 @@ test("a design that is too long has no install command", async ({ page }) => {
   )
   await expect(dialog).toContainText("The longest one is in Button, Base.")
   await expect(dialog.getByLabel("Install the design")).toBeHidden()
+  await expect(dialog).toContainText("The zip has the whole design.")
 
-  await dialog.getByRole("button", { name: "Show the CSS" }).press("Enter")
-  await expect(dialog.getByLabel("Add the theme")).toBeVisible()
+  await dialog.getByRole("button", { name: "Show the zip" }).press("Enter")
+  await expect(dialog.getByRole("tab", { name: "Zip" })).toBeFocused()
+  const { files } = await downloadZip(dialog)
+  // They all set the width, so the last one wins.
+  expect(files["components/ui/button.tsx"]).toContain(classes.at(-1))
+
+  // The CSS has no command to send people to either.
+  await dialog.getByRole("tab", { name: "CSS" }).click()
+  await expect(dialog).toContainText(
+    "This design also changes Button. The zip includes that."
+  )
+  await dialog.getByRole("button", { name: "Show the zip" }).click()
+  await expect(
+    dialog.getByRole("button", { name: "Download zip" })
+  ).toBeVisible()
 })
 
 test("a class that does not work has to be fixed first", async ({ page }) => {
@@ -123,6 +139,13 @@ test("a class that does not work has to be fixed first", async ({ page }) => {
     `Button, Base: Tailwind does not know the class "rounded-hug".`
   )
   await expect(dialog.getByLabel("Install the design")).toBeHidden()
+  await dialog.getByRole("tab", { name: "Zip" }).click()
+  await expect(dialog.getByRole("alert")).toContainText(
+    "Fix this to get the zip."
+  )
+  await expect(
+    dialog.getByRole("button", { name: "Download zip" })
+  ).toBeHidden()
 
   await page.keyboard.press("Escape")
   await (await openOtherClasses(page)).fill("rounded-lg")
@@ -231,7 +254,7 @@ test("the CSS says that component changes are not included", async ({
   // The dialog opens with the tab that was used last.
   await page.getByRole("button", { name: "Export" }).click()
   await expect(dialog).toContainText(
-    "Component changes are not included. The CSS is only the theme. This design also changes Button and Card."
+    "Component changes are not included. The CSS is only the theme. This design also changes Button and Card. The install command and the zip include that."
   )
   await toInstall.press("Enter")
 
@@ -282,8 +305,8 @@ test("the dialog says how to add fonts where the command cannot", async ({
   await expect(dialog.getByRole("tab", { name: "CSS" })).toBeFocused()
 })
 
-test("both outputs can bring the starting font", async ({ page }) => {
-  await openEditor(page)
+test("every output can bring the starting font", async ({ page }) => {
+  await openEditor(page, unedited)
   const dialog = await openExport(page)
   const command = dialog.getByLabel("Install the design")
   await expect(command).not.toHaveValue(/fonts=/)
@@ -291,9 +314,133 @@ test("both outputs can bring the starting font", async ({ page }) => {
   await dialog.getByRole("checkbox", { name: "Include Geist" }).click()
   await expect(command).toHaveValue(/\?fonts=all"$/)
 
-  // It depends on the project, so it is the same for the other output.
+  // It depends on the project, so it is the same for the other outputs.
   await dialog.getByRole("button", { name: "Show the CSS" }).click()
   await expect(dialog.getByLabel("1. Install the font")).toBeVisible()
+  await dialog.getByRole("tab", { name: "Zip" }).click()
+  await expect(dialog.getByLabel("1. Install the packages")).toHaveValue(
+    /@fontsource-variable\/geist$/
+  )
+  const { files } = await downloadZip(dialog)
+  expect(files["fonts.css"]).toContain("@fontsource-variable/geist")
+  // The button for the command has a message of its own.
+  const message = dialog.getByRole("status").filter({ hasText: "Downloaded" })
+  await expect(message).toHaveText("Downloaded test.zip.")
+
+  // Without the font, the steps are for another zip than the one just saved.
+  await dialog.getByRole("checkbox", { name: "Include Geist" }).click()
+  await expect(message).toBeHidden()
+  expect((await downloadZip(dialog)).files["fonts.css"]).toBeUndefined()
+})
+
+test("one click downloads the finished files and the theme", async ({
+  page,
+}) => {
+  await openEditor(page, {
+    ...withFonts({ "font-sans": findFont("lora").value }),
+    name: "..Acme (UI)",
+    rules: { "cn-button-size-lg": "h-14 px-8" },
+  })
+  const dialog = await openExport(page, "Zip")
+  const { fileName, files } = await downloadZip(dialog)
+
+  expect(fileName).toBe("acme-ui.zip")
+  expect(Object.keys(files).sort()).toEqual([
+    ...["badge", "button", "card", "checkbox", "dialog", "input"].map(
+      (id) => `components/ui/${id}.tsx`
+    ),
+    ...["components/ui/select.tsx", "components/ui/tabs.tsx"],
+    ...["fonts.css", "theme.css"],
+  ])
+  expect(files["components/ui/button.tsx"]).toContain(`lg: "h-14 px-8"`)
+
+  // The same text as in the other tab.
+  await dialog.getByRole("tab", { name: "CSS" }).click()
+  await expect(dialog.getByLabel("3. Add the theme")).toHaveValue(
+    files["theme.css"]?.trimEnd() ?? ""
+  )
+})
+
+test("the dialog says what to do with the zip", async ({ page }) => {
+  await openEditor(page, withFonts({ "font-sans": findFont("lora").value }))
+  const dialog = await openExport(page, "Zip")
+
+  await expect(dialog.getByLabel("1. Install the packages")).toHaveValue(
+    "npm install @base-ui/react class-variance-authority cn lucide-react @fontsource-variable/lora"
+  )
+  await expect(dialog).toContainText(
+    "Copy the files in components/ui to src/components/ui with Vite, or to components/ui with Next.js."
+  )
+  await expect(dialog).toContainText(
+    "Paste the text of fonts.css at the very top of your CSS file: src/index.css with Vite, app/globals.css with Next.js. Then paste the text of theme.css at the end of the same file."
+  )
+  await expect(dialog).toContainText(
+    "Step 2 replaces your own files for these components: Button, Input, Card, Badge, Select, Dialog, Tabs and Checkbox."
+  )
+  await expect(dialog).toContainText("Your project needs:")
+})
+
+test("a zip that takes long is only asked for once", async ({ page }) => {
+  await openEditor(page)
+  let requests = 0
+  let answer = () => {}
+  const isAnswered = new Promise<void>((resolve) => (answer = resolve))
+  await page.route("**/download", async (route) => {
+    requests++
+    await isAnswered
+    await route.continue()
+  })
+  const dialog = await openExport(page, "Zip")
+  await dialog.getByRole("button", { name: "Download zip" }).press("Enter")
+
+  // It keeps the focus, but does nothing when it is pressed again.
+  const working = dialog.getByRole("button", { name: "Making the zip…" })
+  await expect(working).toBeFocused()
+  await expect(working).toBeDisabled()
+  await page.keyboard.press("Enter")
+
+  const download = page.waitForEvent("download")
+  answer()
+  await download
+  await expect(
+    dialog.getByRole("button", { name: "Download zip" })
+  ).toBeFocused()
+  expect(requests).toBe(1)
+})
+
+test("a failed download says why, and can be tried again", async ({ page }) => {
+  await openEditor(page)
+  const dialog = await openExport(page, "Zip")
+  const button = dialog.getByRole("button", { name: "Download zip" })
+  const error = dialog.getByRole("alert")
+
+  await page.route("**/download", (route) => route.abort())
+  await button.press("Enter")
+  await expect(error).toHaveText(
+    "Could not make the zip. The server did not answer. Check your connection and try again."
+  )
+  await expect(button).toBeFocused()
+
+  await page.unroute("**/download")
+  await page.route("**/download", (route) => route.fulfill({ status: 500 }))
+  await button.press("Enter")
+  await expect(error).toHaveText(
+    "Could not make the zip. Something went wrong on the server. Try again."
+  )
+
+  // What the server says about a design that it cannot use.
+  await page.unroute("**/download")
+  await page.route("**/download", (route) =>
+    route.continue({ postData: "damaged" })
+  )
+  await button.press("Enter")
+  await expect(error).toHaveText(
+    "Could not make the zip. This link is incomplete or damaged."
+  )
+
+  await page.unroute("**/download")
+  await downloadZip(dialog)
+  await expect(error).toBeHidden()
 })
 
 test("a link with more than a colour in a colour is refused", async ({

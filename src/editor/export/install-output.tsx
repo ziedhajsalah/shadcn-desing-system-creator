@@ -1,5 +1,3 @@
-import type { ReactNode } from "react"
-import { findPart, nameOf } from "@/domain/find-part"
 import { themeFonts } from "@/domain/theme-fonts"
 import { useCompileProblem } from "@/editor/preview/compiled-design"
 import { useDesign, useDesignStore } from "@/editor/state/editor-context"
@@ -9,6 +7,7 @@ import { installCommand } from "./install-command"
 import { InstallNotes } from "./install-notes"
 import { StartingFontsOption } from "./starting-fonts-option"
 import { TooLargeNotice } from "./too-large-notice"
+import { UnfinishedDesign } from "./unfinished-design"
 
 export const installOutput: ExportOutput = {
   id: "install",
@@ -23,13 +22,7 @@ function InstallOutput({ showOutput, fonts, onFontsChange }: OutputPanelProps) {
   const problem = useCompileProblem()
 
   if (problem) {
-    const found = findPart(catalog, problem.ruleId)
-    return (
-      <NoCommand>
-        {found && `${nameOf(found)}: `}
-        {problem.message} Fix this to get the install command.
-      </NoCommand>
-    )
+    return <UnfinishedDesign problem={problem} output="the install command" />
   }
 
   const command = installCommand(window.location.origin, design, fonts)
@@ -37,7 +30,7 @@ function InstallOutput({ showOutput, fonts, onFontsChange }: OutputPanelProps) {
     return (
       <TooLargeNotice
         size={command.error}
-        onShowCss={() => showOutput("css")}
+        onShowZip={() => showOutput("zip")}
       />
     )
   }
@@ -61,17 +54,5 @@ function InstallOutput({ showOutput, fonts, onFontsChange }: OutputPanelProps) {
         onShowCss={() => showOutput("css")}
       />
     </div>
-  )
-}
-
-/** Something is wrong with the design, and has to be fixed first. */
-function NoCommand({ children }: { readonly children: ReactNode }) {
-  return (
-    <p
-      role="alert"
-      className="rounded-lg border border-destructive/40 p-3 wrap-break-word"
-    >
-      {children}
-    </p>
   )
 }
