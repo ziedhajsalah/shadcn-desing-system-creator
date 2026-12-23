@@ -8,18 +8,11 @@ import type { EditorMessage } from "@/preview/protocol"
 import { PREVIEW_VIEWS } from "@/preview/views"
 import type { PreviewViewId } from "@/preview/views"
 import { countCompiles, openEditor, openOtherClasses } from "./support/editor"
+import { expectView } from "./support/views"
 
 const unedited = createDesign(currentCatalog, "nova", "Test")
 
 const examples = PREVIEW_VIEWS.filter(({ isExample }) => isExample)
-
-/** The heading that shows which page is open. */
-const HEADINGS: Record<PreviewViewId, string> = {
-  component: "Preview",
-  dashboard: "Overview",
-  settings: "Settings",
-  "sign-in": "Sign in to Tindlebrook",
-}
 
 for (const { id } of examples) {
   for (const scheme of ["light", "dark"] as const) {
@@ -285,9 +278,7 @@ test.describe("nothing leaves the page", () => {
         await link.click({ button: "middle" })
       }
 
-      await expect(
-        preview.getByRole("heading", { level: 1, name: HEADINGS[id] })
-      ).toBeVisible()
+      await expectView(preview, id)
       expect(await isSamePage()).toBe(true)
       expect(context.pages()).toHaveLength(1)
     })
@@ -331,11 +322,7 @@ async function openExample(
 
 async function showExample(page: Page, view: PreviewViewId) {
   await send(page, { type: "view", view })
-  await expect(
-    page
-      .frameLocator("iframe")
-      .getByRole("heading", { level: 1, name: HEADINGS[view] })
-  ).toBeVisible()
+  await expectView(page.frameLocator("iframe"), view)
 }
 
 async function send(page: Page, message: EditorMessage) {

@@ -47,7 +47,9 @@ jobs:
       - run: npm ci
       # npx runs the locked Playwright, which picks the matching Chromium. It is
       # not cached because restoring it takes about as long as downloading it.
-      - run: npx playwright install --with-deps chromium
+      # Without --with-deps: these machines have what Chromium needs, and the
+      # fonts it would add come from a server that can take more than 5 minutes.
+      - run: npx playwright install chromium
       - run: npm run ${{ matrix.script }}
       # What the page looked like, as text. A failure that only happens here, and
       # rarely, cannot be explained without it.

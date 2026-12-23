@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
+import { PREVIEW_VIEWS } from "@/preview/views"
+import type { PreviewViewId } from "@/preview/views"
 import { FIRST_LOAD, openEditor } from "./support/editor"
 import { collectErrors, waitForHydration } from "./support/hydration"
 import {
@@ -13,6 +15,7 @@ import {
   showRadius,
   storeDesigns,
 } from "./support/saved-designs"
+import { expectView } from "./support/views"
 
 const acme = designCalled("Acme")
 const bolt = designCalled("Bolt")
@@ -281,13 +284,14 @@ test.describe("from the editor", () => {
   })
 })
 
-/** The parts of the picture, by where the preview has them too. */
+/** The parts of the picture, by the view that has them too. */
 const PICTURE_PARTS = {
-  Component: [
+  component: [
     ".cn-button-variant-default.cn-button-size-default",
     ".cn-button-variant-outline.cn-button-size-default",
   ],
-  "Settings form": [
+  dashboard: [],
+  settings: [
     ".cn-card",
     ".cn-card-header",
     ".cn-card-title",
@@ -295,8 +299,8 @@ const PICTURE_PARTS = {
     ".cn-card-footer",
     ".cn-input",
   ],
-  "Sign-in page": [".cn-badge-variant-secondary"],
-}
+  "sign-in": [".cn-badge-variant-secondary"],
+} as const satisfies Record<PreviewViewId, ReadonlyArray<string>>
 
 test("the picture of a style looks like the preview", async ({ page }) => {
   // Wide enough for the preview to have the same breakpoints.
@@ -319,9 +323,10 @@ test("the picture of a style looks like the preview", async ({ page }) => {
   const readPreview = async (scheme: "light" | "dark") => {
     await setColorScheme(scheme)
     const looks: Record<string, unknown> = {}
-    for (const [view, parts] of Object.entries(PICTURE_PARTS)) {
-      await page.getByRole("button", { name: view, exact: true }).click()
-      for (const part of parts) {
+    for (const { id, label } of PREVIEW_VIEWS) {
+      await page.getByRole("button", { name: label, exact: true }).click()
+      await expectView(preview, id)
+      for (const part of PICTURE_PARTS[id]) {
         const element = preview.locator(part).filter({ visible: true }).first()
         looks[part] = await element.evaluate(readLook)
       }
