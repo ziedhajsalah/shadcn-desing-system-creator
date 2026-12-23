@@ -134,11 +134,39 @@
   }
   body {
     @apply bg-background text-foreground;
-    /* shadcn's own is so pale that its focus rings, which are half transparent,
-       have less than the contrast of 3:1 that WCAG asks for. */
+    /* WCAG asks for a contrast of 4.5:1 for text, and of 3:1 for what shows where
+       a control is, what is selected and what has the focus. shadcn's own colours
+       have less: its red on a tint of itself, its borders of fields, and its focus
+       rings, which are half transparent. */
+    --destructive: oklch(0.505 0.213 27.518);
+    --input: oklch(0.64 0 0);
     --ring: oklch(0.269 0 0);
   }
   html {
     @apply font-sans;
+  }
+}
+
+/* With colours of their own ("high contrast" in Windows), browsers leave out
+   shadows and backgrounds. So draw a line around what is selected, and a thicker
+   one around what has the focus. Outside of the layers, so that these win from
+   `outline-none`, and from `outline-hidden`, which outlines every item. */
+@media (forced-colors: active) {
+  [role="option"],
+  [role="menuitem"] {
+    outline: none;
+  }
+  [aria-pressed="true"],
+  [aria-current="true"],
+  [role="tab"][aria-selected="true"],
+  [data-slot="slider-track"] {
+    outline: 1px solid;
+    outline-offset: -1px;
+  }
+  :focus-visible,
+  [data-slot="slider-thumb"]:has(:focus-visible),
+  [data-highlighted] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
   }
 }

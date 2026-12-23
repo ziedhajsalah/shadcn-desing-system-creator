@@ -103,7 +103,7 @@ function ScreenColor({ color, onUse }: ScreenColorProps) {
     <div
       ref={container}
       tabIndex={-1}
-      className="flex h-8 items-center justify-between gap-2 outline-none"
+      className="flex h-8 items-center justify-between gap-2 rounded-sm outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
     >
       {fitsSrgb(color) ? (
         <PopoverDescription className="text-xs">

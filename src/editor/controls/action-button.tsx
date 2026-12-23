@@ -16,6 +16,8 @@ export function ActionButton({
       focusableWhenDisabled
       className={cn(
         "aria-disabled:cursor-not-allowed aria-disabled:opacity-50",
+        // Half of it is left then, as much as around other buttons.
+        "aria-disabled:focus-visible:ring-ring",
         className
       )}
       {...props}

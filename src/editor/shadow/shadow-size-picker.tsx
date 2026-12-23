@@ -36,7 +36,7 @@ function SizeOption({ id }: { readonly id: ShadowTokenId }) {
   return (
     <ToggleGroupItem
       value={id}
-      className="h-auto min-w-0 flex-col gap-1.5 p-1 pb-1.5 text-foreground/75 aria-pressed:bg-accent aria-pressed:text-foreground"
+      className="h-auto min-w-0 flex-col gap-1.5 p-1 pb-1.5 text-foreground/75 aria-pressed:bg-accent aria-pressed:text-foreground aria-pressed:inset-ring aria-pressed:inset-ring-input"
     >
       <ShadowSample value={value} />
       <span className="flex h-4 items-center gap-1.5 text-xs">

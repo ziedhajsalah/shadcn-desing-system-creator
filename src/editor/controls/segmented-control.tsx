@@ -39,7 +39,7 @@ export function SegmentedControl<TId extends string>({
         <ToggleGroupItem
           key={id}
           value={id}
-          className="h-6 text-foreground/75 aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm"
+          className="h-6 text-foreground/75 aria-pressed:bg-background aria-pressed:text-foreground aria-pressed:shadow-sm aria-pressed:inset-ring aria-pressed:inset-ring-input"
         >
           {text}
           {isChanged && <ChangedDot />}

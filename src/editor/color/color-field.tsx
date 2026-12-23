@@ -93,6 +93,8 @@ export function ColorField({
               <Button
                 variant="outline"
                 size="icon"
+                // Nothing else shows where the button is when the colour is white.
+                className="border-input"
                 aria-label={`${label}: open the colour picker`}
                 style={{ background: swatchBackground(color) }}
               />
