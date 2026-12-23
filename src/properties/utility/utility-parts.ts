@@ -18,11 +18,14 @@ export function isReplacedBy(utility: string, later: string): boolean {
 }
 
 export interface UtilityParts {
-  /** Such as "rounded-t" for `rounded-t-lg`. */
+  /** Such as "rounded-t" for `rounded-t-lg`, or "--gap" for `[--gap:1rem]`. */
   readonly root: string
   /** Such as "lg". Empty if there is none, as in `border`. */
   readonly value: string
 }
+
+/** A class that sets a CSS variable, such as `[--gap:1rem]`. */
+const VARIABLE = /^\[(--[\w-]+):(.+)\]$/
 
 /**
  * Takes a utility apart, if its value is of the same kind as the example. If that
@@ -35,6 +38,10 @@ export function splitUtility(
   // `cn` takes "-px-2" for a padding. Tailwind does not know it.
   if (utility.startsWith("-")) return null
 
+  const [, variable, text] = VARIABLE.exec(utility) ?? []
+  if (variable !== undefined && text !== undefined) {
+    return { root: variable, value: text }
+  }
   for (const end of findEnds(utility)) {
     const root = utility.slice(0, end)
     const example = `${root}-${exampleValue}`
@@ -46,6 +53,7 @@ export function splitUtility(
 }
 
 export function joinUtility({ root, value }: UtilityParts): string {
+  if (root.startsWith("--")) return `[${root}:${value}]`
   return value === "" ? root : `${root}-${value}`
 }
 

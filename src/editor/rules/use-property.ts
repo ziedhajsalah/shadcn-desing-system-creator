@@ -8,8 +8,8 @@ import type { ClassList } from "@/properties/class-list"
 import type {
   CustomValue,
   PropertyAdapter,
-  StateCondition,
 } from "@/properties/property-adapter"
+import type { PartState } from "@/properties/states"
 import { classesOf, startingClassesOf } from "./class-lists"
 import type { ElementRules } from "./element-rules"
 import { readProperty } from "./property-reading"
@@ -18,7 +18,7 @@ import type { PropertyReading } from "./property-reading"
 /** What the panel edits: one state of one part. */
 export interface RulePlace {
   readonly ruleId: RuleId
-  readonly state: StateCondition
+  readonly state: PartState
   readonly element: ElementRules
 }
 

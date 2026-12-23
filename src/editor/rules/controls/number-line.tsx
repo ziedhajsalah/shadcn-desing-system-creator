@@ -26,6 +26,11 @@ export interface NumberLineProps extends Pick<
   /** What the field accepts. */
   readonly fieldRange: NumberRange
   readonly read: (text: string, range: NumberRange) => TypedNumber
+  /**
+   * What there is when nothing sets a value, so where the arrow keys start. Zero if
+   * it is left out.
+   */
+  readonly whenEmpty?: number
   /** For a line below the first one of a control. Null for one without a label. */
   readonly subLabel?: ReactNode
 }
@@ -42,6 +47,7 @@ export function NumberLine({
   sliderRange,
   fieldRange,
   read,
+  whenEmpty = 0,
   subLabel,
   onChange,
   onChangeEnd,
@@ -83,6 +89,7 @@ export function NumberLine({
         range={fieldRange}
         draft={draft}
         inherited={inherited}
+        whenEmpty={whenEmpty}
         isEmpty={value === null}
         read={readField}
         onChange={onChange}

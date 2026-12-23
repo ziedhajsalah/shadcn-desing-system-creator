@@ -5,6 +5,7 @@ import { ColorControl } from "./color-control"
 import { FontSizeControl } from "./font-size-control"
 import { FontWeightControl } from "./font-weight-control"
 import { LengthControl } from "./length-control"
+import { OpacityControl } from "./opacity-control"
 import { PercentControl } from "./percent-control"
 import { PixelsControl } from "./pixels-control"
 import type { PropertyControlProps } from "./property-control"
@@ -33,6 +34,7 @@ const CONTROLS: {
   "font-size": FontSizeControl,
   "font-weight": FontWeightControl,
   percent: PercentControl,
+  opacity: OpacityControl,
   shadow: ShadowControl,
 }
 

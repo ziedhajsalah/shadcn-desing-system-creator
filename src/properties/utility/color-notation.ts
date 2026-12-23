@@ -1,7 +1,7 @@
 import { COLOR_TOKEN_IDS } from "@/domain/catalog"
 import { FIXED_COLORS } from "@/properties/color"
 import type { ColorValue } from "@/properties/color"
-import { fractionToPercent } from "./percent"
+import { readOpacity, writeOpacity } from "./opacity-notation"
 import { splitAtSlash } from "./value-notation"
 import type { ValueNotation } from "./value-notation"
 
@@ -21,28 +21,6 @@ export const colorNotation: ValueNotation<ColorValue> = {
     if (value.color === "transparent") return value.color
     const { color, opacity } = value
     if (opacity === 100) return color
-    return `${color}/${isOpacityStep(opacity) ? opacity : `[${opacity}%]`}`
+    return `${color}/${writeOpacity(opacity)}`
   },
-}
-
-/** In percent. "80", "[80%]" and "[0.8]" are the same. */
-function readOpacity(text: string): number | null {
-  const [, step, inBrackets, sign] =
-    /^(?:(\d+(?:\.\d+)?)|\[(\d*\.?\d+)(%?)\])$/.exec(text) ?? []
-
-  if (step !== undefined) {
-    return isOpacityStep(Number(step)) ? inRange(Number(step)) : null
-  }
-  if (inBrackets === undefined) return null
-  const number = Number(inBrackets)
-  return inRange(sign === "%" ? number : fractionToPercent(number))
-}
-
-/** Tailwind knows `/2.5` and `/33.25`, but not `/33.3`. */
-function isOpacityStep(percent: number): boolean {
-  return Number.isInteger(percent * 4)
-}
-
-function inRange(percent: number): number | null {
-  return percent <= 100 ? percent : null
 }

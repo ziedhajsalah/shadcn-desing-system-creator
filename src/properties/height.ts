@@ -8,5 +8,5 @@ export const height = createUtilityAdapter({
   utility: "h",
   exampleValue: "0",
   notation: lengthNotation,
-  shared: { utility: "size", rest: "w", isRestRead: false },
+  shared: { utility: "size", rest: "w", isRestTied: true },
 })

@@ -7,6 +7,7 @@ import type { FontSize } from "./font-size"
 import { fontWeight } from "./font-weight"
 import type { FontWeight } from "./font-weight"
 import { letterSpacing } from "./letter-spacing"
+import { opacity } from "./opacity"
 import { ringColor } from "./ring-color"
 import { ringWidth } from "./ring-width"
 import { shadow } from "./shadow"
@@ -14,8 +15,8 @@ import type { ShadowStep } from "./shadow"
 import { textColor } from "./text-color"
 import { describeCases } from "./utility/describe-cases"
 
-const color = (name: "input" | "primary" | "ring", opacity = 100) =>
-  ({ color: name, opacity }) satisfies ColorValue
+const color = (name: "input" | "primary" | "ring", percent = 100) =>
+  ({ color: name, opacity: percent }) satisfies ColorValue
 const custom = (text: string) => ({ custom: text })
 
 const MIX = "bg-[color-mix(in_oklch,var(--secondary),var(--foreground)_5%)]"
@@ -103,6 +104,15 @@ describeCases(letterSpacing, -2.9, [
   ["tracking-[0.07em]", 7, "tracking-[-0.029em]", ""],
   // How many percent this is depends on the font size.
   ["tracking-[1px]", custom("tracking-[1px]"), "tracking-[-0.029em]", ""],
+])
+
+describeCases(opacity, 33.3, [
+  ["", null, "opacity-[33.3%]", ""],
+  ["opacity-50 p-2", 50, "opacity-[33.3%] p-2", "p-2"],
+  ["opacity-[0.67]", 67, "opacity-[33.3%]", ""],
+  ["opacity-(--x)", custom("opacity-(--x)"), "opacity-[33.3%]", ""],
+  // More than Tailwind knows.
+  ["opacity-150", custom("opacity-150"), "opacity-[33.3%]", ""],
 ])
 
 describeCases<ShadowStep>(shadow, "lg", [

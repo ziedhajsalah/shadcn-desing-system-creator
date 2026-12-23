@@ -17,7 +17,7 @@ May depend on `domain`, `catalog` and `components`, not on `editor`.
 `page/samples/` has a file for each component that the Component view can show, with every variant, size and state. To add one, add a file and a line in `samples/index.ts`. The editor uses that list too, to say what the view does not show yet.
 
 - `SampleTable` puts an example in each cell, with the name that tests find it by: `button/outline/lg`, or `button/outline/default/hover` for one that shows a state. Outside a table, put `data-sample` around each example.
-- `showState("hover")` gives the props that make an element show a state. They include `data-shown-state`, so the state can be read from the element. An example without it shows no state in particular. `showStateOf` does the same for an element that the component renders itself, such as the close button of a dialog.
+- `showState("hover")` gives the props that make an element show a state. They include `data-shown-state`, so the state can be read from the element. An example without it shows no state in particular. A small card shows the state "small", because a card has no rule for each size. `showStateOf` does the same for an element that the component renders itself, such as the close button of a dialog.
 - `LabelledSample` is for one that is too large for a table.
 - `install-test` copies the folder into a real project. So the files use only the components from `src/catalog/<version>/preview`, plain elements, text, icons, Base UI's portal and each other.
 - `e2e/samples.spec.ts` checks that a person can see every part of a component, in every state that it can be in. The catalog and `src/properties/states.ts` list those.

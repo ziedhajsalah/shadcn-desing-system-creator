@@ -19,6 +19,7 @@ const RADII: ReadonlyArray<Radius> = [
   { step: "none" },
   { step: "2xl" },
   { step: "full" },
+  { step: "md", limit: 10 },
   { pixels: 10 },
 ]
 const COLORS: ReadonlyArray<ColorValue> = [
@@ -34,6 +35,7 @@ const FONT_SIZES: ReadonlyArray<FontSize> = [
 ]
 const FONT_WEIGHTS: ReadonlyArray<FontWeight> = ["normal", "bold"]
 const PERCENTAGES = [-2.5, 0, 2.9]
+const OPACITIES = [0, 33.3, 50, 100]
 const SHADOWS: ReadonlyArray<ShadowStep> = ["none", "xl"]
 
 for (const property of PROPERTIES) {
@@ -58,6 +60,9 @@ for (const property of PROPERTIES) {
       break
     case "percent":
       describeProperty(property, PERCENTAGES)
+      break
+    case "opacity":
+      describeProperty(property, OPACITIES)
       break
     case "shadow":
       describeProperty(property, SHADOWS)

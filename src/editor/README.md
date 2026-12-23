@@ -46,11 +46,13 @@ export const shadows: ThemeSection = {
 
 `rules/component-panel.tsx` edits one part in one state. Everything in it is a view of the part's class list, which `properties/` reads and writes. So the controls and "Other classes" cannot disagree.
 
-- `PropertyPanel` has a `PropertyRow` for each property in `PROPERTY_GROUPS`. A row has a second line for dark mode where the part looks different there. Nobody can add such a line where there is none.
+- `PropertyPanel` has a `PropertyRow` for each property in `PROPERTY_GROUPS` that `isOffered` for the part. A row has a second line for dark mode where the part looks different there. Nobody can add such a line where there is none.
 - `useProperty(property, place)` gives a line its `value`, what the part looks like without one (`inherited`), `isChanged`, `change(value)` and `reset()`. A line renders again only when one of these changes.
 - A line is dark when the rule has a value, and grey when it has none. Then it shows what the part looks like, if that is certain, and a word that says where it comes from. `describe-reading.ts` has the words. A value that no control can show is there as its class.
 - `RestoreButton` is the one button of a line: an arrow resets a value that was changed, a cross removes one that is as it was.
-- `property-notes.ts` has short notes for things in a class list that would surprise someone. To add one, add an entry.
+- `property-notes.ts` has short notes for things in a class list that would surprise someone. To add one, add an entry. With `goTo`, it gets a link to another part.
+- `stronger-values.ts` says which variants or sizes have a value of their own, because the value of the base does not show there.
+- A padding that follows the spacing of the card shows that spacing. `use-card-spacing.ts` looks it up.
 - `OtherClassesField` has the classes that no control shows. It opens by itself when one of them does not work.
 
 A new property appears by itself. A new `kind` needs a control: add a file in `rules/controls/`, and a line in `rules/controls/property-controls.ts`. A control gets the props in `property-control.ts` and returns a `MainLine`, with a `SubLine` for each further part of the value. `NumberLine` and `ChoiceSelect` do most of the work.

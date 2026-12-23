@@ -6,7 +6,14 @@ export interface ElementRules {
   readonly baseId: RuleId | null
   /** An element has one of these, but not always the same one. */
   readonly varyingIds: ReadonlyArray<RuleId>
+  /**
+   * The ones of those whose values win. Components list their classes in the order
+   * base, variant, size, and the last one wins.
+   */
+  readonly strongerParts: ReadonlyArray<CatalogPart>
 }
+
+const ORDER = ["base", "variant", "size"]
 
 /**
  * A button has three rules: its base, one variant and one size. For a variant, the
@@ -21,11 +28,13 @@ export function elementRulesOf(
     (part) => part.ruleId !== ruleId && elementIdOf(part.ruleId) === elementId
   )
   const isBase = (part: CatalogPart) => part.ruleId === elementId
+  const varying = others.filter((part) => !isBase(part) && part.kind !== kind)
   return {
     baseId: others.find(isBase)?.ruleId ?? null,
-    varyingIds: others
-      .filter((part) => !isBase(part) && part.kind !== kind)
-      .map((part) => part.ruleId),
+    varyingIds: varying.map((part) => part.ruleId),
+    strongerParts: varying.filter(
+      (part) => ORDER.indexOf(part.kind) > ORDER.indexOf(kind)
+    ),
   }
 }
 

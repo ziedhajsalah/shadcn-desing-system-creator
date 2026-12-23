@@ -1,5 +1,5 @@
 import { PERCENT } from "@/editor/controls/number-control"
-import { readPercent } from "../read-number"
+import { readLetterSpacing } from "../read-number"
 import { NumberLine } from "./number-line"
 import type { PropertyControlProps } from "./property-control"
 
@@ -11,7 +11,7 @@ export function PercentControl(props: PropertyControlProps<number>) {
       unit={PERCENT}
       sliderRange={{ min: -10, max: 20, step: 0.5 }}
       fieldRange={{ min: -50, max: 100, step: 0.5 }}
-      read={readPercent}
+      read={readLetterSpacing}
     />
   )
 }

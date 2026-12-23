@@ -21,6 +21,8 @@ interface NumberTextFieldProps {
   readonly draft: TextDraft
   /** Where the arrow keys start while the field is empty. */
   readonly inherited: number | null
+  /** The same, when nothing is inherited. */
+  readonly whenEmpty: number
   readonly isEmpty: boolean
   readonly read: (text: string) => TypedNumber
   readonly onChange: (value: number) => void
@@ -39,6 +41,7 @@ export function NumberTextField({
   range,
   draft,
   inherited,
+  whenEmpty,
   isEmpty,
   read,
   onChange,
@@ -53,7 +56,8 @@ export function NumberTextField({
     const size = range.step * (event.shiftKey ? 4 : 1)
     draft.cancel()
     endTyping(event.currentTarget)
-    onChange(toRange((current ?? inherited ?? 0) + direction * size, range))
+    const from = current ?? inherited ?? whenEmpty
+    onChange(toRange(from + direction * size, range))
   }
 
   return (

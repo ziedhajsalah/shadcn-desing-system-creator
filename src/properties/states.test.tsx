@@ -4,6 +4,14 @@ import { describe, expect, it } from "vitest"
 import { currentCatalog } from "@/catalog"
 import { Badge } from "@/catalog/2026-12/preview/badge"
 import { Button } from "@/catalog/2026-12/preview/button"
+import {
+  Card,
+  CardContent,
+  CardDescription,
+  CardFooter,
+  CardHeader,
+  CardTitle,
+} from "@/catalog/2026-12/preview/card"
 import { Checkbox } from "@/catalog/2026-12/preview/checkbox"
 import { Input } from "@/catalog/2026-12/preview/input"
 import { Select, SelectTrigger } from "@/catalog/2026-12/preview/select"
@@ -27,8 +35,8 @@ describe("statesOf", () => {
       "cn-button-size-icon-xs",
       ["default", "hover", "focus", "disabled", "invalid", "open"],
     ],
-    ["cn-card", ["default"]],
-    ["cn-card-header", ["default"]],
+    ["cn-card", ["default", "small"]],
+    ["cn-card-header", ["default", "small"]],
     ["cn-dialog-content", ["default"]],
     ["cn-tabs", ["default"]],
     ["cn-tabs-list-variant-line", ["default"]],
@@ -145,6 +153,30 @@ describe("the modifier of a state", () => {
     const state = statesOf(ruleId).find(({ id }) => id === stateId)
 
     expect(tag).toMatch(new RegExp(` ${state?.modifiers[0]}(="(true)?")?[ >]`))
+  })
+
+  it.each(
+    TEST_RULES.map(({ ruleId }) => ruleId).filter((id) => /^cn-card/.test(id))
+  )("fits %s in a small card", (ruleId) => {
+    const small = renderToStaticMarkup(
+      <Card size="sm">
+        <CardHeader>
+          <CardTitle />
+          <CardDescription />
+        </CardHeader>
+        <CardContent />
+        <CardFooter />
+      </Card>
+    )
+    const tags = small.match(/<[^>]*>/g) ?? []
+    const tag = tags.find((text) => new RegExp(`${ruleId}[ "]`).test(text))
+    const isCard = tag?.includes("group/card") && tag.includes('size="sm"')
+    const state = statesOf(ruleId).find(({ id }) => id === "small")
+
+    expect(tag).toBeDefined()
+    expect(state?.modifiers).toEqual([
+      isCard ? "data-[size=sm]" : "group-data-[size=sm]/card",
+    ])
   })
 
   it.each<[RuleId, number]>([

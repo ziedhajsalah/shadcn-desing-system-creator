@@ -13,8 +13,19 @@ export function readPixels(text: string, range: NumberRange): TypedNumber {
   )
 }
 
-/** Reads "5", "5%", and "0.05em", which is how CSS writes it. */
+/** Reads "50" and "50%". */
 export function readPercent(text: string, range: NumberRange): TypedNumber {
+  return readTyped(text, range, "50 or 50%", (typed) => {
+    const amount = /^([+-]?(?:\d+\.?\d*|\.\d+))%?$/.exec(typed)?.[1]
+    return amount === undefined ? null : Number(amount)
+  })
+}
+
+/** Reads percent of the font size too, and "0.05em", which is how CSS writes it. */
+export function readLetterSpacing(
+  text: string,
+  range: NumberRange
+): TypedNumber {
   return readTyped(text, range, "5 or 0.05em", (typed) => {
     const [, amount, unit] =
       /^([+-]?(?:\d+\.?\d*|\.\d+))(%|em)?$/i.exec(typed) ?? []

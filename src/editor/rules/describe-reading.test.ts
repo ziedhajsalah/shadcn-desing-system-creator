@@ -10,13 +10,26 @@ describe("describeReading", () => {
 
   it("names a value that no control can show", () => {
     const { short, long } = describeReading({
-      value: { custom: "px-(--card-spacing)" },
+      value: { custom: "px-(--gutter)" },
       inherited: null,
       isChanged: false,
     })
 
     expect(short).toBe("Custom")
-    expect(long).toContain("px-(--card-spacing)")
+    expect(long).toContain("px-(--gutter)")
+  })
+
+  it("says that a value follows the card, also for a small one", () => {
+    const value = { custom: "px-(--card-spacing)" }
+
+    for (const reading of [
+      { value, inherited: null },
+      { value: null, inherited: { value, from: "default" } },
+    ] as const) {
+      const words = describeReading({ ...reading, isChanged: false })
+      expect(words.short).toBe("Spacing")
+      expect(words.long).toMatch(/^Follows the spacing of the card/)
+    }
   })
 
   it.each([

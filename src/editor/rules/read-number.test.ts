@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest"
-import { readPercent, readPixels } from "./read-number"
+import { readLetterSpacing, readPercent, readPixels } from "./read-number"
 
 const SIZES = { min: 0, max: 999, step: 1 }
 const SPACING = { min: -20, max: 50, step: 0.5 }
+const OPACITY = { min: 0, max: 100, step: 1 }
 
 describe("readPixels", () => {
   it.each([
@@ -41,16 +42,40 @@ describe("readPixels", () => {
 
 describe("readPercent", () => {
   it.each([
+    ["50", 50],
+    ["12.5 %", 12.5],
+    ["0", 0],
+  ])("reads %j", (text, percent) => {
+    expect(readPercent(text, OPACITY)).toEqual({ ok: true, value: percent })
+  })
+
+  it.each([
+    ["half", "Use a number, such as 50 or 50%."],
+    ["0.5em", "Use a number, such as 50 or 50%."],
+    ["101", "Use a number from 0 to 100."],
+  ])("refuses %j", (text, message) => {
+    expect(readPercent(text, OPACITY)).toEqual({
+      ok: false,
+      error: { message },
+    })
+  })
+})
+
+describe("readLetterSpacing", () => {
+  it.each([
     ["-2.5", -2.5],
     ["5%", 5],
     ["5 %", 5],
     ["0.05em", 5],
     ["-.025em", -2.5],
   ])("reads %j", (text, percent) => {
-    expect(readPercent(text, SPACING)).toEqual({ ok: true, value: percent })
+    expect(readLetterSpacing(text, SPACING)).toEqual({
+      ok: true,
+      value: percent,
+    })
   })
 
   it.each(["wide", "2px", "-"])("refuses %j", (text) => {
-    expect(readPercent(text, SPACING).ok).toBe(false)
+    expect(readLetterSpacing(text, SPACING).ok).toBe(false)
   })
 })

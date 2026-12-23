@@ -292,7 +292,8 @@ export const catalog: Catalog = {
         }
       ],
       "states": [
-        "default"
+        "default",
+        "small"
       ]
     },
     {

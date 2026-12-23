@@ -6,15 +6,15 @@ import type {
   PropertyAdapter,
   StateCondition,
 } from "@/properties/property-adapter"
-import { listModifiers, withOptional } from "./state-modifiers"
+import { listConditions, listModifiers, withOptional } from "./state-modifiers"
 import {
   addClass,
   findStaying,
   formatUtilities,
   removeOwn,
   removeSources,
-  replaceOnSides,
   replaceSources,
+  replaceValues,
 } from "./utility-edits"
 import { joinUtility } from "./utility-parts"
 import { findSources } from "./utility-sources"
@@ -29,12 +29,20 @@ export interface UtilityAdapterOptions<
   readonly label: string
   readonly kind: TKind
   readonly notation: ValueNotation<TValue>
+  readonly isRare?: boolean
   /** Two utilities that together do the same as `utility`, such as "pl" and "pr". */
   readonly halves?: readonly [string, string]
-  readonly shared?: PropertyUtilities["shared"] & {
-    /** Whether another adapter reads the rest. */
-    readonly isRestRead: boolean
-  }
+}
+
+export interface UtilityAdapter<
+  TValue,
+  TKind extends string,
+> extends PropertyAdapter<TValue, TKind> {
+  /**
+   * Whether a new value in this state changes something else too, such as the
+   * width of a part with `size-8`.
+   */
+  readonly changesRest: (classes: ClassList, state: StateCondition) => boolean
 }
 
 /**
@@ -43,8 +51,8 @@ export interface UtilityAdapterOptions<
  */
 export function createUtilityAdapter<TValue, const TKind extends string>(
   options: UtilityAdapterOptions<TValue, TKind>
-): PropertyAdapter<TValue, TKind> {
-  const { id, label, kind, utility, notation, halves, shared } = options
+): UtilityAdapter<TValue, TKind> {
+  const { id, label, kind, isRare, utility, notation, halves, shared } = options
 
   function toUtilities(value: TValue | CustomValue): string {
     if (isCustom(value)) return value.custom
@@ -59,7 +67,11 @@ export function createUtilityAdapter<TValue, const TKind extends string>(
     if (first !== null && new Set(texts).size === 1) return first
 
     const own = sources.map(({ parts, sets }) =>
-      joinUtility(sets === "more" ? { ...parts, root: utility } : parts)
+      joinUtility(
+        sets === "more" && !shared?.isRestTied
+          ? { ...parts, root: utility }
+          : parts
+      )
     )
     return { custom: own.join(" ") }
   }
@@ -85,14 +97,30 @@ export function createUtilityAdapter<TValue, const TKind extends string>(
     )
   }
 
+  /** Whether the shared class gets the new value itself, as `size-8` does. */
+  function isTied({ deciding }: Sources): boolean {
+    return (
+      shared?.isRestTied === true &&
+      deciding.every(({ sets }) => sets === "more")
+    )
+  }
+
+  function changesRest(classes: ClassList, state: StateCondition): boolean {
+    for (const condition of listConditions(state)) {
+      const sources = findDeciding(classes, condition)
+      if (sources) return sources.rest === "tied"
+    }
+    return false
+  }
+
   function replace(
     classes: ClassList,
     sources: Sources,
     value: TValue | CustomValue
   ): ClassList {
-    if (!isCustom(value) && isOnSides(sources)) {
+    if (!isCustom(value) && (isOnSides(sources) || isTied(sources))) {
       const text = notation.write(value)
-      return editClassList(classes, replaceOnSides(sources, text))
+      return editClassList(classes, replaceValues(sources, text))
     }
     const utilities = toUtilities(value)
     const staying = findStaying(sources)
@@ -102,7 +130,10 @@ export function createUtilityAdapter<TValue, const TKind extends string>(
       : editClassList(classes, replaceSources(sources, utilities))
   }
 
-  /** If the usual look needs an optional modifier to win, a new value does too. */
+  /**
+   * If the usual look needs an optional modifier to win, a new value does too. And
+   * what is square in its usual look is square with the new value.
+   */
   function add(
     classes: ClassList,
     state: StateCondition,
@@ -111,7 +142,12 @@ export function createUtilityAdapter<TValue, const TKind extends string>(
     const optional = state.optional.find((modifier) =>
       findSources(classes, [modifier], options)
     )
-    const added = formatUtilities(toUtilities(value), {
+    const root =
+      shared && changesRest(classes, state) ? shared.utility : utility
+    const utilities = isCustom(value)
+      ? value.custom
+      : joinUtility({ root, value: notation.write(value) })
+    const added = formatUtilities(utilities, {
       modifiers: withOptional(state, optional),
       important: "no",
     })
@@ -130,6 +166,8 @@ export function createUtilityAdapter<TValue, const TKind extends string>(
     id,
     label,
     kind,
+    isRare,
+    changesRest,
 
     read: (classes, state) => {
       const sources = findDeciding(classes, state)
@@ -150,9 +188,7 @@ export function createUtilityAdapter<TValue, const TKind extends string>(
     findShown: (classes, state) => {
       const sources = findDeciding(classes, state)
       if (!sources || isCustom(readSources(sources.deciding))) return []
-      return sources.deciding
-        .filter(({ sets }) => sets !== "more" || shared?.isRestRead)
-        .map(({ place }) => place)
+      return sources.deciding.map(({ place }) => place)
     },
   }
 }

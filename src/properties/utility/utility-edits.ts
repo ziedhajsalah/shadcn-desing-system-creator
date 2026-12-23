@@ -19,22 +19,22 @@ export function addClass(classes: ClassList, added: string): ClassListEdit {
     : { changes: new Map([[place, `${added} ${names[place]}`]]) }
 }
 
-/** Takes out the property and nothing else: without a height, `size-8` is `w-8`. */
+/** Takes out the property and nothing else: `p-4` without its `px` is `py-4`. */
 export function removeSources(
-  { all, hasRest }: Sources,
+  { all, rest }: Sources,
   { shared }: PropertyUtilities
 ): ClassListEdit["changes"] {
   return new Map(
     all.map(({ place, name, parts, sets }) => {
-      if (sets !== "more" || hasRest || !shared) return [place, ""]
-      const rest = joinUtility({ ...parts, root: shared.rest })
-      return [place, formatClassName({ ...name, utility: rest })]
+      if (sets !== "more" || rest !== "shared" || !shared) return [place, ""]
+      const utility = joinUtility({ ...parts, root: shared.rest })
+      return [place, formatClassName({ ...name, utility })]
     })
   )
 }
 
-/** Gives a new value to each side that has one: `border-t` is now `border-t-2`. */
-export function replaceOnSides(
+/** Gives the classes a new value and nothing else: `border-t` is now `border-t-2`. */
+export function replaceValues(
   { all, deciding }: Sources,
   value: string
 ): ClassListEdit {
@@ -48,7 +48,7 @@ export function replaceOnSides(
 
 /**
  * Puts these utilities in the place of those that set the property. A shared one
- * stays for its rest: `size-8` is now `size-8 h-11`.
+ * stays for its rest: `p-4` is now `p-4 px-6`.
  */
 export function replaceSources(
   sources: Sources,
@@ -75,8 +75,8 @@ export function removeOwn(sources: Sources): ClassListEdit["changes"] {
 }
 
 /** The shared ones that are still needed when the property has its own. */
-export function findStaying({ all, hasRest }: Sources): ReadonlyArray<Source> {
-  return hasRest ? [] : all.filter(({ sets }) => sets === "more")
+export function findStaying({ all, rest }: Sources): ReadonlyArray<Source> {
+  return rest === "shared" ? all.filter(({ sets }) => sets === "more") : []
 }
 
 /** Gives utilities such as "pr-2 pl-2.5" the modifiers and the "!" of a class. */

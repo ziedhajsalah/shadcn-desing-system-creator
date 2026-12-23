@@ -9,5 +9,5 @@ export const horizontalPadding = createUtilityAdapter({
   exampleValue: "0",
   notation: lengthNotation,
   halves: ["pl", "pr"],
-  shared: { utility: "p", rest: "py", isRestRead: true },
+  shared: { utility: "p", rest: "py", isRestTied: false },
 })

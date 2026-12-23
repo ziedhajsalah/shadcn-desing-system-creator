@@ -32,7 +32,9 @@ export function ChoiceSelect<TId extends string>({
     <Select<TId>
       items={choices.map((choice) => ({
         value: choice.id,
-        label: <span className="truncate">{choice.label}</span>,
+        label: (
+          <span className="truncate">{choice.shortLabel ?? choice.label}</span>
+        ),
       }))}
       value={value}
       onValueChange={(next) => {

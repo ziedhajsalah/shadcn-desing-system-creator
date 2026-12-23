@@ -87,7 +87,7 @@ export function describeProperty<TValue>(
         for (const value of [...samples, null]) {
           const written = splitClassList(write(classes, state, value))
           const kept = written.filter((text) => read(text, state) === null)
-          // A removed height leaves the width of `size-8` as a new class.
+          // A removed `px` leaves the rest of `p-4` as a new class.
           expect(kept.filter((text) => others.includes(text))).toEqual(others)
         }
       }
@@ -167,6 +167,7 @@ const TYPED = [
   "",
   "  h-8  !px-2\n  h-9!  unknown  ",
   "size-8! h-9 p-4 pr-6 w-10 gap-x-2 -mt-2",
+  "hover:size-8 w-10 [--card-spacing:var(--x)] hover:[--card-spacing:1rem] opacity-50! opacity-(--x)",
   "dark:hover:!rounded-t-xl hover:dark:border-t rounded-[min(var(--radius-md),10px)]",
   "[&_svg:not([class*='size-'])]:size-4 [&_a[href='x:y']]:h-4 h-(--x) px-[calc(1rem-1px)]",
   "border border-x-2 border-input border-dashed border-[length:var(--b)] h-foo rounded-5xl",

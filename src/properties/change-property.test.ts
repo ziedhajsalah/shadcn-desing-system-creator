@@ -43,6 +43,26 @@ describe("changeProperty", () => {
     expect(changeProperty(radius, changed, start, DEFAULT, custom)).toBe(start)
   })
 
+  it.each([
+    ["size-8", "size-11"],
+    ["p-1 size-8 m-1", "p-1 m-1"],
+    // Someone gave it a height in "Other classes".
+    ["size-8", "size-8 h-9"],
+  ])("brings back %j from %j", (start, changed) => {
+    const value = height.read(start, DEFAULT)
+
+    expect(changeProperty(height, changed, start, DEFAULT, value)).toBe(start)
+  })
+
+  it("keeps a width that someone gave a square", () => {
+    const value = height.read("size-8", DEFAULT)
+
+    for (const changed of ["size-11 w-10", "w-10"]) {
+      const back = changeProperty(height, changed, "size-8", DEFAULT, value)
+      expect(back).toBe("size-8 w-10")
+    }
+  })
+
   it("keeps what was changed elsewhere in the list", () => {
     const start = "h-8 px-2"
 

@@ -12,15 +12,24 @@ import type { UtilityParts } from "./utility-parts"
 
 /** Which utilities set a property. */
 export interface PropertyUtilities {
-  /** The one that sets the property and nothing else, such as "px". */
+  /** The one that sets the property and nothing else, such as "px" or "--gap". */
   readonly utility: string
   /**
    * Any value of the right kind, which the utilities for single sides have too. It
    * tells `border-2` from `border-input`.
    */
   readonly exampleValue: string
-  /** One that also sets something else, such as "p", and what sets just that. */
-  readonly shared?: { readonly utility: string; readonly rest: string }
+  /** One that also sets something else, such as "p". */
+  readonly shared?: {
+    readonly utility: string
+    /** What sets just the rest, such as "py". */
+    readonly rest: string
+    /**
+     * Whether the rest changes with the property, because no control has it. So
+     * what is square stays square: a new height for `size-8` is `size-11`.
+     */
+    readonly isRestTied: boolean
+  }
 }
 
 /** A class that sets the property. */
@@ -38,8 +47,11 @@ export interface Sources {
   readonly all: ReadonlyArray<Source>
   /** Those that have an effect. At least one. */
   readonly deciding: ReadonlyArray<Source>
-  /** Whether the rest of the shared utility has a class of its own. */
-  readonly hasRest: boolean
+  /**
+   * What the rest of a shared utility needs, such as the width of `size-8`. It can
+   * have a class of its own, change with the property, or need the shared class.
+   */
+  readonly rest: "own" | "tied" | "shared"
 }
 
 /** Null if there are none. */
@@ -71,10 +83,12 @@ export function findSources(
   if (deciding.length === 0) return null
 
   const hasOwn = deciding.some(({ sets }) => sets === "all")
+  const hasRest = effective.some(({ parts }) => parts.root === shared?.rest)
+  const isTied = !hasOwn && shared?.isRestTied
   return {
     all,
     deciding: deciding.filter(({ sets }) => sets !== "more" || !hasOwn),
-    hasRest: effective.some(({ parts }) => parts.root === shared?.rest),
+    rest: hasRest ? "own" : isTied ? "tied" : "shared",
   }
 }
 

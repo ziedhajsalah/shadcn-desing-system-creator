@@ -1,12 +1,14 @@
 import { backgroundColor } from "./background-color"
 import { borderColor } from "./border-color"
 import { borderWidth } from "./border-width"
+import { cardSpacing } from "./card-spacing"
 import { fontSize } from "./font-size"
 import { fontWeight } from "./font-weight"
 import { gap } from "./gap"
 import { height } from "./height"
 import { horizontalPadding } from "./horizontal-padding"
 import { letterSpacing } from "./letter-spacing"
+import { opacity } from "./opacity"
 import { radius } from "./radius"
 import { ringColor } from "./ring-color"
 import { ringWidth } from "./ring-width"
@@ -18,12 +20,12 @@ import { verticalPadding } from "./vertical-padding"
 export const PROPERTY_GROUPS = [
   {
     label: "Size",
-    properties: [height, horizontalPadding, verticalPadding, gap],
+    properties: [cardSpacing, height, horizontalPadding, verticalPadding, gap],
   },
   { label: "Shape", properties: [radius, borderWidth] },
   { label: "Colour", properties: [backgroundColor, textColor, borderColor] },
   { label: "Type", properties: [fontSize, fontWeight, letterSpacing] },
-  { label: "Effects", properties: [shadow, ringWidth, ringColor] },
+  { label: "Effects", properties: [opacity, shadow, ringWidth, ringColor] },
 ]
 
 /** Any one of them. Its `kind` says which type its values have. */

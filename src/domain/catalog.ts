@@ -83,6 +83,9 @@ export const STATE_IDS = [
   "invalid",
   "open",
   "selected",
+  // The small size of a part that has no rule for each size, such as a card. Its
+  // classes for that have a modifier, as those for a state do.
+  "small",
 ] as const
 
 export type StateId = (typeof STATE_IDS)[number]

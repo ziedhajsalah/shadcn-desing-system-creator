@@ -28,6 +28,8 @@ export interface PropertyControlProps<TValue> {
 export interface Choice<TId extends string> {
   readonly id: TId
   readonly label: string
+  /** For the control itself, if the label is too long for it. */
+  readonly shortLabel?: string
   /** In the list only, such as the size in pixels. */
   readonly hint?: ReactNode
 }

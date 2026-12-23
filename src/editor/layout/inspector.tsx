@@ -18,6 +18,7 @@ import {
 } from "@/editor/state/editor-context"
 import type { ThemeSection } from "@/editor/theme/theme-section"
 import { themeSections } from "@/editor/theme/theme-sections"
+import { cn } from "@/lib/utils"
 import { INSPECTOR_ID } from "./use-go-to-part"
 
 /** The controls for what is selected in `DesignNav`. */
@@ -34,7 +35,9 @@ export function Inspector({ className }: { readonly className?: string }) {
       id={INSPECTOR_ID}
       // For code that selects something and moves the focus here.
       tabIndex={-1}
-      className={className}
+      // Relative, so that text for screen readers scrolls with it. Outside, it would
+      // make the whole page longer than the window.
+      className={cn("relative", className)}
     >
       {section && <SelectedSection section={section} />}
       {selectedPart && <SelectedComponent {...selectedPart} />}

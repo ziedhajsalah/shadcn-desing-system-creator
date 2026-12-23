@@ -11,7 +11,9 @@ import { hasDarkValue } from "@/properties/states"
 import type { PartState } from "@/properties/states"
 import { classesOf } from "./class-lists"
 import { PropertyLine } from "./property-line"
+import { PropertyNoteLine } from "./property-note-line"
 import { findNote } from "./property-notes"
+import { describeStrongerValues } from "./stronger-values"
 import type { RulePlace } from "./use-property"
 
 interface PropertyRowProps {
@@ -22,10 +24,25 @@ interface PropertyRowProps {
 /** A property, with a second line if it looks different in dark mode. */
 export function PropertyRow({ property, place }: PropertyRowProps) {
   const { catalog } = useDesignStore()
-  const { ruleId, state } = place
+  const { ruleId, state, element } = place
   const previewScheme = useView(({ colorScheme }) => colorScheme)
+  // The same object each time, because they all come from one table.
   const note = useDesign((design) =>
-    findNote(property, classesOf(design, catalog, ruleId), state)
+    findNote({
+      property,
+      ruleId,
+      state,
+      classesOf: (id) => classesOf(design, catalog, id),
+    })
+  )
+  const strongerValues = useDesign((design) =>
+    describeStrongerValues(
+      property,
+      classesOf(design, catalog, ruleId),
+      element.strongerParts,
+      (id) => classesOf(design, catalog, id),
+      state
+    )
   )
   const hasDark = useDesign((design) =>
     hasDarkValue(property, classesOf(design, catalog, ruleId), state)
@@ -62,7 +79,10 @@ export function PropertyRow({ property, place }: PropertyRowProps) {
           scheme="dark"
         />
       )}
-      {note && <p className="text-xs text-muted-foreground">{note}</p>}
+      {note && (
+        <PropertyNoteLine goTo={note.goTo}>{note.text}</PropertyNoteLine>
+      )}
+      {strongerValues && <PropertyNoteLine>{strongerValues}</PropertyNoteLine>}
     </div>
   )
 }

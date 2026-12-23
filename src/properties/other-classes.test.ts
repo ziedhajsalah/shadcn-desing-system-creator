@@ -19,8 +19,9 @@ describe("readOtherClasses", () => {
     ["unknown classes", "h-8 foo  -mt-2", "foo -mt-2"],
     ["a value that no control can show", "h-fit px-2", "h-fit"],
     ["a class that has no effect", "h-8 h-9", "h-8"],
-    // No control sets the width.
-    ["a class that also does something else", "size-8", "size-8"],
+    ["a width, but not the size of a square", "size-8 w-10", "w-10"],
+    // The width of this one is still `size-8`.
+    ["a class that also does something else", "size-8 h-9", "size-8"],
     [
       "a state that the part cannot be in",
       "data-checked:h-8",
@@ -57,6 +58,7 @@ describe("writeOtherClasses", () => {
     ["replaces two at once", "px-2 py-1 foo", "foo p-4", "foo p-4"],
     // Now no control can show either of them, so both are in the field.
     ["adds a side", "foo px-2", "foo pr-4", "foo px-2 pr-4"],
+    ["gives a square its own width", "size-8", "w-10", "size-8 w-10"],
   ])("%s", (_, classes, typed, written) => {
     expect(writeOtherClasses(classes, BUTTON, typed)).toBe(written)
   })

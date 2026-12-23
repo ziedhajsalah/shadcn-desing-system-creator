@@ -17,6 +17,9 @@ const FOCUS = partState("focus", "focus-visible")
 const DISABLED = partState("disabled", "disabled")
 const INVALID = partState("invalid", "aria-invalid")
 const EXPANDED = partState("open", "aria-expanded")
+/** A card in its small size has an attribute, and its parts look at the card. */
+const SMALL_CARD = partState("small", "data-[size=sm]")
+const IN_SMALL_CARD = partState("small", "group-data-[size=sm]/card")
 
 /**
  * Every element with more than a default state. The modifiers are the ones that
@@ -32,6 +35,12 @@ const STATES: Readonly<Record<string, PartStates | undefined>> = {
   "cn-input": usually("md", [DEFAULT, HOVER, FOCUS, DISABLED, INVALID]),
   // In most variants, only a badge that is a link reacts to the pointer.
   "cn-badge": [DEFAULT, ...usually("[a]", [HOVER]), FOCUS, INVALID],
+  "cn-card": [DEFAULT, SMALL_CARD],
+  "cn-card-header": [DEFAULT, IN_SMALL_CARD],
+  "cn-card-title": [DEFAULT, IN_SMALL_CARD],
+  "cn-card-description": [DEFAULT, IN_SMALL_CARD],
+  "cn-card-content": [DEFAULT, IN_SMALL_CARD],
+  "cn-card-footer": [DEFAULT, IN_SMALL_CARD],
   "cn-select-trigger": usually("data-[size=default]", [
     DEFAULT,
     HOVER,

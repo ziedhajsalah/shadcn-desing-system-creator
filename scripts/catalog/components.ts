@@ -13,7 +13,7 @@ import type {
 const STATES: Readonly<Record<string, ReadonlyArray<StateId>>> = {
   button: ["default", "hover", "focus", "disabled", "invalid", "open"],
   input: ["default", "hover", "focus", "disabled", "invalid"],
-  card: ["default"],
+  card: ["default", "small"],
   badge: ["default", "hover", "focus", "invalid"],
   select: [
     "default",

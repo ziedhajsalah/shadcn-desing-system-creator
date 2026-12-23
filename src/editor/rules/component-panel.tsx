@@ -19,6 +19,7 @@ import { PartSelect } from "./part-select"
 import { PropertyPanel } from "./property-panel"
 import { ResetPartButton } from "./reset-part-button"
 import { selectedState, selectionOf } from "./selected-part"
+import { describeStates } from "./state-labels"
 import { StateSelect } from "./state-select"
 
 /** Edits a component, one part and one state at a time. */
@@ -65,7 +66,7 @@ export function ComponentPanel({ component, part }: FoundPart) {
           />
         </Choice>
         {states.length > 1 && (
-          <Choice label="State" id={`${id}-state`}>
+          <Choice label={describeStates(states)} id={`${id}-state`}>
             <StateSelect
               id={`${id}-state`}
               ruleId={ruleId}

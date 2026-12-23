@@ -10,6 +10,8 @@ export interface PropertyAdapter<TValue, TKind extends string = string> {
   readonly label: string
   /** What its values are, and so which control it needs. */
   readonly kind: TKind
+  /** Whether few parts have it. The panel offers it only for those: see `isOffered`. */
+  readonly isRare?: boolean
   /** Null if the list says nothing about the property in this state. */
   readonly read: (
     classes: ClassList,

@@ -4,6 +4,7 @@ import type {
   PropertyAdapter,
   StateCondition,
 } from "./property-adapter"
+import { listConditions } from "./utility/state-modifiers"
 
 /** The class lists of one element. A button has a base, a variant and a size. */
 export interface ElementClasses {
@@ -44,15 +45,6 @@ export function readInherited<TValue>(
     if (baseValue !== null) return { value: baseValue, from: "base" }
   }
   return null
-}
-
-/** What else is true in this state. The first ones win over the ones after them. */
-function listConditions(state: StateCondition): ReadonlyArray<StateCondition> {
-  const usual = { ...state, modifiers: [] }
-  const states = state.modifiers.length > 0 ? [state, usual] : [state]
-  return state.isDark
-    ? [...states, ...states.map((one) => ({ ...one, isDark: false }))]
-    : states
 }
 
 function nameOf(

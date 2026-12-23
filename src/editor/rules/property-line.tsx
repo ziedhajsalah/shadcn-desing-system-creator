@@ -4,12 +4,14 @@ import { Label } from "@/components/ui/label"
 import { useEditGroup } from "@/editor/state/use-editable-value"
 import { cn } from "@/lib/utils"
 import type { ColorScheme } from "@/preview/protocol"
+import { isCardSpacing } from "@/properties/card-spacing"
 import { isCustom } from "@/properties/property-adapter"
 import type { PropertyAdapter } from "@/properties/property-adapter"
 import type { AnyProperty } from "@/properties/property-groups"
 import { PROPERTY_CONTROLS } from "./controls/property-controls"
 import { describeReading } from "./describe-reading"
 import { RestoreButton } from "./restore-button"
+import { useCardSpacing } from "./use-card-spacing"
 import { useProperty } from "./use-property"
 import type { RulePlace } from "./use-property"
 
@@ -44,6 +46,7 @@ export function PropertyLine({
   const words = describeReading(reading)
   const isSet = value !== null
   const shown = value ?? inherited?.value ?? null
+  const spacing = useCardSpacing(shown, place.state)
 
   return (
     <div
@@ -72,14 +75,15 @@ export function PropertyLine({
         descriptionId={`${id}-description`}
         value={isCustom(value) ? null : value}
         inherited={
-          !inherited || isCustom(inherited.value) ? null : inherited.value
+          spacing ??
+          (!inherited || isCustom(inherited.value) ? null : inherited.value)
         }
         emptyText={words.short}
         scheme={scheme}
         onChange={(next) => change(next, group)}
         onChangeEnd={group.end}
       />
-      {isCustom(shown) && (
+      {isCustom(shown) && !isCardSpacing(shown) && (
         <code
           aria-hidden
           className={cn(

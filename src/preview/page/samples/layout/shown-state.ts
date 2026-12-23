@@ -10,6 +10,8 @@ export const SHOWN_STATE = "data-shown-state"
 /** What else the element needs, as in a real app. */
 const STATE_PROPS = {
   default: {},
+  // `<Card size="sm">` is small by itself.
+  small: {},
   hover: {},
   focus: {},
   disabled: { disabled: true },

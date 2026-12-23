@@ -19,6 +19,13 @@ describe("selectionOf", () => {
   })
 })
 
+describe("the small size of a card", () => {
+  it("stays selected from part to part", () => {
+    expect(selectionOf(title, "small")).toMatchObject({ stateId: "small" })
+    expect(selectionOf(button, "small")).toMatchObject({ stateId: undefined })
+  })
+})
+
 describe("selectedState", () => {
   it("is the default state for a component that was just opened", () => {
     const selection = { kind: "component", componentId: "button" } as const

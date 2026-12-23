@@ -1,3 +1,4 @@
+import { isCardSpacing } from "@/properties/card-spacing"
 import { isCustom } from "@/properties/property-adapter"
 import type { PropertyReading } from "./property-reading"
 
@@ -13,6 +14,12 @@ export function describeReading({
   value,
   inherited,
 }: PropertyReading<unknown>): ReadingWords {
+  if (isCardSpacing(value ?? inherited?.value)) {
+    return {
+      short: "Spacing",
+      long: "Follows the spacing of the card. A new value replaces it.",
+    }
+  }
   if (isCustom(value)) {
     return {
       short: "Custom",
@@ -24,7 +31,7 @@ export function describeReading({
     case "default":
       return {
         short: "Default",
-        long: "Not set for this state. It looks as in the default state.",
+        long: "Not set here. It looks as it does by default.",
       }
     case "light":
       return {

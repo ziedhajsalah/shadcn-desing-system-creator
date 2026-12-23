@@ -29,10 +29,25 @@ describe("elementRulesOf", () => {
     expect(rulesOf("cn-tabs-list-variant-line")).toEqual({
       baseId: "cn-tabs-list",
       varyingIds: [],
+      strongerParts: [],
     })
   })
 
+  it("knows whose values win", () => {
+    const strongerKinds = (ruleId: RuleId) => [
+      ...new Set(rulesOf(ruleId).strongerParts.map(({ kind }) => kind)),
+    ]
+
+    expect(strongerKinds("cn-button")).toEqual(["variant", "size"])
+    expect(strongerKinds("cn-button-variant-outline")).toEqual(["size"])
+    expect(strongerKinds("cn-button-size-lg")).toEqual([])
+  })
+
   it("leaves the other parts out", () => {
-    expect(rulesOf("cn-card-header")).toEqual({ baseId: null, varyingIds: [] })
+    expect(rulesOf("cn-card-header")).toEqual({
+      baseId: null,
+      varyingIds: [],
+      strongerParts: [],
+    })
   })
 })

@@ -9,5 +9,5 @@ export const verticalPadding = createUtilityAdapter({
   exampleValue: "0",
   notation: lengthNotation,
   halves: ["pt", "pb"],
-  shared: { utility: "p", rest: "px", isRestRead: true },
+  shared: { utility: "p", rest: "px", isRestTied: false },
 })

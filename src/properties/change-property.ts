@@ -38,7 +38,7 @@ export function isSameValue(a: unknown, b: unknown): boolean {
 
 /** Takes the property out of both lists, to see which classes it had at the start. */
 function restore<TValue>(
-  { write }: Property<TValue>,
+  { read, write }: Property<TValue>,
   classes: ClassList,
   start: ClassList,
   state: StateCondition
@@ -46,10 +46,13 @@ function restore<TValue>(
   const startNames = splitClassList(start)
   const startWithout = splitClassList(write(start, state, null))
   const missing = subtract(startNames, startWithout)
-  // Without a height, `size-8` is `w-8`. That goes when `size-8` comes back.
+  // Without its `px`, `p-4` is `py-4`. That goes when `p-4` comes back.
   const standIns = subtract(startWithout, startNames)
 
-  const names = subtract(splitClassList(write(classes, state, null)), standIns)
+  // The value alone can undo a change: with the old height, `size-8 h-9` is
+  // `size-8` again, and leaves no `w-8` behind.
+  const written = write(classes, state, read(start, state))
+  const names = subtract(splitClassList(write(written, state, null)), standIns)
   startNames.forEach((name, place) => {
     if (!missing.includes(name)) return
     const before = startNames
