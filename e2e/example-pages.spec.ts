@@ -107,6 +107,20 @@ test.describe("the design", () => {
     ).toHaveCSS("font-size", "30px")
     await expect(preview.getByLabel("Shop name")).toHaveCSS("height", "56px")
   })
+
+  // The link has Button's classes, but is no Button. The base has a radius too.
+  test("an edited size shows on a link", async ({ page }) => {
+    const { preview, selectPart } = await openEditor(page)
+    await showExample(page, "settings")
+    const link = preview.getByRole("link", { name: "Overview" })
+    await expect(link.locator("svg")).toHaveCSS("width", "14px")
+
+    await selectPart("Button", "Size sm")
+    const classes = page.getByLabel("Classes")
+    await classes.fill(`${await classes.inputValue()} rounded-[3px]`)
+
+    await expect(link).toHaveCSS("border-radius", "3px")
+  })
 })
 
 test.describe("popups", () => {

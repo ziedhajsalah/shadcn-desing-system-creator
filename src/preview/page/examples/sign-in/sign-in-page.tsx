@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import { KeyRoundIcon } from "lucide-react"
 import { Badge } from "@/catalog/2026-12/preview/badge"
 import { Button, buttonVariants } from "@/catalog/2026-12/preview/button"
@@ -53,7 +54,7 @@ export function SignInPage() {
               <KeyRoundIcon data-icon="inline-start" />
               Use a passkey
             </Button>
-            <a href="#" className={buttonVariants({ variant: "link" })}>
+            <a href="#" className={cn(buttonVariants({ variant: "link" }))}>
               Forgot your password?
             </a>
           </CardContent>

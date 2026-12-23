@@ -32,6 +32,7 @@ To add an example page, add it to `views.ts`. TypeScript then asks for the page 
 
 - uses only the components from `src/catalog/<version>/preview`, plain elements and text,
 - has colours, sizes and fonts from the theme (`bg-card`, `gap-4`, `shadow-md`, `font-heading`), so that it follows the design,
+- puts `buttonVariants()` inside `cn()`, as Button does, so that a size can replace classes of the base,
 - brings its own `<main>` and `<h1>`,
 - can have links and forms that do nothing: `stay-on-page.ts` stops them from leaving the page,
 - spreads `noAutofill` on text fields, so that password managers leave them alone.

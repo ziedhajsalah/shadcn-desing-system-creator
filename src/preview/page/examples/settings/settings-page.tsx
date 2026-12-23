@@ -1,3 +1,4 @@
+import { cn } from "cn"
 import { ArrowLeftIcon } from "lucide-react"
 import { buttonVariants } from "@/catalog/2026-12/preview/button"
 import {
@@ -18,11 +19,10 @@ export function SettingsPage() {
       <header className="grid justify-items-start gap-1">
         <a
           href="#"
-          className={buttonVariants({
-            variant: "link",
-            size: "sm",
-            className: "-ml-2.5",
-          })}
+          className={cn(
+            buttonVariants({ variant: "link", size: "sm" }),
+            "-ml-2.5"
+          )}
         >
           <ArrowLeftIcon data-icon="inline-start" />
           Overview
