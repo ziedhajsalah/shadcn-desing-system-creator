@@ -33,6 +33,11 @@ export async function openEditor(
   design?: DesignSystem
 ): Promise<Editor> {
   await page.goto(design ? `/editor#${payloadOf(design)}` : "/editor")
+  return waitForEditor(page)
+}
+
+/** Waits until an editor that is opening shows the design in its preview. */
+export async function waitForEditor(page: Page): Promise<Editor> {
   const preview = page.frameLocator(`iframe[title="Preview"]`)
   // Base UI puts a hidden field after the trigger of a select.
   const sample = (name: string) =>
@@ -51,6 +56,8 @@ export async function openEditor(
       await page
         .getByRole("option", { name: new RegExp(`^${part}( changed)?$`) })
         .click()
+      // It fades out, and a test that opens another list could find its options.
+      await expect(page.getByRole("option")).toHaveCount(0)
     },
     setColorScheme: async (scheme) => {
       const isDark = scheme === "dark"

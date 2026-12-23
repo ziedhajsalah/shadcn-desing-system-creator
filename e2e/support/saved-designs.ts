@@ -123,3 +123,18 @@ export async function stopTimers(page: Page) {
     window.setTimeout = (() => 0) as unknown as typeof window.setTimeout
   })
 }
+
+/** Leaves too little room for even one more design. */
+export async function fillStorage(page: Page) {
+  await page.evaluate(() => {
+    let filler = "x"
+    for (let size = 2 ** 22; size >= 1; size /= 2) {
+      try {
+        localStorage.setItem("filler", filler + "x".repeat(size))
+        filler += "x".repeat(size)
+      } catch {
+        // Too much. Try half of that.
+      }
+    }
+  })
+}

@@ -7,6 +7,7 @@ import {
   designCalled,
   designMenu,
   expectRadius,
+  fillStorage,
   openAddress,
   recordOf,
   reload,
@@ -345,19 +346,4 @@ test.describe("two tabs with the same design", () => {
  */
 async function returnTo(page: Page) {
   await page.evaluate(() => window.dispatchEvent(new Event("focus")))
-}
-
-/** Leaves too little room for even one more design. */
-async function fillStorage(page: Page) {
-  await page.evaluate(() => {
-    let filler = "x"
-    for (let size = 2 ** 22; size >= 1; size /= 2) {
-      try {
-        localStorage.setItem("filler", filler + "x".repeat(size))
-        filler += "x".repeat(size)
-      } catch {
-        // Too much. Try half of that.
-      }
-    }
-  })
 }
