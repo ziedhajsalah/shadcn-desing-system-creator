@@ -7,10 +7,22 @@ May depend on `domain`, `catalog` and `components`, not on `editor`.
 - `theme.css` is the theme of a shadcn project. The page and the compiler both use it.
 - `compiler/` implements the interface with Tailwind in a web worker. Only the rules and the shadows need it.
 - `page/` is the iframe's page. All other theme variables are CSS variables that it sets itself, so they show without a compile.
+- `page/stylesheet/` puts that CSS on the page. See "Edits show fast".
 - `page/page.css` is the page's own stylesheet. The page does not load the app's `styles.css`, and `styles.css` ignores this folder.
 - `page/component-page.tsx` shows the component that is selected in the editor, or all of them, with the examples in `page/samples/`. `page/examples/` has the example pages, a folder for each.
 
 `page/fonts.css` has the `@font-face` rules of every font in the catalog, from the npm packages that shadcn's CLI installs too. The browser only downloads the fonts that are used, so nothing else has to choose them. When a font changes, `page/font-switch.ts` first loads the new one, so that text does not show in a system font in between. If a font does not load, the page tells the editor with a `font-failed` message, and text shows in the next font of the value. Chromium does not try that font again until the page reloads.
+
+## Edits show fast
+
+The compiler answers with the CSS of the whole page, and an edit changes one or two of its 1,000 rules. With a new text in the `<style>` element, the browser would style every element again. On a slow computer, that takes longer than all the rest. So `page/stylesheet/` changes only the rules that differ:
+
+- `split-rules.ts` splits the CSS into its rules, and `find-rule-edits.ts` finds the steps from the old ones to the new ones. Both are plain functions on text.
+- `live-stylesheet.ts` makes these steps in the browser. If the browser does not have exactly the rules of the text afterwards, it puts the whole text there. That happens for as long as the CSS has a selector that this browser does not know.
+
+The result always has to be what the whole text would give, because the order of the rules decides which one wins. `e2e/live-stylesheet.spec.ts` compares the two.
+
+A rule for `:root`, an `@property` and an `@keyframes` still make the browser style the whole page. So `compiler/build-css.ts` asks Tailwind for all variables of the theme at the start, not only for those in use. Otherwise the first `text-xl` would add one to `:root`.
 
 ## Samples
 

@@ -1,6 +1,7 @@
 import type { ThemeTokens } from "@/domain/catalog"
 import type { ColorScheme } from "@/preview/protocol"
 import { createFontSwitch } from "./font-switch"
+import { createLiveStylesheet } from "./stylesheet/live-stylesheet"
 import { themeVariables } from "./theme-variables"
 
 /** The parts of the preview page's look that the editor controls. */
@@ -22,7 +23,7 @@ export function createPreviewSurface(
   const root = addRule(themeStyle, ":root")
   const dark = addRule(themeStyle, ".dark")
   const switchFonts = createFontSwitch(page.fonts, root, onFontFailed)
-  const componentStyle = addStyle(page)
+  const componentStyle = createLiveStylesheet(page)
 
   let shownTheme = ""
 
@@ -45,7 +46,7 @@ export function createPreviewSurface(
     },
     setComponentCss(css, setClasses) {
       // The CSS first: a popup measures itself when its classes change.
-      componentStyle.textContent = css
+      componentStyle.setCss(css)
       setClasses()
       skipTransitions(page)
     },

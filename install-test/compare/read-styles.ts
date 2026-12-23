@@ -73,10 +73,14 @@ export async function readStyles(
       // Without the CSS variables that Tailwind declares with @property. They
       // only matter through the properties that use them. Those of an animation
       // are the exception: only its keyframes use them.
-      const properties = [...getComputedStyle(document.documentElement)].filter(
-        (property) =>
-          !property.startsWith("--") || /^--tw-(enter|exit)-/.test(property)
-      )
+      // Sorted, because the two pages are compared line by line, and the order of
+      // the variables depends on how many others a page has.
+      const properties = [...getComputedStyle(document.documentElement)]
+        .filter(
+          (property) =>
+            !property.startsWith("--") || /^--tw-(enter|exit)-/.test(property)
+        )
+        .sort()
       // Not with matches(): that does not know a state that the test forces.
       const inState = stateSelectors.map(
         (selector) => new Set(document.querySelectorAll(selector))

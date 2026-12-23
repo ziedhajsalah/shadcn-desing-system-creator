@@ -35,9 +35,14 @@ export async function buildCss(
   return builder.build([...classNames])
 }
 
+/**
+ * With "static", Tailwind writes all variables of its theme, not only those in use.
+ * So an edit never adds one to `:root`, which would make the browser style the
+ * whole page again.
+ */
 async function createBuilder(theme: string): Promise<Builder> {
   const source = `
-    @import "./theme.css";
+    @import "./theme.css" theme(static);
     ${theme}
     @layer utilities {
       @tailwind utilities;
