@@ -14,6 +14,10 @@ export function PageAddress() {
   // It would start the design again after someone has deleted it.
   useEffect(() => {
     if (!isStored) return
+    // Going back or forward saves the design too. The browser already has the
+    // address of the next one then, and that has to stay.
+    const { searchParams } = new URL(window.location.href)
+    if (searchParams.get("design") !== designId) return
     void navigate({
       to: "/editor",
       search: { design: designId },
