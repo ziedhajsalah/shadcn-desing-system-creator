@@ -1,5 +1,7 @@
 import { expect, test } from "@playwright/test"
-import type { Locator, Page } from "@playwright/test"
+import type { Page } from "@playwright/test"
+import { currentCatalog } from "@/catalog"
+import { createDesign } from "@/domain/create-design"
 import { colorControls } from "./support/colors"
 import {
   navItem,
@@ -19,6 +21,8 @@ import {
 } from "./support/saved-designs"
 import { olderDesign } from "./support/older-version"
 import { openShare } from "./support/sharing"
+
+const unedited = createDesign(currentCatalog, "nova", "Test")
 
 function controlsOf(page: Page) {
   return {
@@ -142,12 +146,27 @@ test.describe("nothing covers what has the focus", () => {
     test(`at ${width} by ${height}`, async ({ page }) => {
       await page.setViewportSize({ width, height })
       await openEditor(page)
-      for (const item of ["Colours", "Button"]) {
-        await navItem(page, item).press("Enter")
-        await expectNothingCovered(page, navItem(page, item))
-      }
+      await expectNothingCoveredIn(page, ["Colours", "Button"])
+    })
+
+    // The notice above it moves the controls down in a narrow window.
+    test(`at ${width} by ${height}, in a design from a link`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width, height })
+      await openEditor(page, unedited)
+      await expectNothingCoveredIn(page, ["Colours", "Button"])
     })
   }
+
+  test("on a phone on its side, with a list of warnings", async ({ page }) => {
+    await page.setViewportSize({ width: 844, height: 390 })
+    const light = { primary: "oklch(0.9 0.15 98)" }
+    const tokens = { shared: {}, light, dark: {} }
+    await openEditor(page, { ...unedited, tokens })
+    await expect(page.locator("details[open]")).toContainText("Hard to read")
+    await expectNothingCoveredIn(page, ["Colours"])
+  })
 
   test("in a narrow window with a notice at the top", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 700 })
@@ -158,14 +177,20 @@ test.describe("nothing covers what has the focus", () => {
     await slider.press("ArrowRight")
     await expect(page.getByText("Not saved.")).toBeVisible()
 
-    await navItem(page, "Shadows").press("Enter")
-    await expectNothingCovered(page, navItem(page, "Shadows"))
+    await expectNothingCoveredIn(page, ["Shadows"])
   })
 
-  /** Goes to the preview and back. */
-  async function expectNothingCovered(page: Page, start: Locator) {
+  /** Selects each item, and goes to the preview and back. */
+  async function expectNothingCoveredIn(
+    page: Page,
+    items: ReadonlyArray<string>
+  ) {
     const { skipPreview } = controlsOf(page)
-    expect(await findCoveredFocus(page, "Tab", skipPreview)).toEqual([])
-    expect(await findCoveredFocus(page, "Shift+Tab", start)).toEqual([])
+    for (const item of items) {
+      const start = navItem(page, item)
+      await start.press("Enter")
+      expect(await findCoveredFocus(page, "Tab", skipPreview)).toEqual([])
+      expect(await findCoveredFocus(page, "Shift+Tab", start)).toEqual([])
+    }
   }
 })

@@ -45,29 +45,37 @@ function ColorsPanel() {
 
   return (
     <div className="-m-4">
-      <div className="sticky top-11 z-10 flex h-11 items-center justify-between border-b bg-background px-4">
-        You are editing
-        <ColorSchemeSwitch
-          label="Colours to edit"
-          changed={{
-            light: useDesign((design) => hasColorEdits(design, "light")),
-            dark: useDesign((design) => hasColorEdits(design, "dark")),
-          }}
-        />
+      {/* Ends above the report, and the bar that sticks to the top ends with it.
+          Otherwise the report would cover that bar at the end of the panel. The
+          bar goes under the title there, so its `z` is lower. */}
+      <div>
+        {/* Before it sticks, this bar can be near the bottom. The height below is
+            that of the report with both lists open. In a low window it is what
+            the bars above leave: the browser does not scroll for more. */}
+        <div className="sticky top-11 z-5 flex h-11 items-center justify-between border-b bg-background px-4 [--bars-below:min(--spacing(84),100dvh_-_--spacing(22))]">
+          You are editing
+          <ColorSchemeSwitch
+            label="Colours to edit"
+            changed={{
+              light: useDesign((design) => hasColorEdits(design, "light")),
+              dark: useDesign((design) => hasColorEdits(design, "dark")),
+            }}
+          />
+        </div>
+        {/* The browser's own search on the page finds colours in closed groups. */}
+        <Accordion
+          multiple
+          // Keeps what gets the focus clear of the bars.
+          className="[--bars-above:--spacing(24)] [--bars-below:--spacing(64)]"
+          hiddenUntilFound
+          value={openGroups}
+          onValueChange={setOpenGroups}
+        >
+          {COLOR_GROUPS.map((group) => (
+            <ColorGroupItem key={group.id} group={group} scheme={scheme} />
+          ))}
+        </Accordion>
       </div>
-      {/* The browser's own search on the page finds colours in closed groups. */}
-      <Accordion
-        multiple
-        // Keeps what gets the focus clear of the bars.
-        className="[--bars-above:--spacing(24)] [--bars-below:--spacing(64)]"
-        hiddenUntilFound
-        value={openGroups}
-        onValueChange={setOpenGroups}
-      >
-        {COLOR_GROUPS.map((group) => (
-          <ColorGroupItem key={group.id} group={group} scheme={scheme} />
-        ))}
-      </Accordion>
       <div className="sticky bottom-0 z-10 border-t bg-background [--bars-above:0px] [--bars-below:0px]">
         <ContrastReport onGoToColor={goToColor} />
       </div>
