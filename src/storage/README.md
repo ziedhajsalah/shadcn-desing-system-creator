@@ -3,6 +3,7 @@ May depend on `domain` only. No React, and no other `src` folder.
 
 - `design-repository.ts` has the interface, `DesignRepository`, and the errors. The editor and the pages know nothing else.
 - `browser/` keeps designs in the browser's `localStorage`, each under a key of its own.
+- `declined-upgrades.ts` has the interface for the designs whose person does not want the newest shadcn files. It is not part of a design, because a link must not take it to someone else.
 - `memory/` keeps them in memory, for tests.
 - `design-repository-suite.ts` has the tests that every repository must pass.
 - `create-id.ts` makes the id of a new design.

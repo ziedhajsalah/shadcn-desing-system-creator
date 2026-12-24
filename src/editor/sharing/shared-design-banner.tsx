@@ -5,24 +5,20 @@ import { useDesignStore } from "@/editor/state/editor-context"
 interface SharedDesignBannerProps {
   /** Null for a design that does not come from a link. */
   readonly nameInLink: string | null
-  readonly className?: string
 }
 
 /**
  * Says that the design comes from a link, until a copy of it is saved. While that
  * does not work, `SaveNotice` says so, and this would contradict it.
  */
-export function SharedDesignBanner({
-  nameInLink,
-  className,
-}: SharedDesignBannerProps) {
+export function SharedDesignBanner({ nameInLink }: SharedDesignBannerProps) {
   const { name } = useDesignStore().getInitialState().design
   const isWaiting = useSaveState(
     ({ isStored, problem }) => !isStored && !problem
   )
   return (
-    // Always there: it has a place in the grid of the editor.
-    <div role="status" className={className}>
+    // Always there: screen readers only announce text that is added to it.
+    <div role="status">
       {nameInLink !== null && isWaiting && (
         <p className="flex items-start gap-2.5 border-b bg-muted/50 px-4 py-2">
           <LinkIcon aria-hidden className="mt-0.5 size-4 shrink-0" />

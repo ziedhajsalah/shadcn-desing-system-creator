@@ -1,6 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright"
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
+import { setRule, setSharedToken } from "@/domain/edit-design"
 import { waitForAnimations } from "./support/animations"
 import { colorControls, openAllColors } from "./support/colors"
 import {
@@ -29,6 +30,7 @@ import {
   storeDesigns,
   storedTexts,
 } from "./support/saved-designs"
+import { olderDesign } from "./support/older-version"
 import { openShare, payloadOfText, sharedBanner } from "./support/sharing"
 import { findLowContrast } from "./support/ui-contrast"
 
@@ -121,6 +123,21 @@ test.describe("every control has a name, and every colour enough contrast", () =
       await page.keyboard.press("Escape")
       await expect(page.getByRole("option")).toHaveCount(0)
     }
+  })
+
+  test("in what offers a newer version", async ({ page }) => {
+    // Changed here and in the newest version, so that the dialog says all it can.
+    const older = olderDesign(
+      "Shop",
+      setSharedToken("radius", "1rem"),
+      setRule("cn-button-size-default", "h-10 px-6"),
+      setRule("cn-badge-variant-plain", "underline")
+    )
+    await openEditorAt(page, "Colours", older)
+    await expectAccessible(page)
+    await page.getByRole("button", { name: "See what changes" }).click()
+    await expect(page.getByRole("dialog")).toBeVisible()
+    await expectAccessible(page)
   })
 
   test("in menus, dialogs and notices", async ({ page }) => {

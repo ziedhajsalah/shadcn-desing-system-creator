@@ -11,6 +11,7 @@ May depend on small pure libraries only. No React and no other `src` folder (ESL
 - `shadow/shadow-properties` reads and changes one property of a whole shadow, such as its blur, and keeps the proportions of its layers.
 - `findRulesUsing` lists the rules that have a Tailwind utility, such as `shadow-md`.
 - `edit-design` has the changes that the editor makes, as functions from a design to the next one, and tells which variables and rules are edited.
+- `upgrade/upgradeDesign` moves a design to another version of the catalog, and lists what that changes in it. A value that the person changed stays. `upgrade/merge-classes` does that for a class list that shadcn changed too: the classes that the person removed stay away, and the ones that they added stay and win. `canUpgrade` says whether the new version still has the style.
 - `design-name` checks a name that someone typed, and finds a name for a new design that is not taken.
 - `toFileName` makes a design's name safe for a file, on every system.
 - `design-file` writes a design as the file in the zip, and reads such a file. Reading ends with `parseDesign`, and has the size limit of a link. For a file that people mix up with it, such as the zip itself, it says which one is right.

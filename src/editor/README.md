@@ -11,6 +11,7 @@ May depend on `domain`, `properties`, `catalog`, `components` and `saved-designs
 - `history/` has the undo buttons and keys.
 - `preview/` compiles the design after each edit, shows it in the iframe, and reports classes that do not work. Fonts that did not load are in the view store (`failedFonts`), and the Fonts section says so.
 - `export/` has the dialog with a tab for each output: the install command, the theme as CSS to paste, a zip with the component files, that CSS and a guide, and the theme as token files for Figma.
+- `upgrade/` has the line that offers the newest shadcn files, and the dialog that says what they change.
 - `sharing/` has the dialog with the link to the design, opens such a link, and shows the banner of a shared design.
 
 ## What is selected
@@ -20,6 +21,13 @@ May depend on `domain`, `properties`, `catalog`, `components` and `saved-designs
 The state stays when someone goes to another part that has it. `selectionOf(found, stateId)` makes a selection that follows this rule, and `selectedState` reads the state from one.
 
 After a click, the preview sends the names of the rules around the clicked element, and the state that the sample shows, if any. `rules/pick-clicked-part.ts` picks one of them, because a button has a base, a variant and a size. `preview/use-click-to-select.ts` selects it and remembers that it came from a click. `ClickHint` tells screen readers, and in a narrow window it shows a button that goes to the panel. The focus stays in the preview, and `keepInPlace` keeps what was clicked under the pointer.
+
+## Versions of shadcn's files
+
+The catalog belongs to the design, not to the editor: an upgrade changes it, and so does undo. `useDesign((design, catalog) => …)` and `useCatalog()` give the one that the design has now, and outside React `store.catalogOf(design)` does.
+
+- `UpgradeNotice` offers the newest version when `useCanUpgrade()` says that the design has an older one. It is not an error, so it is one line that people can close for that design. "Upgrade…" in the menu at the name is the way back.
+- `UpgradeDialog` shows what `upgradeDesign` in `domain/upgrade` lists, before anything changes. The upgrade itself is one edit, so it is one undo step and gets saved like any other.
 
 ## The keyboard and screen readers
 

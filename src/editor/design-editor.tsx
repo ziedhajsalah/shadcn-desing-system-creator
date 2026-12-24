@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react"
 import { getCatalog } from "@/catalog"
 import type { PreviewCompiler } from "@/preview/preview-compiler"
+import type { DeclinedUpgrades } from "@/storage/declined-upgrades"
 import type { DesignRepository } from "@/storage/design-repository"
 import { Editor } from "./editor"
 import { createAutosave } from "./saving/autosave"
@@ -19,6 +20,7 @@ interface DesignEditorProps {
   readonly start: DesignStart | null
   readonly repository: DesignRepository
   readonly compiler: PreviewCompiler
+  readonly declinedUpgrades: DeclinedUpgrades
 }
 
 /** Opens a design in the editor and saves it, or says why that cannot be. */
@@ -27,6 +29,7 @@ export function DesignEditor({
   start: firstStart,
   repository,
   compiler,
+  declinedUpgrades,
 }: DesignEditorProps) {
   const [start] = useState(firstStart)
   const [opened, setOpened] = useState<Awaited<
@@ -59,6 +62,7 @@ export function DesignEditor({
       designId={designId}
       repository={repository}
       compiler={compiler}
+      declinedUpgrades={declinedUpgrades}
     />
   )
 }
@@ -72,6 +76,7 @@ function SavedEditor({
   designId,
   repository,
   compiler,
+  declinedUpgrades,
 }: SavedEditorProps) {
   const [designStore] = useState(() =>
     createDesignStore(opened.design, getCatalog)
@@ -95,6 +100,7 @@ function SavedEditor({
       saving={saving}
       compiler={compiler}
       nameInLink={opened.nameInLink}
+      declinedUpgrades={declinedUpgrades}
     />
   )
 }

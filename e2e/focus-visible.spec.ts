@@ -17,6 +17,7 @@ import {
   showRadius,
   storeDesigns,
 } from "./support/saved-designs"
+import { olderDesign } from "./support/older-version"
 import { openShare } from "./support/sharing"
 
 function controlsOf(page: Page) {
@@ -90,6 +91,19 @@ test.describe("everything that takes the focus shows it", () => {
       await page.keyboard.press("Escape")
       await expect(items).toHaveCount(0)
     }
+  })
+
+  test("in what offers a newer version", async ({ page }) => {
+    await openEditorAt(page, "Colours", olderDesign("Shop"))
+    // The last one before it.
+    await page.getByRole("button", { name: "Export" }).focus()
+    const decline = page.getByRole("button", { name: "No, thanks" })
+    expect(await findInvisibleFocus(page, "Tab", decline)).toEqual([])
+
+    await page.getByRole("button", { name: "See what changes" }).press("Enter")
+    const upgrade = page.getByRole("button", { name: "Upgrade", exact: true })
+    await expect(upgrade).toBeVisible()
+    expect(await findInvisibleFocus(page, "Tab", upgrade)).toEqual([])
   })
 
   test("in dialogs", async ({ page }) => {

@@ -8,7 +8,7 @@ import { readLinkHash } from "@/editor/sharing/link-hash"
 import { createPreviewCompiler } from "@/preview/compiler/create-preview-compiler"
 import { startCompileWorker } from "@/preview/compiler/start-compile-worker"
 import { createId } from "@/storage/create-id"
-import { designRepository } from "./-design-repository"
+import { declinedUpgrades, designRepository } from "./-design-repository"
 import { useLinkInAddress } from "./-use-link-in-address"
 
 interface EditorSearch {
@@ -66,6 +66,7 @@ function EditorPage() {
       start={startIn(router.state.location)}
       repository={designRepository}
       compiler={compiler}
+      declinedUpgrades={declinedUpgrades}
     />
   )
 }

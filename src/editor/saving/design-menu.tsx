@@ -12,6 +12,8 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
 import { useDesign } from "@/editor/state/editor-context"
+import { UpgradeDialog } from "@/editor/upgrade/upgrade-dialog"
+import { useCanUpgrade } from "@/editor/upgrade/use-can-upgrade"
 import { useArrivalFocus } from "@/lib/use-arrival-focus"
 import { SavedDesignRow, savedDesigns } from "@/saved-designs/saved-design-row"
 import { useOpenFile } from "@/saved-designs/use-open-file"
@@ -30,7 +32,10 @@ export function DesignMenu() {
   const style = useDesign((design) => design.style)
   const isStored = useSaveState((state) => state.isStored)
   const [saved, setSaved] = useState<SavedList | null>(null)
-  const [dialog, setDialog] = useState<"rename" | "delete" | null>(null)
+  const [dialog, setDialog] = useState<"rename" | "upgrade" | "delete" | null>(
+    null
+  )
+  const canUpgrade = useCanUpgrade()
   const trigger = useRef<HTMLButtonElement>(null)
   useArrivalFocus(trigger)
   const { chooseFile, picker } = useOpenFile(repository, trigger)
@@ -71,6 +76,11 @@ export function DesignMenu() {
           <DropdownMenuItem inset onClick={() => setDialog("rename")}>
             Rename…
           </DropdownMenuItem>
+          {canUpgrade && (
+            <DropdownMenuItem inset onClick={() => setDialog("upgrade")}>
+              Upgrade…
+            </DropdownMenuItem>
+          )}
           <DropdownMenuItem
             inset
             render={<Link to="/editor" search={{ style }} />}
@@ -99,6 +109,11 @@ export function DesignMenu() {
       {/* The menu item that opened a dialog is gone when that closes. */}
       <RenameDialog
         isOpen={dialog === "rename"}
+        onClose={close}
+        finalFocus={trigger}
+      />
+      <UpgradeDialog
+        isOpen={dialog === "upgrade"}
         onClose={close}
         finalFocus={trigger}
       />
