@@ -31,24 +31,32 @@ for (const { id } of examples) {
     })
   }
 
-  test(`${id} fits in a narrow and in a wide preview`, async ({ page }) => {
-    const preview = await openExample(page, id)
+  for (const style of currentCatalog.styles) {
+    test(`${id} fits in a narrow and in a wide preview in ${style.label}`, async ({
+      page,
+    }) => {
+      const preview = await openExample(
+        page,
+        id,
+        createDesign(currentCatalog, style.id, "Test")
+      )
 
-    for (const width of [640, 1300]) {
-      await page.locator("iframe").evaluate((frame, px) => {
-        frame.style.cssText = `position: fixed; inset: 0; width: ${px}px`
-      }, width)
-      await expect
-        .poll(() =>
-          preview.locator("html").evaluate((html) => [
-            html.clientWidth,
-            // How far the page scrolls sideways.
-            html.scrollWidth - html.clientWidth,
-          ])
-        )
-        .toEqual([width, 0])
-    }
-  })
+      for (const width of [640, 1300]) {
+        await page.locator("iframe").evaluate((frame, px) => {
+          frame.style.cssText = `position: fixed; inset: 0; width: ${px}px`
+        }, width)
+        await expect
+          .poll(() =>
+            preview.locator("html").evaluate((html) => [
+              html.clientWidth,
+              // How far the page scrolls sideways.
+              html.scrollWidth - html.clientWidth,
+            ])
+          )
+          .toEqual([width, 0])
+      }
+    })
+  }
 }
 
 test.describe("the design", () => {

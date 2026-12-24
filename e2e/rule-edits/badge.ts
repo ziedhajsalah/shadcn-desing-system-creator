@@ -1,12 +1,11 @@
-import { RED, pick, red, type } from "./rule-edit"
+import { NO_RADIUS, RED, red, type } from "./rule-edit"
 import type { RuleEdit } from "./rule-edit"
 
 export const badge: ReadonlyArray<RuleEdit> = [
   {
     part: "Base",
-    change: pick("Corner radius", /^None/),
+    ...NO_RADIUS,
     shownIn: ["badge/outline/default"],
-    css: { "border-radius": "0px" },
   },
   {
     part: "Variant default",
@@ -42,8 +41,8 @@ export const badge: ReadonlyArray<RuleEdit> = [
   },
   {
     part: "Variant link",
-    change: type("Letter spacing in percent", "10"),
+    change: type("Letter spacing in percent", "15"),
     shownIn: ["badge/link/default"],
-    css: { "letter-spacing": "1.2px" },
+    css: { "letter-spacing": "0.15em" },
   },
 ]

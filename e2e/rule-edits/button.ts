@@ -1,4 +1,4 @@
-import { HEIGHT, RED, pick, red, type } from "./rule-edit"
+import { HEIGHT, NO_RADIUS, RED, pick, red, type } from "./rule-edit"
 import type { RuleEdit } from "./rule-edit"
 
 export const button: ReadonlyArray<RuleEdit> = [
@@ -48,15 +48,14 @@ export const button: ReadonlyArray<RuleEdit> = [
   },
   {
     part: "Size default",
-    change: type("Horizontal padding in pixels", "24"),
+    change: type("Horizontal padding in pixels", "28"),
     shownIn: ["button/default/default"],
-    css: { "padding-left": "24px", "padding-right": "24px" },
+    css: { "padding-left": "28px", "padding-right": "28px" },
   },
   {
     part: "Size xs",
-    change: pick("Corner radius", /^None/),
+    ...NO_RADIUS,
     shownIn: ["button/default/xs"],
-    css: { "border-radius": "0px" },
   },
   {
     part: "Size sm",
@@ -72,9 +71,9 @@ export const button: ReadonlyArray<RuleEdit> = [
   },
   {
     part: "Size icon",
-    change: type(HEIGHT, "40"),
+    change: type(HEIGHT, "44"),
     shownIn: ["button/default/icon"],
-    css: { height: "40px", width: "40px" },
+    css: { height: "44px", width: "44px" },
   },
   {
     part: "Size icon xs",

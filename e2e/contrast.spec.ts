@@ -2,7 +2,12 @@ import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
 import type { ColorTokenId } from "@/domain/catalog"
+import { findContrastWarnings } from "@/domain/color/contrast-warnings"
 import { createDesign } from "@/domain/create-design"
+import {
+  formatRatio,
+  otherBackgrounds,
+} from "@/editor/theme/colors/describe-contrast"
 import { colorControls } from "./support/colors"
 import { openEditor } from "./support/editor"
 
@@ -86,6 +91,31 @@ test("light and dark are both checked, whichever is on screen", async ({
   await expect(colorControls(page, "Main colour").text).toBeFocused()
   await expect(preview.locator("html")).toHaveClass("")
 })
+
+for (const { id, label, tokens } of currentCatalog.styles) {
+  test(`an unedited design of ${label} only has the quiet note`, async ({
+    page,
+  }) => {
+    // It differs between the styles, because some have a colour behind fields.
+    const { fromStart: warnings } = findContrastWarnings(tokens, tokens, id)
+    await openEditor(page, createDesign(currentCatalog, id, "Test"))
+    const { own, fromStart } = reportOf(page)
+
+    await expect(fromStart.locator("summary")).toHaveText(
+      `Low contrast in shadcn's own colours: ${warnings.length}`
+    )
+    await expect(own).toBeHidden()
+    await fromStart.locator("summary").click()
+    const items = fromStart.getByRole("listitem")
+    await expect(items).toHaveCount(warnings.length)
+    for (const [index, warning] of warnings.entries()) {
+      const ratio = formatRatio(warning.worst.ratio)
+      for (const text of [ratio, ...otherBackgrounds(warning)]) {
+        await expect(items.nth(index)).toContainText(text)
+      }
+    }
+  })
+}
 
 test("low contrast that shadcn has itself is a quiet note", async ({
   page,

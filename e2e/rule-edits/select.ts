@@ -1,7 +1,8 @@
-import { HEIGHT, RED, pick, red, type } from "./rule-edit"
+import type { CatalogStyle } from "@/domain/catalog"
+import { HEIGHT, NO_RADIUS, RED, pick, red, type } from "./rule-edit"
 import type { RuleEdit } from "./rule-edit"
 
-export const select: ReadonlyArray<RuleEdit> = [
+export const select = ({ rules }: CatalogStyle): ReadonlyArray<RuleEdit> => [
   {
     part: "Group",
     change: type("Vertical padding in pixels", "18"),
@@ -10,15 +11,14 @@ export const select: ReadonlyArray<RuleEdit> = [
   },
   {
     part: "Value",
-    change: type("Letter spacing in percent", "10"),
+    change: type("Letter spacing in percent", "15"),
     shownIn: ["select/default-value/default", "[data-slot=select-value]"],
-    css: { "letter-spacing": "1.4px" },
+    css: { "letter-spacing": "0.15em" },
   },
   {
     part: "Content",
-    change: pick("Corner radius", /^None/),
+    ...NO_RADIUS,
     shownIn: ["select/list", "[data-slot=select-content]"],
-    css: { "border-radius": "0px" },
   },
   // Its element also has the rule above. What this one sets wins.
   {
@@ -42,8 +42,15 @@ export const select: ReadonlyArray<RuleEdit> = [
   {
     part: "Item indicator",
     change: type(HEIGHT, "24"),
-    shownIn: ["select/list", ":has(> .lucide-check)"],
-    css: { height: "24px", width: "24px" },
+    shownIn: ["select/list", ".cn-select-item-indicator"],
+    css: {
+      height: "24px",
+      // Square in most styles, and then it stays square. In the others, it is as
+      // wide as its icon.
+      ...(/\bsize-/.test(rules["cn-select-item-indicator"] ?? "") && {
+        width: "24px",
+      }),
+    },
   },
   {
     part: "Separator",

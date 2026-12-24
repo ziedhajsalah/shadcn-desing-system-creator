@@ -19,31 +19,35 @@ interface ShownElement {
 }
 
 for (const catalog of [...catalogs, olderCatalog]) {
-  test(`show every part and every state of ${catalog.version}`, async ({
-    page,
-  }) => {
-    await openEditor(page, createDesign(catalog, "nova", "Shop"))
-    const elements = await visibleElements(page)
+  for (const { id: styleId, label } of catalog.styles) {
+    test(`show every part and state of ${label} in ${catalog.version}`, async ({
+      page,
+    }) => {
+      await openEditor(page, createDesign(catalog, styleId, "Shop"))
+      const elements = await visibleElements(page)
 
-    for (const component of catalog.components) {
-      const { id } = component
-      const shown = elements.filter(({ sample }) => sample.startsWith(`${id}/`))
-      const missing = component.parts.flatMap((part) => {
-        const states = shown
-          .filter(({ classes }) => classes.includes(part.ruleId))
-          .map(({ state }) => stateOfPart(part, state))
-        if (states.length === 0) return [part.ruleId]
-        return statesToShow(part)
-          .filter((state) => !states.includes(state))
-          .map((state) => `${part.ruleId} (${state})`)
-      })
-      expect(missing).toEqual([])
+      for (const component of catalog.components) {
+        const { id } = component
+        const shown = elements.filter(({ sample }) =>
+          sample.startsWith(`${id}/`)
+        )
+        const missing = component.parts.flatMap((part) => {
+          const states = shown
+            .filter(({ classes }) => classes.includes(part.ruleId))
+            .map(({ state }) => stateOfPart(part, state))
+          if (states.length === 0) return [part.ruleId]
+          return statesToShow(part)
+            .filter((state) => !states.includes(state))
+            .map((state) => `${part.ruleId} (${state})`)
+        })
+        expect(missing).toEqual([])
 
-      const states = new Set(shown.map(({ state }) => state))
-      if (shown.some(({ isOpenPopup }) => isOpenPopup)) states.add("open")
-      expect([...states].sort(), id).toEqual([...component.states].sort())
-    }
-  })
+        const states = new Set(shown.map(({ state }) => state))
+        if (shown.some(({ isOpenPopup }) => isOpenPopup)) states.add("open")
+        expect([...states].sort(), id).toEqual([...component.states].sort())
+      }
+    })
+  }
 }
 
 test("each have a name of their own", async ({ page }) => {

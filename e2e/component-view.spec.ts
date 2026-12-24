@@ -41,32 +41,37 @@ test("starts at the top when it shows something else", async ({ page }) => {
   await expect.poll(() => scrollTop(preview)).toBe(0)
 })
 
-for (const scheme of ["light", "dark"] as const) {
-  test(`shows hover and focus as they really look in ${scheme}`, async ({
-    page,
-  }) => {
-    test.slow()
-    const { preview, setColorScheme } = await openEditor(page)
-    await setColorScheme(scheme)
-    // Chromium only shows the focus after a key.
-    await preview.locator("body").press("Tab")
+for (const { id, label } of currentCatalog.styles) {
+  for (const scheme of ["light", "dark"] as const) {
+    test(`shows hover and focus of ${label} as they really look in ${scheme}`, async ({
+      page,
+    }) => {
+      test.slow()
+      const { preview, setColorScheme } = await openEditor(
+        page,
+        createDesign(currentCatalog, id, "Test")
+      )
+      await setColorScheme(scheme)
+      // Chromium only shows the focus after a key.
+      await preview.locator("body").press("Tab")
 
-    for (const state of ["hover", "focus"] as const) {
-      const shown = preview.locator(`[data-shown-state="${state}"]`)
-      expect(await shown.count()).toBeGreaterThan(15)
-      for (const element of await stayingLocators(shown)) {
-        const forced = await stylesOf(element)
-        await element.evaluate((node) =>
-          node.removeAttribute("data-shown-state")
-        )
-        if (state === "hover") await element.hover()
-        else await element.focus()
-        const real = await stylesOf(element)
+      for (const state of ["hover", "focus"] as const) {
+        const shown = preview.locator(`[data-shown-state="${state}"]`)
+        expect(await shown.count()).toBeGreaterThan(15)
+        for (const element of await stayingLocators(shown)) {
+          const forced = await stylesOf(element)
+          await element.evaluate((node) =>
+            node.removeAttribute("data-shown-state")
+          )
+          if (state === "hover") await element.hover()
+          else await element.focus()
+          const real = await stylesOf(element)
 
-        expect(forced, String(element)).toEqual(real)
+          expect(forced, String(element)).toEqual(real)
+        }
       }
-    }
-  })
+    })
+  }
 }
 
 test("shows each state of a button without the mouse", async ({ page }) => {

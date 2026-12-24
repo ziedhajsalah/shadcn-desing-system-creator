@@ -41,30 +41,33 @@ describe("the low contrasts in shadcn's own styles", () => {
     "destructive on destructive": 3.98,
   }
 
-  it.each([
-    ["nova", OFTEN],
-    ["vega", OFTEN],
-    ["maia", { ...OFTEN, "muted-foreground on input": 4.43 }],
-    ["lyra", OFTEN],
-    ["mira", OFTEN],
-    ["luma", { ...OFTEN, "muted-foreground on input": 4.24 }],
-    ["sera", { ...OFTEN, "muted-foreground on muted": 4.4 }],
-    ["rhea", { ...OFTEN, "muted-foreground on input": 4.24 }],
-  ])("are only in light mode, in %s", (styleId, expected) => {
-    const style = currentCatalog.styles.find(({ id }) => id === styleId)
-    if (!style) throw new Error(`The catalog has no style ${styleId}.`)
-    const { light, dark } = findLowContrast(style.tokens, styleId)
+  const EXPECTED: Readonly<Record<string, Readonly<Record<string, number>>>> = {
+    nova: OFTEN,
+    vega: OFTEN,
+    maia: { ...OFTEN, "muted-foreground on input": 4.43 },
+    lyra: OFTEN,
+    mira: OFTEN,
+    luma: { ...OFTEN, "muted-foreground on input": 4.24 },
+    sera: { ...OFTEN, "muted-foreground on muted": 4.4 },
+    rhea: { ...OFTEN, "muted-foreground on input": 4.24 },
+  }
 
-    expect(dark).toEqual([])
-    expect(
-      Object.fromEntries(
-        light.map(({ pair: { text, background }, ratio }) => [
-          `${text} on ${background}`,
-          Number(ratio.toFixed(2)),
-        ])
-      )
-    ).toEqual(expected)
-  })
+  it.each(currentCatalog.styles)(
+    "are only in light mode, in $label",
+    (style) => {
+      const { light, dark } = findLowContrast(style.tokens, style.id)
+
+      expect(dark).toEqual([])
+      expect(
+        Object.fromEntries(
+          light.map(({ pair: { text, background }, ratio }) => [
+            `${text} on ${background}`,
+            Number(ratio.toFixed(2)),
+          ])
+        )
+      ).toEqual(EXPECTED[style.id])
+    }
+  )
 })
 
 describe.each(currentCatalog.styles)("$label's rules", ({ id }) => {

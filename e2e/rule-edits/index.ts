@@ -1,3 +1,4 @@
+import type { CatalogStyle } from "@/domain/catalog"
 import { badge } from "./badge"
 import { button } from "./button"
 import { card } from "./card"
@@ -13,13 +14,17 @@ import type { RuleEdit } from "./rule-edit"
  * that has states comes after those without, because the panel keeps the state that
  * was selected last.
  */
-export const RULE_EDITS: Readonly<Record<string, ReadonlyArray<RuleEdit>>> = {
-  button,
-  input,
-  card,
-  badge,
-  select,
-  dialog,
-  tabs,
-  checkbox,
+export function ruleEditsOf(
+  style: CatalogStyle
+): Readonly<Record<string, ReadonlyArray<RuleEdit>>> {
+  return {
+    button,
+    input,
+    card: card(style),
+    badge,
+    select: select(style),
+    dialog,
+    tabs,
+    checkbox,
+  }
 }

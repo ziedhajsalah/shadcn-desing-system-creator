@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { FrameLocator, Page } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
+import { createDesign } from "@/domain/create-design"
 import { waitForAnimations } from "./support/animations"
 import {
   navItem,
@@ -89,30 +90,92 @@ for (const component of ["Select", "Dialog"]) {
   })
 }
 
-test("open samples leave the rest of the page alone", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 4000 })
-  const { preview, sample, select } = await openEditor(page)
-  await expect(preview.getByRole("dialog")).toHaveCount(3)
-  await expect(preview.getByRole("listbox")).toHaveCount(3)
+// Each style has popups of another size.
+for (const { id, label } of currentCatalog.styles) {
+  const unedited = createDesign(currentCatalog, id, "Test")
 
-  // By role, so that this only finds what screen readers find too.
-  for (const { label: name } of currentCatalog.components) {
-    await expect(preview.getByRole("heading", { name })).toBeVisible()
-  }
-  await expect(
-    sample("button/default/default").and(preview.getByRole("button"))
-  ).toBeVisible()
-  await expect(
-    preview.getByRole("option", { name: "Selected", selected: true })
-  ).toBeVisible()
+  test.describe(`in ${label}`, () => {
+    test("open samples leave the rest of the page alone", async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 4000 })
+      const { preview, sample, select } = await openEditor(page, unedited)
+      await expect(preview.getByRole("dialog")).toHaveCount(3)
+      await expect(preview.getByRole("listbox")).toHaveCount(3)
 
-  // Playwright only clicks an element that nothing covers.
-  await sample("card/sm").getByText("Title").click()
-  await expectSelected(page, "Card")
-  await select("Colours")
-  await sample("select/sm-value/open").click()
-  await expectSelected(page, "Select")
-})
+      // By role, so that this only finds what screen readers find too.
+      for (const { label: name } of currentCatalog.components) {
+        await expect(preview.getByRole("heading", { name })).toBeVisible()
+      }
+      await expect(
+        sample("button/default/default").and(preview.getByRole("button"))
+      ).toBeVisible()
+      await expect(
+        preview.getByRole("option", { name: "Selected", selected: true })
+      ).toBeVisible()
+
+      // Playwright only clicks an element that nothing covers.
+      await sample("card/sm").getByText("Title").click()
+      await expectSelected(page, "Card")
+      await select("Colours")
+      await sample("select/sm-value/open").click()
+      await expectSelected(page, "Select")
+    })
+
+    test("popups are in their own place on the page", async ({ page }) => {
+      await page.setViewportSize({ width: 1600, height: 4000 })
+      const { preview } = await openEditor(page, unedited)
+      for (const width of [1600, 1280, 375]) {
+        await page.setViewportSize({ width, height: 4000 })
+        await popupsToSettle(preview)
+
+        const outside = await preview
+          .locator("[data-sample]")
+          .evaluateAll((samples) =>
+            samples.flatMap((sample) => {
+              const place = sample.getBoundingClientRect()
+              return [...sample.querySelectorAll("[data-open][data-slot]")]
+                .filter((popup) => {
+                  const { left, right, top, bottom } =
+                    popup.getBoundingClientRect()
+                  return (
+                    left < place.left ||
+                    right > place.right ||
+                    top < place.top ||
+                    bottom > place.bottom
+                  )
+                })
+                .map(() => `${sample.dataset.sample} at ${innerWidth}`)
+            })
+          )
+        expect(outside).toEqual([])
+      }
+    })
+
+    test("the overlay is behind the dialog, and over the page behind", async ({
+      page,
+    }) => {
+      const { sample } = await openEditorAt(page, "Dialog", unedited)
+      const box = sample("dialog/open")
+      const at = (x: number, y: number) =>
+        box.evaluate(
+          (node, [left, top]) => {
+            const { x: boxLeft, y: boxTop } = node.getBoundingClientRect()
+            const found = document.elementFromPoint(
+              boxLeft + left,
+              boxTop + top
+            )
+            return found?.closest<HTMLElement>("[data-slot]")?.dataset.slot
+          },
+          [x, y] as const
+        )
+      const size = await box.boundingBox()
+
+      expect(await at(20, 20)).toBe("dialog-overlay")
+      expect(await at((size?.width ?? 0) / 2, (size?.height ?? 0) / 2)).toBe(
+        "dialog-content"
+      )
+    })
+  })
+}
 
 for (const { component, part, name, slot } of [
   {
@@ -158,57 +221,6 @@ for (const { component, part, name, slot } of [
     await expect(popup).toHaveCSS("opacity", "1")
   })
 }
-
-test("popups are in their own place on the page", async ({ page }) => {
-  await page.setViewportSize({ width: 1600, height: 4000 })
-  const { preview } = await openEditor(page)
-  for (const width of [1600, 1280, 375]) {
-    await page.setViewportSize({ width, height: 4000 })
-    await popupsToSettle(preview)
-
-    const outside = await preview
-      .locator("[data-sample]")
-      .evaluateAll((samples) =>
-        samples.flatMap((sample) => {
-          const place = sample.getBoundingClientRect()
-          return [...sample.querySelectorAll("[data-open][data-slot]")]
-            .filter((popup) => {
-              const { left, right, top, bottom } = popup.getBoundingClientRect()
-              return (
-                left < place.left ||
-                right > place.right ||
-                top < place.top ||
-                bottom > place.bottom
-              )
-            })
-            .map(() => `${sample.dataset.sample} at ${innerWidth}`)
-        })
-      )
-    expect(outside).toEqual([])
-  }
-})
-
-test("the overlay is behind the dialog, and over the page behind", async ({
-  page,
-}) => {
-  const { sample } = await openEditorAt(page, "Dialog")
-  const box = sample("dialog/open")
-  const at = (x: number, y: number) =>
-    box.evaluate(
-      (node, [left, top]) => {
-        const { x: boxLeft, y: boxTop } = node.getBoundingClientRect()
-        const found = document.elementFromPoint(boxLeft + left, boxTop + top)
-        return found?.closest<HTMLElement>("[data-slot]")?.dataset.slot
-      },
-      [x, y] as const
-    )
-  const size = await box.boundingBox()
-
-  expect(await at(20, 20)).toBe("dialog-overlay")
-  expect(await at((size?.width ?? 0) / 2, (size?.height ?? 0) / 2)).toBe(
-    "dialog-content"
-  )
-})
 
 test("the Tab key goes through the samples in order", async ({ page }) => {
   const { preview, sample, select } = await openEditorAt(page, "Dialog")

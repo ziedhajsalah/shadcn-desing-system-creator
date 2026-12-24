@@ -129,6 +129,60 @@ test.describe("each control changes the preview and the class list", () => {
   })
 })
 
+for (const { id, label } of currentCatalog.styles) {
+  test(`the controls show the sizes that ${label} starts with`, async ({
+    page,
+  }) => {
+    const { sample, selectPart } = await openEditor(
+      page,
+      createDesign(currentCatalog, id, "Test")
+    )
+    for (const { component, part, element, fields } of [
+      {
+        component: "Button",
+        part: "Size default",
+        element: sample("button/default/default"),
+        fields: {
+          "Height in pixels": "height",
+          "Horizontal padding in pixels": "padding-left",
+          "Gap in pixels": "column-gap",
+        },
+      },
+      {
+        component: "Input",
+        part: "Base",
+        element: sample("input/text/default"),
+        fields: {
+          "Height in pixels": "height",
+          "Horizontal padding in pixels": "padding-left",
+        },
+      },
+      {
+        component: "Card",
+        part: "Base",
+        element: sample("card/default"),
+        fields: { "Spacing in pixels": "row-gap" },
+      },
+      {
+        component: "Tabs",
+        part: "List",
+        element: sample("tabs/default/horizontal").getByRole("tablist"),
+        fields: { "Height in pixels": "height" },
+      },
+    ]) {
+      await selectPart(component, part)
+      for (const [field, property] of Object.entries(fields)) {
+        const pixels = await element.evaluate(
+          (node, name) => getComputedStyle(node).getPropertyValue(name),
+          property
+        )
+        const value = pixels.replace(/px$/, "")
+        await expect(panelField(page, field), component).toHaveValue(value)
+      }
+    }
+  })
+}
+
 test("a slider changes the value while it moves, in one undo step", async ({
   page,
 }) => {
@@ -654,27 +708,37 @@ test.describe("the state", () => {
     await expect(state).toContainText("Default")
   })
 
-  test("shows for a moment where it can be seen", async ({ page }) => {
-    const { preview, sample, selectPart } = await openEditorAt(page, "Button")
-    const lines = preview.locator("body > [aria-hidden=true]:has(> div) > div")
-    await selectPart("Button", "Variant outline")
-    await expect(lines).toHaveCount(await countWith(preview, "outline"))
-    await expect(lines).toHaveCount(0)
+  for (const { id, label } of currentCatalog.styles) {
+    test(`shows for a moment where it can be seen in ${label}`, async ({
+      page,
+    }) => {
+      const { preview, sample, selectPart } = await openEditorAt(
+        page,
+        "Button",
+        createDesign(currentCatalog, id, "Test")
+      )
+      const lines = preview.locator(
+        "body > [aria-hidden=true]:has(> div) > div"
+      )
+      await selectPart("Button", "Variant outline")
+      await expect(lines).toHaveCount(await countWith(preview, "outline"))
+      await expect(lines).toHaveCount(0)
 
-    await selectState(page, "Hover")
-    await expect(lines).toHaveCount(1)
-    const box = await sample("button/outline/default/hover").boundingBox()
-    expect(await lines.boundingBox()).toEqual(box)
-    await expect(lines).toHaveCount(0)
+      await selectState(page, "Hover")
+      await expect(lines).toHaveCount(1)
+      const box = await sample("button/outline/default/hover").boundingBox()
+      expect(await lines.boundingBox()).toEqual(box)
+      await expect(lines).toHaveCount(0)
 
-    // Only the variants have a sample for each state.
-    await selectPart("Button", "Size lg")
-    await expect(lines).not.toHaveCount(0)
-    await expect(lines).toHaveCount(0)
-    await selectState(page, "Focus")
-    await page.waitForTimeout(300)
-    await expect(lines).toHaveCount(0)
-  })
+      // Only the variants have a sample for each state.
+      await selectPart("Button", "Size lg")
+      await expect(lines).not.toHaveCount(0)
+      await expect(lines).toHaveCount(0)
+      await selectState(page, "Focus")
+      await page.waitForTimeout(300)
+      await expect(lines).toHaveCount(0)
+    })
+  }
 })
 
 test("a colour can be found and chosen with the keyboard", async ({ page }) => {

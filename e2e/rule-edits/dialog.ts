@@ -1,4 +1,4 @@
-import { RED, pick, red, type } from "./rule-edit"
+import { NO_RADIUS, RED, red, type } from "./rule-edit"
 import type { RuleEdit } from "./rule-edit"
 
 export const dialog: ReadonlyArray<RuleEdit> = [
@@ -10,9 +10,8 @@ export const dialog: ReadonlyArray<RuleEdit> = [
   },
   {
     part: "Content",
-    change: pick("Corner radius", /^None/),
+    ...NO_RADIUS,
     shownIn: ["dialog/open", "[data-slot=dialog-content]"],
-    css: { "border-radius": "0px" },
   },
   {
     part: "Header",

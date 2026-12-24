@@ -9,74 +9,132 @@ import {
   openOtherClasses,
 } from "./support/editor"
 
+// Each style has other sizes and corners, so another element can be under the mouse.
+for (const { id, label } of currentCatalog.styles) {
+  const unedited = createDesign(currentCatalog, id, "Test")
+
+  test.describe(`in the Component view of ${label}`, () => {
+    test("a click selects the part of what is clicked", async ({ page }) => {
+      const { preview, sample, select } = await openEditor(page, unedited)
+
+      await sample("button/outline/lg").click()
+      await expectSelected(page, "Button", "Variant outline")
+      await sample("button/ghost/default/hover").click()
+      await expectSelected(page, "Button", "Variant ghost")
+
+      await select("Colours")
+      await sample("badge/secondary/default").click()
+      await expectSelected(page, "Badge", "Variant secondary")
+      await select("Input")
+      await sample("input/text/default").click()
+      await expectSelected(page, "Input", "Base")
+      await select("Card")
+      for (const part of ["Title", "Description", "Content", "Footer"]) {
+        await preview.getByText(part, { exact: true }).first().click()
+        await expectSelected(page, "Card", part)
+      }
+    })
+
+    test("popups that are held open can be clicked", async ({ page }) => {
+      const { sample, select } = await openEditorAt(page, "Select", unedited)
+      const list = sample("select/list")
+      await sample("select/default-value/default").click()
+      await expectSelected(page, "Select", "Value")
+      await list.getByText("Label").click()
+      await expectSelected(page, "Select", "Label")
+      await list.getByText("Item", { exact: true }).click()
+      await expectSelected(page, "Select", "Item text")
+      // At its left edge, beside its text. Nothing there reacts to the mouse.
+      for (const [name, state] of [
+        ["Disabled", "Disabled"],
+        ["Selected", "Selected"],
+        ["Focus", "Focus"],
+        ["Item", "Default"],
+      ] as const) {
+        const item = list.getByRole("option", { name, exact: true })
+        await clickAt(page, item, { x: 2 })
+        await expectSelected(page, "Select", "Item", state)
+      }
+      const scrolling = sample("select/scroll-buttons/hover")
+      await clickAt(page, scrolling, { x: 9, y: 9 })
+      await expectSelected(page, "Select", "Scroll up button", "Hover")
+
+      await select("Dialog")
+      const dialog = sample("dialog/open")
+      for (const part of ["Title", "Description", "Content"]) {
+        await dialog.getByText(part).click()
+        await expectSelected(page, "Dialog", part)
+      }
+      await clickAt(page, dialog, { x: 10, y: 10 })
+      await expectSelected(page, "Dialog", "Overlay")
+      // These two are buttons. Only the first is a part of Dialog, also for someone
+      // who has not selected Dialog yet.
+      await select("Colours")
+      for (const [name, state] of [
+        ["dialog/close/hover", "Hover"],
+        ["dialog/open", "Default"],
+      ] as const) {
+        await sample(name).getByRole("button", { name: "Close" }).click()
+        await expectSelected(page, "Dialog", "Close", state)
+      }
+      await dialog.getByRole("button", { name: "Cancel" }).click()
+      await expectSelected(page, "Button", "Variant outline")
+    })
+
+    test("a disabled sample can be clicked too", async ({ page }) => {
+      const { sample, select } = await openEditor(page, unedited)
+
+      await clickAt(page, sample("button/secondary/default/disabled"))
+      await expectSelected(page, "Button", "Variant secondary")
+      await select("Colours")
+      await clickAt(page, sample("input/text/disabled"))
+      await expectSelected(page, "Input", "Base")
+    })
+
+    test("a tab gives its state, and stays as it is", async ({ page }) => {
+      const { sample } = await openEditor(page, unedited)
+      const bar = sample("tabs/line/horizontal")
+
+      for (const [name, state] of [
+        ["Default", "Default"],
+        ["Hover", "Hover"],
+        ["Selected", "Selected"],
+        ["Icon first", "Default"],
+        ["Disabled", "Disabled"],
+      ] as const) {
+        await clickAt(page, bar.getByRole("tab", { name }))
+        await expectSelected(page, "Tabs", "Trigger", state)
+        await expect(bar.getByRole("tab", { selected: true })).toHaveText(
+          "Selected"
+        )
+      }
+      await bar.getByRole("tabpanel").click()
+      await expectSelected(page, "Tabs", "Content")
+    })
+
+    test("a checkbox gives its state, and stays as it is", async ({ page }) => {
+      const { preview } = await openEditor(page, unedited)
+      const cell = (name: string) =>
+        preview.locator(`[data-sample="checkbox/${name}"]`)
+      const checked = cell("checked/default").getByRole("checkbox")
+      const unchecked = cell("unchecked/default").getByRole("checkbox")
+
+      await checked.click()
+      await expectSelected(page, "Checkbox", "Base", "Selected")
+      await unchecked.click()
+      await expectSelected(page, "Checkbox", "Base", "Default")
+      await cell("with-label/default").getByText("Label").click()
+
+      await expect(checked).toBeChecked()
+      await expect(unchecked).not.toBeChecked()
+      await expect(
+        cell("with-label/default").getByRole("checkbox")
+      ).not.toBeChecked()
+    })
+  })
+}
+
 test.describe("in the Component view", () => {
-  test("a click selects the part of what is clicked", async ({ page }) => {
-    const { preview, sample, select } = await openEditor(page)
-
-    await sample("button/outline/lg").click()
-    await expectSelected(page, "Button", "Variant outline")
-    await sample("button/ghost/default/hover").click()
-    await expectSelected(page, "Button", "Variant ghost")
-
-    await select("Colours")
-    await sample("badge/secondary/default").click()
-    await expectSelected(page, "Badge", "Variant secondary")
-    await select("Input")
-    await sample("input/text/default").click()
-    await expectSelected(page, "Input", "Base")
-    await select("Card")
-    for (const part of ["Title", "Description", "Content", "Footer"]) {
-      await preview.getByText(part, { exact: true }).first().click()
-      await expectSelected(page, "Card", part)
-    }
-  })
-
-  test("popups that are held open can be clicked", async ({ page }) => {
-    const { sample, select } = await openEditorAt(page, "Select")
-    const list = sample("select/list")
-    await sample("select/default-value/default").click()
-    await expectSelected(page, "Select", "Value")
-    await list.getByText("Label").click()
-    await expectSelected(page, "Select", "Label")
-    await list.getByText("Item", { exact: true }).click()
-    await expectSelected(page, "Select", "Item text")
-    // Beside its text. Nothing there reacts to the mouse.
-    for (const [name, state] of [
-      ["Disabled", "Disabled"],
-      ["Selected", "Selected"],
-      ["Focus", "Focus"],
-      ["Item", "Default"],
-    ] as const) {
-      const item = list.getByRole("option", { name, exact: true })
-      await clickAt(page, item, { x: 2, y: 2 })
-      await expectSelected(page, "Select", "Item", state)
-    }
-    const scrolling = sample("select/scroll-buttons/hover")
-    await clickAt(page, scrolling, { x: 9, y: 9 })
-    await expectSelected(page, "Select", "Scroll up button", "Hover")
-
-    await select("Dialog")
-    const dialog = sample("dialog/open")
-    for (const part of ["Title", "Description", "Content"]) {
-      await dialog.getByText(part).click()
-      await expectSelected(page, "Dialog", part)
-    }
-    await clickAt(page, dialog, { x: 10, y: 10 })
-    await expectSelected(page, "Dialog", "Overlay")
-    // These two are buttons. Only the first is a part of Dialog, also for someone
-    // who has not selected Dialog yet.
-    await select("Colours")
-    for (const [name, state] of [
-      ["dialog/close/hover", "Hover"],
-      ["dialog/open", "Default"],
-    ] as const) {
-      await sample(name).getByRole("button", { name: "Close" }).click()
-      await expectSelected(page, "Dialog", "Close", state)
-    }
-    await dialog.getByRole("button", { name: "Cancel" }).click()
-    await expectSelected(page, "Button", "Variant outline")
-  })
-
   test("someone who works on sizes gets the size", async ({ page }) => {
     const { sample, selectPart } = await openEditor(page)
     await selectPart("Button", "Size lg")
@@ -85,57 +143,6 @@ test.describe("in the Component view", () => {
     await expectSelected(page, "Button", "Size lg")
     await sample("button/link/icon-xs").click()
     await expectSelected(page, "Button", "Size icon xs")
-  })
-
-  test("a disabled sample can be clicked too", async ({ page }) => {
-    const { sample, select } = await openEditor(page)
-
-    await clickAt(page, sample("button/secondary/default/disabled"))
-    await expectSelected(page, "Button", "Variant secondary")
-    await select("Colours")
-    await clickAt(page, sample("input/text/disabled"))
-    await expectSelected(page, "Input", "Base")
-  })
-
-  test("a tab gives its state, and stays as it is", async ({ page }) => {
-    const { sample } = await openEditor(page)
-    const bar = sample("tabs/line/horizontal")
-
-    for (const [name, state] of [
-      ["Default", "Default"],
-      ["Hover", "Hover"],
-      ["Selected", "Selected"],
-      ["Icon first", "Default"],
-      ["Disabled", "Disabled"],
-    ] as const) {
-      await clickAt(page, bar.getByRole("tab", { name }))
-      await expectSelected(page, "Tabs", "Trigger", state)
-      await expect(bar.getByRole("tab", { selected: true })).toHaveText(
-        "Selected"
-      )
-    }
-    await bar.getByRole("tabpanel").click()
-    await expectSelected(page, "Tabs", "Content")
-  })
-
-  test("a checkbox gives its state, and stays as it is", async ({ page }) => {
-    const { preview } = await openEditor(page)
-    const cell = (name: string) =>
-      preview.locator(`[data-sample="checkbox/${name}"]`)
-    const checked = cell("checked/default").getByRole("checkbox")
-    const unchecked = cell("unchecked/default").getByRole("checkbox")
-
-    await checked.click()
-    await expectSelected(page, "Checkbox", "Base", "Selected")
-    await unchecked.click()
-    await expectSelected(page, "Checkbox", "Base", "Default")
-    await cell("with-label/default").getByText("Label").click()
-
-    await expect(checked).toBeChecked()
-    await expect(unchecked).not.toBeChecked()
-    await expect(
-      cell("with-label/default").getByRole("checkbox")
-    ).not.toBeChecked()
   })
 
   test("a click beside the samples changes nothing", async ({ page }) => {
@@ -431,7 +438,7 @@ function valueOf(select: Locator): Locator {
 async function clickAt(
   page: Page,
   element: Locator,
-  offset?: { x: number; y: number }
+  offset?: { x?: number; y?: number }
 ) {
   await element.scrollIntoViewIfNeeded()
   const box = await element.boundingBox()

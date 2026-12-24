@@ -1,7 +1,8 @@
+import type { CatalogStyle } from "@/domain/catalog"
 import { RED, red, type } from "./rule-edit"
 import type { RuleEdit } from "./rule-edit"
 
-export const card: ReadonlyArray<RuleEdit> = [
+export const card = ({ rules }: CatalogStyle): ReadonlyArray<RuleEdit> => [
   {
     part: "Base",
     state: "Small",
@@ -38,7 +39,11 @@ export const card: ReadonlyArray<RuleEdit> = [
     part: "Footer",
     change: red("Background"),
     shownIn: ["card/default", "[data-slot=card-footer]"],
-    // The colour before it was half transparent, and that stays.
-    css: { "background-color": /^oklab\(0\.577 .* 0\.5\)$/ },
+    css: {
+      // If the colour before it is half transparent, that stays.
+      "background-color": /\bbg-muted\/50\b/.test(rules["cn-card-footer"] ?? "")
+        ? /^oklab\(0\.577 .* 0\.5\)$/
+        : RED,
+    },
   },
 ]
