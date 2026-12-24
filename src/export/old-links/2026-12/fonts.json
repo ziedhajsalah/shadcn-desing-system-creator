@@ -1,0 +1,37 @@
+{
+  "https://example.com/r/fonts/2026-12/font-heading/instrument-serif": {
+    "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+    "name": "font-instrument-serif",
+    "title": "Instrument Serif",
+    "type": "registry:font",
+    "font": {
+      "family": "'Instrument Serif', serif",
+      "provider": "google",
+      "import": "Instrument_Serif",
+      "variable": "--font-heading",
+      "subsets": [
+        "latin"
+      ],
+      "weight": [
+        "400"
+      ],
+      "dependency": "@fontsource/instrument-serif"
+    }
+  },
+  "https://example.com/r/fonts/2026-12/font-mono/geist-mono": {
+    "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+    "name": "font-geist-mono",
+    "title": "Geist Mono",
+    "type": "registry:font",
+    "font": {
+      "family": "'Geist Mono Variable', monospace",
+      "provider": "google",
+      "import": "Geist_Mono",
+      "variable": "--font-geist-mono",
+      "subsets": [
+        "latin"
+      ],
+      "dependency": "@fontsource-variable/geist-mono"
+    }
+  }
+}

@@ -12,6 +12,14 @@ May depend on `domain`, `catalog`, and the app's name and `listNames` in `lib`.
 - `respondToFont` answers the CLI when it asks for a font, for the route `/r/fonts/…`. `font-item.server.ts` decides which fonts it has to ask for.
 - `shadcn.server.ts` is the only module that uses the `shadcn` package. `applyRules` prepares a component file for the CLI, and `finishComponent` does what the CLI does during an install. `npm run test:install` checks that both ways give the same files. The version is pinned in `package.json` because its compiler can change without notice.
 
+## Links stay the same
+
+People keep links for years, and an install can happen at any time. So `old-links/` has a folder for each version of shadcn's files, with a link that has every kind of change, the design in it, and all that it installed when the version was new. `old-links.test.ts` compares that with what it installs now, and a failure shows the lines that differ.
+
+- When it fails, the change is wrong, not the files. To change what an install gives, change it for new versions only.
+- `npx vitest run src/export/old-links` writes the folder of a version that has none. Never use `-u` here: it would write over the old ones.
+- The zip is not in there. `npm run test:install` checks that it has the same component files.
+
 ## Fonts in an install
 
 The CLI only installs a font from an item of its own, so the answer at `/r/$payload` has an address for each font that the design changes. With `?fonts=all` it also has those of the starting style. What the CLI does with a font depends on the project:
