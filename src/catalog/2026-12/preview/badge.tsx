@@ -1,0 +1,47 @@
+import { mergeProps } from "@base-ui/react/merge-props"
+import { useRender } from "@base-ui/react/use-render"
+import { cva, type VariantProps } from "@/catalog/live-rules"
+import { cn } from "cn"
+
+const badgeVariants = cva(
+  "cn-badge group/badge inline-flex w-fit shrink-0 items-center justify-center overflow-hidden whitespace-nowrap [&>svg]:pointer-events-none",
+  {
+    variants: {
+      variant: {
+        default: "cn-badge-variant-default",
+        secondary: "cn-badge-variant-secondary",
+        destructive: "cn-badge-variant-destructive",
+        outline: "cn-badge-variant-outline",
+        ghost: "cn-badge-variant-ghost",
+        link: "cn-badge-variant-link",
+      },
+    },
+    defaultVariants: {
+      variant: "default",
+    },
+  }
+)
+
+function Badge({
+  className,
+  variant = "default",
+  render,
+  ...props
+}: useRender.ComponentProps<"span"> & VariantProps<typeof badgeVariants>) {
+  return useRender({
+    defaultTagName: "span",
+    props: mergeProps<"span">(
+      {
+        className: cn(badgeVariants({ variant }), className),
+      },
+      props
+    ),
+    render,
+    state: {
+      slot: "badge",
+      variant,
+    },
+  })
+}
+
+export { Badge, badgeVariants }

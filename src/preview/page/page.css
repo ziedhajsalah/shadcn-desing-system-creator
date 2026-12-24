@@ -1,0 +1,35 @@
+/* What the preview page has before it knows the design. The theme's values, and
+   the CSS of all classes on the page, are added while it runs. */
+@import "../theme.css";
+@import "tailwindcss/preflight.css" layer(base);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "./fonts.css";
+
+/* For the page while it loads. All other classes come from the compiler: here,
+   they would not be in the right order with those of the design. */
+@source inline("sr-only");
+
+/* The base styles shadcn adds to a project. */
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* The browser's own outline for what has the focus, on samples that only show it:
+   see compiler/show-states.ts. */
+@layer base {
+  [data-shown-state="focus"] {
+    outline-style: auto;
+    outline-width: 1px;
+  }
+  a[data-shown-state="focus"] {
+    outline-offset: 1px;
+  }
+}

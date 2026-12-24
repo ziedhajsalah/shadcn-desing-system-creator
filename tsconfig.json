@@ -1,0 +1,36 @@
+{
+  "include": ["**/*.ts", "**/*.tsx"],
+  // shadcn's files as they are in its repository. Their imports only work there.
+  // The install test's project has its own settings and packages.
+  "exclude": [
+    "node_modules",
+    "src/catalog/*/upstream",
+    "src/catalog/*/sources",
+    "install-test/project"
+  ],
+  "compilerOptions": {
+    "target": "ES2022",
+    "jsx": "react-jsx",
+    "module": "ESNext",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "types": ["vite/client"],
+    "paths": {
+      "@/*": ["./src/*"]
+    },
+
+    /* Bundler mode */
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "noEmit": true,
+
+    /* Linting */
+    "skipLibCheck": true,
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUncheckedSideEffectImports": true
+  }
+}

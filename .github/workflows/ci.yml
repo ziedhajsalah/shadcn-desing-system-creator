@@ -1,0 +1,64 @@
+name: CI
+
+# Runs once per push, on every branch. GitHub also shows the results on the pull
+# request of the pushed commit, so a pull_request trigger would run it all twice.
+on: push
+
+permissions:
+  contents: read
+
+# A newer push to the same branch cancels the older run.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: ${{ matrix.script }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false # Report every failing check, not only the first
+      matrix:
+        script: ["typecheck", "lint", "format:check", "test", "build"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run ${{ matrix.script }}
+
+  browser:
+    name: ${{ matrix.script }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        # Four machines share the browser tests. They get as many tests each, but not
+        # as much work: on a slow day, one of three would need 13 of its 15 minutes.
+        script:
+          - "test:e2e -- --shard=1/4"
+          - "test:e2e -- --shard=2/4"
+          - "test:e2e -- --shard=3/4"
+          - "test:e2e -- --shard=4/4"
+          - "test:install"
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # npx runs the locked Playwright, which picks the matching Chromium. It is
+      # not cached because restoring it takes about as long as downloading it.
+      # Without --with-deps: these machines have what Chromium needs, and the
+      # fonts it would add come from a server that can take more than 5 minutes.
+      - run: npx playwright install chromium
+      - run: npm run ${{ matrix.script }}
+      # What the page looked like, as text. A failure that only happens here, and
+      # rarely, cannot be explained without it.
+      - if: failure()
+        run: find test-results -name error-context.md -exec cat {} +

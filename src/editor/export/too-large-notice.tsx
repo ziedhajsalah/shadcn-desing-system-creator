@@ -1,0 +1,28 @@
+import { findPart, nameOf } from "@/domain/find-part"
+import { useCatalog, useDesign } from "@/editor/state/editor-context"
+import { LeftOutNotice } from "./left-out-notice"
+import { longestRule } from "./longest-rule"
+
+interface TooLargeNoticeProps {
+  /** Such as "It needs 12% more room than a command has." */
+  readonly size: string
+  readonly onShowZip: () => void
+}
+
+/** Why there is no install command for a large design, and what to do. */
+export function TooLargeNotice({ size, onShowZip }: TooLargeNoticeProps) {
+  const catalog = useCatalog()
+  const longest = findPart(catalog, useDesign(longestRule))
+
+  return (
+    <LeftOutNotice
+      title="This design is too large for an install command."
+      action="Show the zip"
+      onAction={onShowZip}
+    >
+      {size} The zip has the whole design.
+      {longest &&
+        ` To get the command, shorten the longest lists of classes. The longest one is in ${nameOf(longest)}.`}
+    </LeftOutNotice>
+  )
+}
