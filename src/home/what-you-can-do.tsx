@@ -26,9 +26,9 @@ export function WhatYouCanDo() {
       <h2 id="what-you-can-do" className="text-base font-medium">
         What you can do
       </h2>
-      <ul className="grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid gap-4 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
         {STEPS.map(({ title, text }) => (
-          <li key={title} className="grid content-start gap-1">
+          <li key={title} className="grid content-start gap-1 sm:pr-4">
             <h3 className="font-medium">{title}</h3>
             <p className="text-pretty text-muted-foreground">{text}</p>
           </li>

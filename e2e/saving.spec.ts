@@ -4,6 +4,7 @@ import { openEditor } from "./support/editor"
 import {
   changeRadius,
   chooseInMenu,
+  chooseStyle,
   designCalled,
   designMenu,
   expectRadius,
@@ -11,6 +12,7 @@ import {
   reload,
   renameTo,
   showRadius,
+  startNew,
   stopTimers,
   storeDesigns,
   storedNames,
@@ -103,7 +105,8 @@ test("looking around leaves nothing behind", async ({ page }) => {
   await expect(
     page.getByRole("menuitem", { name: "Delete this design…" })
   ).toBeDisabled()
-  await page.getByRole("menuitem", { name: "New design" }).click()
+  await page.getByRole("menuitem", { name: "New design…" }).click()
+  await chooseStyle(page, "Sera")
   await openAddress(page, "/editor")
   await expect(designMenu(page)).toContainText("My design")
 
@@ -163,20 +166,19 @@ test("designs can be made, renamed, opened and deleted", async ({ page }) => {
   await expect(designMenu(page)).toHaveText("Design:Acme UI")
   await expect(designMenu(page)).toBeFocused()
 
-  await chooseInMenu(page, "New design")
-  await expect(designMenu(page)).toContainText("My design")
+  await startNew(page)
   await expectRadius(page, "10")
   await changeRadius(page, "ArrowLeft")
-  await chooseInMenu(page, "New design")
+  await startNew(page, "Sera")
   await expect(designMenu(page)).toContainText("My design 2")
   await changeRadius(page, "Home")
 
   await designMenu(page).click()
   const items = page.getByRole("group", { name: "Saved designs" })
   await expect(items.getByRole("menuitem")).toHaveText([
-    /^My design 2/,
-    /^My design/,
-    /^Acme UI/,
+    /^My design 2Sera\d/,
+    /^My designNova\d/,
+    /^Acme UINova\d/,
   ])
   await expect(items.locator("[aria-current=page]")).toHaveText(/^My design 2/)
   await items.getByRole("menuitem", { name: "Acme UI" }).click()

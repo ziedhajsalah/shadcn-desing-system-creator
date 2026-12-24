@@ -15,42 +15,32 @@ import { Input } from "@/catalog/components/input"
 import type { CatalogStyle, RuleId } from "@/domain/catalog"
 
 /**
- * A few of the catalog's components in a style, in light and dark. It is only a
- * picture: nothing in it can have the focus, and screen readers skip it.
+ * A few of the catalog's components in a style. It is only a picture: nothing in
+ * it can have the focus, and screen readers skip it.
  *
  * The theme is in variables on an element, and each component gets the classes of
  * its rules, as an install writes them. So nothing reaches the rest of the page.
+ *
+ * Every picture has the same height, whatever is in it. So the names below them
+ * line up, and stay where they are when the fonts arrive. The components have
+ * their real size if there is room for that, and are all smaller if not.
  */
-export function StylePicture({ style }: { readonly style: CatalogStyle }) {
-  return (
-    <div aria-hidden inert className="grid @lg:grid-cols-2">
-      <Sample style={style} scheme="light" />
-      <Sample style={style} scheme="dark" className="dark hidden @lg:grid" />
-    </div>
-  )
-}
-
-function Sample({
+export function StylePicture({
   style: { rules, tokens },
-  scheme,
-  className,
 }: {
   readonly style: CatalogStyle
-  readonly scheme: "light" | "dark"
-  readonly className?: string
 }) {
   const classes = (...ids: ReadonlyArray<RuleId>) =>
     cn(ids.map((id) => rules[id]))
 
   return (
     <div
-      style={toVariables({ ...tokens.shared, ...tokens[scheme] })}
-      className={cn(
-        "grid place-items-center bg-background p-6 [font-family:var(--font-sans)] text-foreground",
-        className
-      )}
+      aria-hidden
+      inert
+      style={toVariables({ ...tokens.shared, ...tokens.light })}
+      className="flex h-[calc(18.75rem*var(--picture-scale))] items-center justify-center overflow-hidden rounded-xl bg-muted/60 [font-family:var(--font-sans)] text-foreground transition-shadow [--picture-scale:0.5] group-hover:ring-1 group-hover:ring-foreground/20 min-[22.5rem]:[--picture-scale:0.55] min-[30rem]:[--picture-scale:0.75] sm:[--picture-scale:1] lg:[--picture-scale:0.8] xl:[--picture-scale:1]"
     >
-      <div className="grid w-full max-w-72 gap-4">
+      <div className="w-65 shrink-0 scale-(--picture-scale)">
         <Card className={classes("cn-card")}>
           <CardHeader className={classes("cn-card-header")}>
             <CardTitle
@@ -60,17 +50,17 @@ function Sample({
                 "[font-family:var(--font-heading)]!"
               )}
             >
-              Invite someone
+              Get updates
             </CardTitle>
             <CardDescription className={classes("cn-card-description")}>
-              They get a link by email.
+              One email a month.
             </CardDescription>
             <CardAction className={classes("cn-card-action")}>
               <Badge
                 variant="secondary"
                 className={classes("cn-badge", "cn-badge-variant-secondary")}
               >
-                3 left
+                Free
               </Badge>
             </CardAction>
           </CardHeader>
@@ -92,7 +82,7 @@ function Sample({
                 "cn-button-size-default"
               )}
             >
-              Cancel
+              Skip
             </Button>
             <Button
               className={classes(
@@ -101,7 +91,7 @@ function Sample({
                 "cn-button-size-default"
               )}
             >
-              Send
+              Join
             </Button>
           </CardFooter>
         </Card>

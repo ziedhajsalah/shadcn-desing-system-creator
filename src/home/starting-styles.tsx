@@ -1,17 +1,16 @@
-import { Link } from "@tanstack/react-router"
 import { CatalogComponents } from "@/catalog/components/catalog-components"
-import { buttonVariants } from "@/components/ui/button"
-import type { Catalog, CatalogStyle } from "@/domain/catalog"
-import { readFontChoice } from "@/domain/font-choice"
-import { toPixels } from "@/domain/pixels"
-import { cn } from "@/lib/utils"
+import type { Catalog } from "@/domain/catalog"
+import { ArrivalHeading } from "@/lib/arrival-heading"
+import { STARTING_STYLES_ID } from "@/lib/choose-style-link"
 import type { DesignRepository } from "@/storage/design-repository"
 import { OpenFileButton } from "./open-file-button"
-import { StylePicture } from "./style-picture"
+import { StyleCard } from "./style-card"
 
 interface StartingStylesProps {
   readonly catalog: Catalog
   readonly repository: DesignRepository
+  /** Whether someone comes here to choose a style, and not just to the page. */
+  readonly isArrival: boolean
 }
 
 const NO_RULES = {}
@@ -20,19 +19,29 @@ const NO_RULES = {}
  * Every style of the catalog, each with a link that starts a design. And a button
  * to start with a design from a file.
  */
-export function StartingStyles({ catalog, repository }: StartingStylesProps) {
+export function StartingStyles({
+  catalog,
+  repository,
+  isArrival,
+}: StartingStylesProps) {
   return (
     <section
-      aria-labelledby="starting-styles"
-      className="grid grid-cols-1 gap-3"
+      aria-labelledby={STARTING_STYLES_ID}
+      className="grid grid-cols-1 gap-5"
     >
-      <div className="grid grid-cols-[1fr_auto] items-end gap-x-4 gap-y-1">
-        <h2 id="starting-styles" className="self-center text-base font-medium">
+      <div className="grid grid-cols-[1fr_auto] items-end gap-x-6 gap-y-1">
+        <ArrivalHeading
+          level={2}
+          id={STARTING_STYLES_ID}
+          isArrival={isArrival}
+          className="w-fit scroll-mt-6 self-center text-base font-medium"
+        >
           Start a new design
-        </h2>
-        <p className="col-span-2 col-start-1 row-start-2 text-pretty text-muted-foreground sm:col-span-1">
-          It starts as one of shadcn’s own styles. You change what you want. Or
-          open the design from a zip that you downloaded here.
+        </ArrivalHeading>
+        <p className="col-span-2 col-start-1 row-start-2 max-w-2xl text-pretty text-muted-foreground sm:col-span-1">
+          Choose one of shadcn’s own styles, and change what you want. You can
+          try a few: a design is only saved once you change it. Or open the
+          design from a zip that you downloaded here.
         </p>
         <OpenFileButton
           repository={repository}
@@ -46,58 +55,18 @@ export function StartingStyles({ catalog, repository }: StartingStylesProps) {
       </noscript>
       {/* Without rules, because each picture gives them to its components. */}
       <CatalogComponents version={catalog.version} rules={NO_RULES}>
-        <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,24rem),1fr))] gap-4">
+        {/* Safari only reads a list without bullets as one if it has the role. */}
+        <ul
+          role="list"
+          className="grid grid-cols-2 gap-x-3 gap-y-6 sm:gap-x-4 sm:gap-y-8 lg:grid-cols-4"
+        >
           {catalog.styles.map((style) => (
-            <li key={style.id} className="@container">
-              <StyleCard style={style} details={detailsOf(style, catalog)} />
+            <li key={style.id}>
+              <StyleCard style={style} catalog={catalog} />
             </li>
           ))}
         </ul>
       </CatalogComponents>
     </section>
   )
-}
-
-function StyleCard({
-  style,
-  details,
-}: {
-  readonly style: CatalogStyle
-  readonly details: string
-}) {
-  return (
-    <div className="relative grid h-full overflow-hidden rounded-xl border transition-colors hover:border-ring/40 @3xl:grid-cols-[minmax(0,1fr)_15rem]">
-      <StylePicture style={style} />
-      <div className="flex flex-wrap items-end justify-between gap-4 border-t p-4 @3xl:flex-col @3xl:items-start @3xl:justify-center @3xl:border-t-0 @3xl:border-l @3xl:p-8">
-        <div className="grid gap-1">
-          <h3 className="text-base font-medium">{style.label}</h3>
-          <p className="text-muted-foreground">{details}</p>
-        </div>
-        <Link
-          to="/editor"
-          search={{ style: style.id }}
-          className={cn(
-            buttonVariants({ size: "lg" }),
-            // The whole card is the link. Moving the button while it is pressed
-            // would make the link as small as the button.
-            "after:absolute after:inset-0 active:not-aria-[haspopup]:translate-none"
-          )}
-        >
-          Start with {style.label}
-        </Link>
-      </div>
-    </div>
-  )
-}
-
-/** The facts that the picture does not say in words. */
-function detailsOf({ tokens }: CatalogStyle, { fonts }: Catalog): string {
-  const choice = readFontChoice(tokens.shared["font-sans"], fonts)
-  const radius = toPixels(tokens.shared.radius)
-  return [
-    choice.kind === "catalog" && `${choice.font.label} font`,
-    radius !== null && `${radius} px radius`,
-  ]
-    .filter(Boolean)
-    .join(", ")
 }

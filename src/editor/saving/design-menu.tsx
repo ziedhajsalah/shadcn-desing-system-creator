@@ -14,6 +14,7 @@ import {
 import { useDesign } from "@/editor/state/editor-context"
 import { UpgradeDialog } from "@/editor/upgrade/upgrade-dialog"
 import { useCanUpgrade } from "@/editor/upgrade/use-can-upgrade"
+import { CHOOSE_STYLE_LINK } from "@/lib/choose-style-link"
 import { useArrivalFocus } from "@/lib/use-arrival-focus"
 import { SavedDesignRow, savedDesigns } from "@/saved-designs/saved-design-row"
 import { useOpenFile } from "@/saved-designs/use-open-file"
@@ -29,7 +30,6 @@ type SavedList = Awaited<ReturnType<DesignRepository["list"]>>
 export function DesignMenu() {
   const { repository, autosave, designId } = useSaving()
   const name = useDesign((design) => design.name)
-  const style = useDesign((design) => design.style)
   const isStored = useSaveState((state) => state.isStored)
   const [saved, setSaved] = useState<SavedList | null>(null)
   const [dialog, setDialog] = useState<"rename" | "upgrade" | "delete" | null>(
@@ -72,7 +72,7 @@ export function DesignMenu() {
           </span>
           <ChevronDownIcon className="text-muted-foreground" />
         </DropdownMenuTrigger>
-        <DropdownMenuContent className="w-72">
+        <DropdownMenuContent className="w-80">
           <DropdownMenuItem inset onClick={() => setDialog("rename")}>
             Rename…
           </DropdownMenuItem>
@@ -81,11 +81,8 @@ export function DesignMenu() {
               Upgrade…
             </DropdownMenuItem>
           )}
-          <DropdownMenuItem
-            inset
-            render={<Link to="/editor" search={{ style }} />}
-          >
-            New design
+          <DropdownMenuItem inset render={<Link {...CHOOSE_STYLE_LINK} />}>
+            New design…
           </DropdownMenuItem>
           <DropdownMenuItem inset onClick={chooseFile}>
             Open a file…

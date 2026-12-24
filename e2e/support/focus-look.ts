@@ -99,7 +99,7 @@ async function readFocus(page: Page): Promise<FocusStop | null> {
     const item = focused?.getAttribute("aria-activedescendant")
     const element = item ? document.getElementById(item) : focused
     if (!element || element === document.body) return null
-    const { x, y, width, height } = element.getBoundingClientRect()
+    const { x, y, width, height } = boxOfRing(element)
     const labels = (element as HTMLInputElement).labels
     const name =
       element.getAttribute("aria-label") ||
@@ -108,6 +108,27 @@ async function readFocus(page: Page): Promise<FocusStop | null> {
     return {
       name: `${element.tagName.toLowerCase()} ${name.trim()}`,
       box: { x, y, width, height },
+    }
+
+    /** A link that covers its card has the ring around the card. */
+    function boxOfRing(control: Element): Box {
+      const box = control.getBoundingClientRect()
+      const cover = getComputedStyle(control, "::after")
+      const card = (control as HTMLElement).offsetParent
+      if (
+        cover.boxShadow === "none" ||
+        cover.position !== "absolute" ||
+        !card
+      ) {
+        return box
+      }
+      const { x: left, y: top } = card.getBoundingClientRect()
+      return {
+        x: left + parseFloat(cover.left),
+        y: top + parseFloat(cover.top),
+        width: parseFloat(cover.width),
+        height: parseFloat(cover.height),
+      }
     }
   })
 }

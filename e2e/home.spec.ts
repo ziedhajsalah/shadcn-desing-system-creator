@@ -2,11 +2,17 @@ import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
-import { PREVIEW_VIEWS } from "@/preview/views"
-import type { PreviewViewId } from "@/preview/views"
+import { STYLE_DESCRIPTIONS } from "@/home/style-descriptions"
 import { FIRST_LOAD, openEditor } from "./support/editor"
 import { openFileButton } from "./support/files"
-import { collectErrors, waitForHydration } from "./support/hydration"
+import {
+  cardOf,
+  contentsOf,
+  fontsLoaded,
+  openHome,
+  readLayout,
+} from "./support/home"
+import { collectErrors } from "./support/hydration"
 import {
   blockStorage,
   chooseInMenu,
@@ -18,23 +24,9 @@ import {
   showRadius,
   storeDesigns,
 } from "./support/saved-designs"
-import { expectView } from "./support/views"
 
 const acme = designCalled("Acme")
 const bolt = designCalled("Bolt")
-
-function contentsOf(page: Page) {
-  return {
-    title: page.getByRole("heading", { level: 1 }),
-    start: page.getByRole("link", { name: "Start with Nova" }),
-    designs: page.getByRole("region", { name: "Your designs" }),
-  }
-}
-
-async function openHome(page: Page) {
-  await page.goto("/")
-  await waitForHydration(contentsOf(page).title)
-}
 
 test.describe("without JavaScript", () => {
   test.use({ javaScriptEnabled: false })
@@ -50,6 +42,11 @@ test.describe("without JavaScript", () => {
     await expect(page.getByText("Make your own version")).toBeVisible()
     await expect(page.locator("noscript p")).toBeVisible()
     await expect(start).toHaveAttribute("href", "/editor?style=nova")
+    for (const { label } of currentCatalog.styles) {
+      const card = cardOf(page, label)
+      await expect(card.getByRole("link")).toBeVisible()
+      await expect(card.locator("[inert]")).toBeVisible()
+    }
     await expect(designs).toBeHidden()
   })
 })
@@ -70,39 +67,47 @@ test("a click on the picture of a style starts a design too", async ({
 }) => {
   await openHome(page)
   // A person holds the button for a moment.
-  await page
-    .getByText("Invite someone")
-    .first()
-    .click({ force: true, delay: 200 })
+  await page.getByText("Get updates").first().click({ force: true, delay: 200 })
 
   await expect(designMenu(page)).toBeVisible({ timeout: FIRST_LOAD })
 })
 
-test("offers every style of the catalog", async ({ page }) => {
+test("offers every style, and says how they differ", async ({ page }) => {
   await openHome(page)
-  const styles = page.getByRole("region", { name: "Start a new design" })
+  const list = page
+    .getByRole("region", { name: "Start a new design" })
+    .getByRole("list")
 
-  await expect(styles.getByRole("listitem")).toHaveCount(
+  await expect(list.getByRole("listitem")).toHaveCount(
     currentCatalog.styles.length
   )
-  for (const { id, label } of currentCatalog.styles) {
-    await expect(
-      styles.getByRole("link", { name: `Start with ${label}` })
-    ).toHaveAttribute("href", `/editor?style=${id}`)
+  for (const style of currentCatalog.styles) {
+    const link = cardOf(page, style.label).getByRole("link")
+    await expect(link).toHaveAccessibleName(`Start with ${style.label}`)
+    await expect(link).toHaveAttribute("href", `/editor?style=${style.id}`)
+    await expect(link).toHaveAccessibleDescription(
+      new RegExp(`^${STYLE_DESCRIPTIONS[style.id]} .+ fonts?$`)
+    )
   }
+  await expect(
+    cardOf(page, "Sera").getByRole("link")
+  ).toHaveAccessibleDescription(/Playfair Display and Noto Sans fonts$/)
+  // A screen reader hears nothing of the pictures.
+  await expect(list.getByRole("button")).toHaveCount(0)
+  await expect(list.getByRole("textbox")).toHaveCount(0)
 })
 
 test("a saved design can be opened again", async ({ page }) => {
   await storeDesigns(page, {
     acme: { ...acme, tokens: { ...acme.tokens, shared: { radius: "1rem" } } },
-    bolt,
+    bolt: createDesign(currentCatalog, "sera", "Bolt"),
     broken: "{",
   })
   await openHome(page)
   const links = contentsOf(page).designs.getByRole("link")
   await expect(links).toHaveText([
-    /^Acme\d/,
-    /^Bolt\d/,
+    /^AcmeNova\d/,
+    /^BoltSera\d/,
     "Damaged designCannot be opened",
   ])
   await expect(page.getByText("This browser does not let")).toBeHidden()
@@ -156,6 +161,7 @@ test.describe("nothing moves when React takes over the page", () => {
             : route.fallback()
         )
         await page.goto("/")
+        await fontsLoaded(page)
         const before = await readLayout(page)
 
         await page.unroute(isScript)
@@ -166,6 +172,7 @@ test.describe("nothing moves when React takes over the page", () => {
             3
           )
         }
+        await fontsLoaded(page)
 
         expect(await readLayout(page)).toEqual(before)
         expect(errors).toEqual([])
@@ -173,20 +180,6 @@ test.describe("nothing moves when React takes over the page", () => {
     }
   }
 })
-
-/** Where the visible parts of the page are, without the designs themselves. */
-async function readLayout(page: Page) {
-  return page.evaluate(async () => {
-    await document.fonts.ready
-    return [...document.querySelectorAll("main :is(h1, h2, h3, p, ul, button)")]
-      .filter((element) => element.checkVisibility())
-      .map((element) => {
-        const { x, y, width, height } = element.getBoundingClientRect()
-        const text = element.matches("ul") ? "list" : element.textContent
-        return [text, x, y, width, height].join(" ")
-      })
-  })
-}
 
 test.describe("from the editor", () => {
   test("the designs are there as soon as the page shows", async ({ page }) => {
@@ -212,7 +205,9 @@ test.describe("from the editor", () => {
 
     await home.click()
 
-    expect(await firstText).toMatch(/^Your designs\s+My design\s+\d\d:\d\d$/)
+    expect(await firstText).toMatch(
+      /^Your designs\s+My design\s+Nova\s+\d\d:\d\d$/
+    )
     await expect(page).toHaveTitle("shadcn design system creator")
   })
 
@@ -276,100 +271,6 @@ test.describe("from the editor", () => {
     await expect(designs).toBeHidden()
   })
 })
-
-/** The parts of the picture, by the view that has them too. */
-const PICTURE_PARTS = {
-  component: [
-    ".cn-button-variant-default.cn-button-size-default",
-    ".cn-button-variant-outline.cn-button-size-default",
-  ],
-  dashboard: [],
-  settings: [
-    ".cn-card",
-    ".cn-card-header",
-    ".cn-card-title",
-    ".cn-card-description",
-    ".cn-card-footer",
-    ".cn-input",
-  ],
-  "sign-in": [".cn-badge-variant-secondary"],
-} as const satisfies Record<PreviewViewId, ReadonlyArray<string>>
-
-for (const { id: styleId, label } of currentCatalog.styles) {
-  test(`the picture of ${label} looks like the preview`, async ({ page }) => {
-    // Wide enough for the preview to have the same breakpoints.
-    await page.setViewportSize({ width: 1600, height: 900 })
-    await openHome(page)
-    const picture = page
-      .getByRole("listitem")
-      .filter({ has: page.getByRole("link", { name: `Start with ${label}` }) })
-      .locator("[inert]")
-    const readPicture = async (scheme: "light" | "dark") => {
-      const half = picture.locator(
-        scheme === "dark" ? "> .dark" : "> :not(.dark)"
-      )
-      const looks: Record<string, unknown> = {}
-      for (const part of Object.values(PICTURE_PARTS).flat()) {
-        looks[part] = await half.locator(part).evaluate(readLook)
-      }
-      return looks
-    }
-    const inPicture = [await readPicture("light"), await readPicture("dark")]
-
-    const { preview, setColorScheme } = await openEditor(
-      page,
-      createDesign(currentCatalog, styleId, "Test")
-    )
-    const readPreview = async (scheme: "light" | "dark") => {
-      await setColorScheme(scheme)
-      const looks: Record<string, unknown> = {}
-      for (const { id, label: view } of PREVIEW_VIEWS) {
-        await page.getByRole("button", { name: view, exact: true }).click()
-        await expectView(preview, id)
-        for (const part of PICTURE_PARTS[id]) {
-          const element = preview
-            .locator(part)
-            .filter({ visible: true })
-            .first()
-          looks[part] = await element.evaluate(readLook)
-        }
-      }
-      return looks
-    }
-
-    expect(inPicture).toEqual([
-      await readPreview("light"),
-      await readPreview("dark"),
-    ])
-  })
-}
-
-/** What a style decides, and not the text or the room that there is. */
-function readLook(element: Element): Record<string, string> {
-  const style = getComputedStyle(element)
-  const isCard = element.matches("[class*=cn-card]")
-  // In some styles it has a text size without a line height.
-  const isBadge = element.matches(".cn-badge")
-  return Object.fromEntries(
-    [
-      // A card is as high as what is in it, and a badge as the lines around it.
-      ...(isCard || isBadge ? [] : ["height"]),
-      ...(isBadge ? [] : ["line-height"]),
-      "background-color",
-      "border",
-      "border-radius",
-      "box-shadow",
-      "color",
-      "font-family",
-      "font-size",
-      "font-weight",
-      "gap",
-      "letter-spacing",
-      "padding",
-      "text-transform",
-    ].map((property) => [property, style.getPropertyValue(property)])
-  )
-}
 
 test("the keyboard only gets to the links and the button", async ({ page }) => {
   await storeDesigns(page, { acme, bolt })

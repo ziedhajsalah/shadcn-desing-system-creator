@@ -1,0 +1,10 @@
+/* The fonts that the styles start with, for their pictures. Geist is not here,
+   because styles.css has it for the whole app. A browser downloads a file when
+   text on the page uses it, and only for the characters that are there.
+
+   style-fonts.test.ts compares this list with the catalog. */
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/figtree";
+@import "@fontsource-variable/jetbrains-mono";
+@import "@fontsource-variable/noto-sans";
+@import "@fontsource-variable/playfair-display";

@@ -265,9 +265,17 @@ test.describe("the focus goes on", () => {
     await expect(menu).toContainText("Acme")
     await expect(menu).toBeFocused()
 
-    await chooseItem("New design")
+    await chooseItem("New design…")
+    const styles = page.getByRole("heading", { name: "Start a new design" })
+    await expect(styles).toBeFocused()
+    await expect(styles).toBeInViewport()
+    await enter(page, page.getByRole("link", { name: "Start with Lyra" }))
     await expect(menu).toContainText("My design")
     await expect(menu).toBeFocused()
+
+    // The page is the same, but nobody asked for the styles.
+    await enter(page, page.getByRole("link", { name: "Home" }), "Shift+Tab")
+    await expect(page.getByRole("heading", { level: 1 })).toBeFocused()
   })
 
   test("to the title of a page", async ({ page }) => {

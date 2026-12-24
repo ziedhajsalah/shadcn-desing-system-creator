@@ -81,7 +81,7 @@ test.describe("everything that takes the focus shows it", () => {
         "option",
         "Secondary buttons",
       ],
-      [designMenu(page), "menuitem", "New design"],
+      [designMenu(page), "menuitem", "New design…"],
     ] as const) {
       await trigger.press("Enter")
       const items = page.getByRole(role)

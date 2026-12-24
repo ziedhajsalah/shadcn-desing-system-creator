@@ -15,12 +15,14 @@ export function collectErrors(page: Page): Array<string> {
  * A server-rendered element is visible before React takes it over. React marks
  * each element it owns, and is done once the browser has no work left.
  */
-export async function waitForHydration(element: Locator) {
+export async function waitForHydration(element: Locator, timeout?: number) {
   await expect
-    .poll(() =>
-      element.evaluate((node) =>
-        Object.keys(node).some((key) => key.startsWith("__reactFiber$"))
-      )
+    .poll(
+      () =>
+        element.evaluate((node) =>
+          Object.keys(node).some((key) => key.startsWith("__reactFiber$"))
+        ),
+      { timeout }
     )
     .toBe(true)
   await element.evaluate(

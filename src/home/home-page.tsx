@@ -1,5 +1,7 @@
+import { useLocation } from "@tanstack/react-router"
 import type { Catalog } from "@/domain/catalog"
 import { APP_NAME } from "@/lib/app-name"
+import { STARTING_STYLES_ID } from "@/lib/choose-style-link"
 import { PageTitle } from "@/lib/page-title"
 import type { DesignRepository } from "@/storage/design-repository"
 import { StartingStyles } from "./starting-styles"
@@ -21,10 +23,16 @@ export function HomePage({
   saved,
   countDesignsScript,
 }: HomePageProps) {
+  const isChoosingStyle = useLocation({
+    select: ({ hash }) => hash === STARTING_STYLES_ID,
+  })
   return (
-    <main className="mx-auto grid max-w-5xl grid-cols-1 gap-12 px-4 py-10 text-sm sm:px-8 sm:py-16">
+    <main className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 py-10 text-sm sm:px-8 sm:py-16">
       <header className="grid gap-3">
-        <PageTitle className="w-fit text-2xl font-semibold tracking-tight text-balance">
+        <PageTitle
+          isArrival={!isChoosingStyle}
+          className="w-fit text-2xl font-semibold tracking-tight text-balance"
+        >
           {APP_NAME}
         </PageTitle>
         <p className="max-w-xl text-base text-pretty text-muted-foreground">
@@ -37,7 +45,11 @@ export function HomePage({
         firstAnswer={saved}
         countDesignsScript={countDesignsScript}
       />
-      <StartingStyles catalog={catalog} repository={repository} />
+      <StartingStyles
+        catalog={catalog}
+        repository={repository}
+        isArrival={isChoosingStyle}
+      />
       <WhatYouCanDo />
     </main>
   )

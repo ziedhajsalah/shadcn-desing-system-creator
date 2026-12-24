@@ -1,13 +1,13 @@
 import { Link } from "@tanstack/react-router"
 import { useEffect, useState } from "react"
 import { Button, buttonVariants } from "@/components/ui/button"
+import { CHOOSE_STYLE_LINK } from "@/lib/choose-style-link"
 import { PageTitle } from "@/lib/page-title"
 import { SavedDesignLinks } from "@/saved-designs/saved-design-links"
 import { savedDesigns } from "@/saved-designs/saved-design-row"
 import type { SavedDesign } from "@/saved-designs/saved-design-row"
 import type { DesignRepository } from "@/storage/design-repository"
 import { DeleteDialog } from "./delete-dialog"
-import { DEFAULT_START } from "./new-design"
 import type { OpenError } from "./open-design"
 
 interface CannotOpenProps {
@@ -49,12 +49,8 @@ export function CannotOpen({ designId, repository, error }: CannotOpenProps) {
         )}
       </div>
       <div className="flex flex-wrap gap-2">
-        <Link
-          to="/editor"
-          search={DEFAULT_START}
-          className={buttonVariants({ size: "sm" })}
-        >
-          New design
+        <Link {...CHOOSE_STYLE_LINK} className={buttonVariants({ size: "sm" })}>
+          New design…
         </Link>
         {stored && (
           <Button

@@ -47,10 +47,10 @@ export function YourDesigns({
       <h2 id="your-designs" className="text-base font-medium">
         Your designs
       </h2>
-      <div className="in-data-[saved=blocked]:hidden">
+      <div className="max-w-2xl in-data-[saved=blocked]:hidden">
         <SavedDesignLinks designs={designs} />
       </div>
-      <p className="hidden items-start gap-2.5 rounded-lg border p-3 in-data-[saved=blocked]:flex">
+      <p className="hidden max-w-2xl items-start gap-2.5 rounded-lg border p-3 in-data-[saved=blocked]:flex">
         <TriangleAlertIcon
           aria-hidden
           className="mt-0.5 size-4 shrink-0 text-muted-foreground"

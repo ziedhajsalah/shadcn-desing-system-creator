@@ -43,7 +43,7 @@ Everything works without a mouse. Three things keep the ways short: `SkipButton`
 ## The address
 
 - `/editor?design=<id>` opens a saved design.
-- `/editor?style=<style>` starts a new design. It gets an id at once, but is only stored when someone edits it.
+- `/editor?style=<style>` starts a new design. It gets an id at once, but is only stored when someone edits it. "New design…" goes to the home page first, where people choose the style.
 - `/editor` opens the design that was edited last. If there is none, it starts a new one.
 - `/editor#<payload>` starts a new design from a share link. Browser tests do it with `openEditor` from `e2e/support/editor.ts`.
 

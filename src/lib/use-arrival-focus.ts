@@ -9,16 +9,21 @@ let hasLeftPage = false
  * a page load. What had the focus is gone then, and nothing would tell a screen
  * reader that there is something new. After a page load the browser starts at the
  * top, as always.
+ *
+ * `isArrival` is false for an element that is not the one to start at this time.
  */
-export function useArrivalFocus(target: RefObject<HTMLElement | null>): void {
+export function useArrivalFocus(
+  target: RefObject<HTMLElement | null>,
+  isArrival = true
+): void {
   useEffect(() => {
     const element = target.current
-    if (hasLeftPage && document.activeElement === document.body) {
+    if (isArrival && hasLeftPage && document.activeElement === document.body) {
       element?.focus({ preventScroll: true })
     }
     return () => {
       // It is still there when React only runs this twice, in development.
       if (!element?.isConnected) hasLeftPage = true
     }
-  }, [target])
+  }, [target, isArrival])
 }

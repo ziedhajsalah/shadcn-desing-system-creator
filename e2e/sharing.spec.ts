@@ -11,6 +11,7 @@ import {
   blockStorage,
   changeRadius,
   chooseInMenu,
+  chooseStyle,
   designCalled,
   designMenu,
   expectRadius,
@@ -198,8 +199,9 @@ test("the same link gives a copy for each time that someone edits it", async ({
 test("back and forward keep a shared design", async ({ page }) => {
   await openAddress(page, LINK)
   await expectRadius(page, "16")
-  await chooseInMenu(page, "New design")
-  await expect(designMenu(page)).toContainText("My design")
+  await chooseInMenu(page, "New design…")
+  const styles = page.getByRole("heading", { name: "Start a new design" })
+  await expect(styles).toBeVisible()
 
   await page.goBack()
   await expect(designMenu(page)).toContainText("Acme")
@@ -208,7 +210,7 @@ test("back and forward keep a shared design", async ({ page }) => {
   await stopTimers(page)
   await changeRadius(page, "ArrowRight")
   await page.goForward()
-  await expect(designMenu(page)).toContainText("My design")
+  await expect(styles).toBeVisible()
 
   await page.goBack()
   await expect(designMenu(page)).toContainText("Acme")
@@ -403,8 +405,8 @@ test.describe("a broken link", () => {
     await expect(designMenu(page)).toHaveText("Design:Acme")
 
     await page.goBack()
-    await page.getByRole("link", { name: "New design" }).click()
-    await expect(designMenu(page)).toContainText("My design")
+    await page.getByRole("link", { name: "New design…" }).click()
+    await chooseStyle(page, "Nova")
     await expect(sharedBanner(page)).toHaveCount(0)
   })
 })

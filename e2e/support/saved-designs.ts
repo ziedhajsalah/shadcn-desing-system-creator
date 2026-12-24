@@ -108,6 +108,20 @@ export async function chooseInMenu(page: Page, item: string | RegExp) {
   await page.getByRole("menuitem", { name: item }).click()
 }
 
+/** Makes a new design from the menu, which leads to the styles to choose from. */
+export async function startNew(page: Page, style = "Nova") {
+  await chooseInMenu(page, "New design…")
+  await chooseStyle(page, style)
+}
+
+/** Starts a design on the home page. */
+export async function chooseStyle(page: Page, style: string) {
+  await page.getByRole("link", { name: `Start with ${style}` }).click()
+  await expect(designMenu(page)).toContainText("My design", {
+    timeout: FIRST_LOAD,
+  })
+}
+
 export async function renameTo(page: Page, name: string) {
   await chooseInMenu(page, "Rename…")
   await page.getByRole("textbox", { name: "Name" }).fill(name)

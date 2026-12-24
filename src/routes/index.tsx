@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router"
 import { createIsomorphicFn } from "@tanstack/react-start"
 import { currentCatalog } from "@/catalog"
 import { HomePage } from "@/home/home-page"
+import styleFontsCss from "../home/style-fonts.css?url"
 import { countDesignsScript, designRepository } from "./-design-repository"
 
 /** The server cannot know them. */
@@ -17,6 +18,8 @@ export const Route = createFileRoute("/")({
     // An older list would show first otherwise, without the latest changes.
     staleReloadMode: "blocking",
   },
+  // Not in styles.css, which the editor has too.
+  head: () => ({ links: [{ rel: "stylesheet", href: styleFontsCss }] }),
   component: Home,
 })
 

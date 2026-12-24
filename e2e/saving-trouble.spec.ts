@@ -5,6 +5,7 @@ import {
   blockStorage,
   changeRadius,
   chooseInMenu,
+  chooseStyle,
   designCalled,
   designMenu,
   expectRadius,
@@ -91,8 +92,8 @@ test.describe("a design that cannot be read", () => {
       page.getByRole("heading", { name: "cannot be opened" })
     ).toBeVisible()
 
-    await page.getByRole("link", { name: "New design" }).click()
-    await expect(designMenu(page)).toContainText("My design")
+    await page.getByRole("link", { name: "New design…" }).click()
+    await chooseStyle(page, "Nova")
   })
 })
 
