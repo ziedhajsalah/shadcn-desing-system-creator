@@ -1,11 +1,11 @@
 import type { ComponentProps } from "react"
-import { Badge } from "@/catalog/2026-12/preview/badge"
+import { Badge } from "@/catalog/components/badge"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
-} from "@/catalog/2026-12/preview/card"
+} from "@/catalog/components/card"
 
 interface Figure {
   readonly label: string

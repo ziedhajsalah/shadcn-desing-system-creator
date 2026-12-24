@@ -80,8 +80,8 @@ function useEditableValue(
   set: (value: string) => DesignChange
 ): EditableValue {
   const store = useDesignStore()
-  const startValue = useDesign((design) =>
-    findStart(startingStyle(design, store.catalog))
+  const startValue = useDesign((design, catalog) =>
+    findStart(startingStyle(design, catalog))
   )
   const value = useDesign(findEdit) ?? startValue
 

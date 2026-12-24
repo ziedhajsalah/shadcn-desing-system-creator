@@ -1,7 +1,8 @@
 import { test } from "@playwright/test"
+import { catalogOf } from "../../e2e/support/older-version"
 import { compareComponent } from "./compare-component"
 import type { ComparedPages, Comparison } from "./compare-component"
-import { comparedComponents } from "./compared-components"
+import { listComparedComponents } from "./compared-components"
 import type { ComparedComponent } from "./component"
 import { describeDifferences } from "./describe-differences"
 import { SCREENS, showOnScreen } from "./screens"
@@ -11,10 +12,11 @@ import { SCREENS, showOnScreen } from "./screens"
  * of them.
  */
 export async function expectSameLook(pages: ComparedPages): Promise<void> {
+  const components = listComparedComponents(catalogOf(pages.design))
   const problems: Array<string> = []
   for (const screen of SCREENS) {
     await showOnScreen(screen, pages)
-    for (const component of comparedComponents) {
+    for (const component of components) {
       const what = `${component.id} on a ${screen.name}`
       await test.step(`compare ${what}`, async () => {
         const comparison = await compareComponent(

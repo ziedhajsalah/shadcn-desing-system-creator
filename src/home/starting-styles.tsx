@@ -1,4 +1,5 @@
 import { Link } from "@tanstack/react-router"
+import { CatalogComponents } from "@/catalog/components/catalog-components"
 import { buttonVariants } from "@/components/ui/button"
 import type { Catalog, CatalogStyle } from "@/domain/catalog"
 import { readFontChoice } from "@/domain/font-choice"
@@ -12,6 +13,8 @@ interface StartingStylesProps {
   readonly catalog: Catalog
   readonly repository: DesignRepository
 }
+
+const NO_RULES = {}
 
 /**
  * Every style of the catalog, each with a link that starts a design. And a button
@@ -41,13 +44,16 @@ export function StartingStyles({ catalog, repository }: StartingStylesProps) {
           The editor needs JavaScript, which is turned off in this browser.
         </p>
       </noscript>
-      <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,24rem),1fr))] gap-4">
-        {catalog.styles.map((style) => (
-          <li key={style.id} className="@container">
-            <StyleCard style={style} details={detailsOf(style, catalog)} />
-          </li>
-        ))}
-      </ul>
+      {/* Without rules, because each picture gives them to its components. */}
+      <CatalogComponents version={catalog.version} rules={NO_RULES}>
+        <ul className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,24rem),1fr))] gap-4">
+          {catalog.styles.map((style) => (
+            <li key={style.id} className="@container">
+              <StyleCard style={style} details={detailsOf(style, catalog)} />
+            </li>
+          ))}
+        </ul>
+      </CatalogComponents>
     </section>
   )
 }

@@ -1,19 +1,19 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react"
 import type { ThemeTokens } from "@/domain/catalog"
-import type { ComponentCss } from "@/preview/preview-compiler"
 import { connectToPreview } from "@/preview/protocol"
 import type {
   ClickedElement,
   ColorScheme,
   EditorMessage,
   PreviewSelection,
+  ShownComponents,
 } from "@/preview/protocol"
 import type { PreviewViewId } from "@/preview/views"
 
 export interface PreviewFrameProps {
   readonly tokens: ThemeTokens
   /** Null while there is nothing to show yet. */
-  readonly componentCss: ComponentCss | null
+  readonly components: ShownComponents | null
   readonly colorScheme: ColorScheme
   readonly view: PreviewViewId
   /** Each new object marks its elements, also if it says the same. */
@@ -36,7 +36,7 @@ export interface PreviewFrameProps {
 /** Shows the design in an iframe, so its theme cannot affect the editor. */
 export function PreviewFrame({
   tokens,
-  componentCss,
+  components,
   colorScheme,
   view,
   selection,
@@ -95,9 +95,9 @@ export function PreviewFrame({
   }, [preview, selection])
 
   useEffect(() => {
-    if (componentCss === null) return
-    preview?.send({ type: "component-css", ...componentCss })
-  }, [preview, componentCss])
+    if (components === null) return
+    preview?.send({ type: "components", ...components })
+  }, [preview, components])
 
   return (
     <iframe

@@ -5,7 +5,7 @@ import type { DesignSystem } from "@/domain/design-schema"
 import { startingStyle } from "@/domain/starting-style"
 import { themeFonts } from "@/domain/theme-fonts"
 import type { FontSelection } from "@/domain/theme-fonts"
-import { useDesignStore } from "@/editor/state/editor-context"
+import { useCatalog } from "@/editor/state/editor-context"
 import { listNames } from "@/lib/list-names"
 
 interface StartingFontsOptionProps {
@@ -24,7 +24,7 @@ export function StartingFontsOption({
   onChange,
 }: StartingFontsOptionProps) {
   const id = useId()
-  const { catalog } = useDesignStore()
+  const catalog = useCatalog()
   const changed = themeFonts(design, catalog, "changed").fonts
   const kept = themeFonts(design, catalog, "all").fonts.filter(
     (font) => !changed.includes(font)

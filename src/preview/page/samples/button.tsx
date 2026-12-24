@@ -1,10 +1,11 @@
 import { PlusIcon } from "lucide-react"
 import type { ComponentProps } from "react"
-import { Button } from "@/catalog/2026-12/preview/button"
+import { Button } from "@/catalog/components/button"
 import { SampleSection } from "./layout/sample-section"
 import { SampleTable } from "./layout/sample-table"
 import { showState } from "./layout/shown-state"
 import type { ShownState } from "./layout/shown-state"
+import { useOptions } from "./layout/use-options"
 import { ICON_PLACES, WithIcon } from "./layout/with-icon"
 
 type ButtonProps = ComponentProps<typeof Button>
@@ -38,30 +39,24 @@ const STATES = [
   "open",
 ] as const satisfies ReadonlyArray<ShownState>
 
-/** Those with text. An icon beside the text needs less space at its side. */
-const TEXT_SIZES = [
-  "xs",
-  "sm",
-  "default",
-  "lg",
-] as const satisfies ReadonlyArray<ButtonProps["size"]>
-
 /**
  * Button in every variant and size, and every variant in each state. The states
  * are in the default size only: all of them together would be 288 buttons.
  */
 export function ButtonSample() {
+  const variants = useOptions("cn-button-variant-", VARIANTS)
+  const sizes = useOptions("cn-button-size-", SIZES)
   return (
     <SampleSection title="Button">
       <SampleTable
         label="Button variants and sizes"
         rowKind="Variant"
-        rows={VARIANTS}
+        rows={variants}
         columnKind="Size"
-        columns={SIZES}
+        columns={sizes}
         nameOf={(variant, size) => `button/${variant}/${size}`}
         renderSample={(variant, size) =>
-          size.startsWith("icon") ? (
+          isForIcons(size) ? (
             <Button variant={variant} size={size} aria-label="Add">
               <PlusIcon />
             </Button>
@@ -75,7 +70,7 @@ export function ButtonSample() {
       <SampleTable
         label="Button variants and states"
         rowKind="Variant"
-        rows={VARIANTS}
+        rows={variants}
         columnKind="State"
         columns={STATES}
         nameOf={(variant, state) => `button/${variant}/default/${state}`}
@@ -90,7 +85,8 @@ export function ButtonSample() {
         rowKind="Icon"
         rows={ICON_PLACES}
         columnKind="Size"
-        columns={TEXT_SIZES}
+        // An icon beside the text needs less space at its side.
+        columns={sizes.filter((size) => !isForIcons(size))}
         nameOf={(place, size) => `button/${place}/${size}`}
         renderSample={(place, size) => (
           <Button size={size}>
@@ -100,4 +96,8 @@ export function ButtonSample() {
       />
     </SampleSection>
   )
+}
+
+function isForIcons(size: string): boolean {
+  return size.startsWith("icon")
 }

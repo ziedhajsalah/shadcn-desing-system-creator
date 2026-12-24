@@ -2,17 +2,17 @@ import { createContext, useContext, useMemo } from "react"
 import type { ReactNode } from "react"
 import { resolveDesign } from "@/domain/resolve-design"
 import type { ResolvedDesign } from "@/domain/resolve-design"
-import { useDesign, useDesignStore } from "@/editor/state/editor-context"
+import { useCatalog, useDesign } from "@/editor/state/editor-context"
 import type {
   CompileProblem,
-  ComponentCss,
   PreviewCompiler,
 } from "@/preview/preview-compiler"
-import { useComponentCss } from "./use-component-css"
+import type { ShownComponents } from "@/preview/protocol"
+import { useCompile } from "./use-compile"
 
-// Two contexts, because the CSS changes with every edit of a rule, and the
+// Two contexts, because the components change with every edit of a rule, and the
 // problem seldom does.
-const ComponentCssContext = createContext<ComponentCss | null>(null)
+const ComponentsContext = createContext<ShownComponents | null>(null)
 const CompileProblemContext = createContext<CompileProblem | null>(null)
 
 /** Compiles the design after each edit. */
@@ -23,17 +23,17 @@ export function CompiledDesignProvider({
   readonly compiler: PreviewCompiler
   readonly children: ReactNode
 }) {
-  const { css, problem } = useComponentCss(compiler, useResolvedDesign())
+  const { components, problem } = useCompile(compiler, useResolvedDesign())
   return (
-    <ComponentCssContext value={css}>
+    <ComponentsContext value={components}>
       <CompileProblemContext value={problem}>{children}</CompileProblemContext>
-    </ComponentCssContext>
+    </ComponentsContext>
   )
 }
 
-/** The CSS of the last design that worked. Null until the first result. */
-export function useCompiledCss(): ComponentCss | null {
-  return useContext(ComponentCssContext)
+/** Those of the last design that worked. Null until the first result. */
+export function useCompiledComponents(): ShownComponents | null {
+  return useContext(ComponentsContext)
 }
 
 /** What has to be fixed before the current design can be shown, if anything. */
@@ -43,7 +43,7 @@ export function useCompileProblem(): CompileProblem | null {
 
 /** Renders again on every edit: only for what shows the whole design. */
 export function useResolvedDesign(): ResolvedDesign {
-  const { catalog } = useDesignStore()
+  const catalog = useCatalog()
   const design = useDesign((current) => current)
   return useMemo(() => resolveDesign(design, catalog), [design, catalog])
 }

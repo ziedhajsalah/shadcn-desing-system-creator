@@ -75,12 +75,14 @@ export const testCatalog: Catalog = {
         },
       ],
       states: ["default", "hover", "focus", "disabled"],
+      fingerprint: "button-1",
     },
     {
       id: "card",
       label: "Card",
       parts: [{ ruleId: "cn-card", label: "Card", kind: "base" }],
       states: ["default"],
+      fingerprint: "card-1",
     },
   ],
   fonts: [

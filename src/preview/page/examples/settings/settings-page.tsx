@@ -1,12 +1,12 @@
 import { cn } from "cn"
 import { ArrowLeftIcon } from "lucide-react"
-import { buttonVariants } from "@/catalog/2026-12/preview/button"
+import { buttonVariants } from "@/catalog/components/button"
 import {
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@/catalog/2026-12/preview/tabs"
+} from "@/catalog/components/tabs"
 import { CloseShopCard } from "./close-shop-card"
 import { EmailsCard } from "./emails-card"
 import { ShopCard } from "./shop-card"

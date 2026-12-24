@@ -2,9 +2,10 @@ import { cloneElement } from "react"
 import type { ComponentType, ReactElement, ReactNode } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
-import { currentCatalog } from "@/catalog"
-import { RulesContext } from "@/catalog/live-rules"
+import { catalogs, currentCatalog } from "@/catalog"
+import { CatalogComponents } from "@/catalog/components/catalog-components"
 import { getComponentSources } from "@/catalog/sources.server"
+import { createTestCatalog } from "@/catalog/test-version/create-test-catalog"
 import type { CatalogComponent, CatalogStyle } from "@/domain/catalog"
 import { installComponents } from "./test-install.server"
 import type { ComponentFile } from "./test-install.server"
@@ -44,8 +45,6 @@ vi.mock("@base-ui/react/input", () => ({ Input: Part }))
 vi.mock("@base-ui/react/select", () => ({ Select: parts }))
 vi.mock("@base-ui/react/tabs", () => ({ Tabs: parts }))
 
-const { components, styles, version } = currentCatalog
-
 /**
  * Each of these meets a class that a component has in its own source, or another
  * one of these.
@@ -58,38 +57,39 @@ const CONFLICTS = [
   ...["font-mono", "font-heading", "[&_svg]:shrink", "px-4", "pl-1", "px-2"],
 ]
 
-type NamedRules = readonly [name: string, rules: Rules]
+type Edit = (old: string, index: number) => ReadonlyArray<string>
 
-const inEachStyle = styles.flatMap(
-  ({ label, rules }): ReadonlyArray<NamedRules> => [
-    [label, rules],
-    [
-      `${label} and conflicts at the end of each rule`,
-      edit(rules, (old) => [old, ...CONFLICTS]),
-    ],
-    [
-      `${label} and conflicts at the start of each rule`,
-      edit(rules, (old) => [...CONFLICTS, old]),
-    ],
-    [
-      `${label} and another conflict in each rule`,
-      edit(rules, (old, index) => [
-        old,
-        CONFLICTS[index % CONFLICTS.length] ?? "",
-      ]),
-    ],
-  ]
-)
-const designs: ReadonlyArray<NamedRules> = [
-  ...inEachStyle,
-  ["rules without classes", edit(styles[0]?.rules ?? {}, () => [])],
+const designs: ReadonlyArray<readonly [name: string, edit: Edit]> = [
+  ["no changes", (old) => [old]],
+  ["conflicts at the end of each rule", (old) => [old, ...CONFLICTS]],
+  ["conflicts at the start of each rule", (old) => [...CONFLICTS, old]],
+  [
+    "another conflict in each rule",
+    (old, index) => [old, CONFLICTS[index % CONFLICTS.length] ?? ""],
+  ],
+  ["rules without classes", () => []],
 ]
 
-const previews = import.meta.glob<ComponentFile>("../catalog/*/preview/*.tsx", {
+/** With the test version, which has a component of its own. */
+const versions = [...catalogs, createTestCatalog(currentCatalog)]
+
+const cases = versions.flatMap(({ version, components, styles }) =>
+  styles.flatMap(({ label, rules }) =>
+    designs.map(([name, edit]) => ({
+      name: `${label} with ${name}`,
+      version,
+      components,
+      rules: editRules(rules, edit),
+    }))
+  )
+)
+
+const previews = import.meta.glob<ComponentFile>("../catalog/components/*.ts", {
   eager: true,
 })
 
-describe.each(designs)("with %s", async (_, rules) => {
+describe.each(cases)("$name in $version", async (oneCase) => {
+  const { version, components, rules } = oneCase
   const installed = await installComponents(
     getComponentSources(version) ?? new Map(),
     rules
@@ -99,11 +99,14 @@ describe.each(designs)("with %s", async (_, rules) => {
     "$label has the same classes in the preview as after an install",
     (component) => {
       const inPreview = renderAll(
-        previews[`../catalog/${version}/preview/${component.id}.tsx`],
+        previews[`../catalog/components/${component.id}.ts`],
         component,
-        rules
+        { version, rules }
       )
-      const afterInstall = renderAll(installed.get(component.id), component, {})
+      const afterInstall = renderAll(installed.get(component.id), component, {
+        version,
+        rules: {},
+      })
 
       expect(Object.keys(afterInstall).length).toBeGreaterThan(0)
       expect(withoutNames(inPreview)).toEqual(afterInstall)
@@ -116,14 +119,11 @@ describe.each(designs)("with %s", async (_, rules) => {
   )
 })
 
-function edit(
-  start: Rules,
-  change: (old: string, index: number) => ReadonlyArray<string>
-): Rules {
+function editRules(rules: Rules, edit: Edit): Rules {
   return Object.fromEntries(
-    Object.entries(start).map(([id, old], index) => [
+    Object.entries(rules).map(([id, old], index) => [
       id,
-      change(old, index).join(" "),
+      edit(old, index).join(" "),
     ])
   )
 }
@@ -134,7 +134,7 @@ type Html = Readonly<Record<string, string>>
 function renderAll(
   file: ComponentFile | undefined,
   component: CatalogComponent,
-  rules: Rules
+  { version, rules }: { readonly version: string; readonly rules: Rules }
 ): Html {
   const variants = listOptions(component, "variant")
   const sizes = listOptions(component, "size")
@@ -150,9 +150,9 @@ function renderAll(
       return examples.map((props) => [
         `${name} ${JSON.stringify(props)}`,
         renderToStaticMarkup(
-          <RulesContext value={rules}>
+          <CatalogComponents version={version} rules={rules}>
             <Component {...props} />
-          </RulesContext>
+          </CatalogComponents>
         ),
       ])
     })

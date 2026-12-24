@@ -1,6 +1,6 @@
 import type { ReactNode } from "react"
 import { startingStyle } from "@/domain/starting-style"
-import { useDesign, useDesignStore } from "@/editor/state/editor-context"
+import { useDesign } from "@/editor/state/editor-context"
 import { Lead } from "./note-list"
 
 interface ProjectNeedsProps {
@@ -10,8 +10,9 @@ interface ProjectNeedsProps {
 
 /** The note on what a project needs for the components. */
 export function ProjectNeeds({ setUp }: ProjectNeedsProps) {
-  const { catalog } = useDesignStore()
-  const style = useDesign((design) => startingStyle(design, catalog).label)
+  const style = useDesign(
+    (design, catalog) => startingStyle(design, catalog).label
+  )
 
   return (
     <li>

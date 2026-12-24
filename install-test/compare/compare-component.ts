@@ -1,8 +1,8 @@
-import { currentCatalog } from "@/catalog"
 import type { StateId } from "@/domain/catalog"
 import type { DesignSystem } from "@/domain/design-schema"
 import { resolveDesign } from "@/domain/resolve-design"
 import type { ColorScheme } from "@/preview/protocol"
+import { catalogOf } from "../../e2e/support/older-version"
 import type { ComparedComponent, ComponentState } from "./component"
 import { trackCoverage } from "./coverage"
 import { findDifferences } from "./find-differences"
@@ -51,7 +51,9 @@ export async function compareComponent(
     hideShownStates(preview.html, component),
     hideShownStates(installed.html, component),
   ])
-  const ruleIds = fromCatalog(component.id).parts.map(({ ruleId }) => ruleId)
+  const catalog = catalogOf(design)
+  const { parts } = fromCatalog(catalog, component.id)
+  const ruleIds = parts.map(({ ruleId }) => ruleId)
   const partStates = listPartStates(ruleIds)
   const [ours, theirs] = await Promise.all([
     openReader(component, preview, partStates),
@@ -59,7 +61,7 @@ export async function compareComponent(
     openReader(component, installed, []),
   ])
   const coverage = trackCoverage(component, {
-    rules: resolveDesign(design, currentCatalog).rules,
+    rules: resolveDesign(design, catalog).rules,
     ruleIds,
     partStates,
   })

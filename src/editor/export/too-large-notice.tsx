@@ -1,5 +1,5 @@
 import { findPart, nameOf } from "@/domain/find-part"
-import { useDesign, useDesignStore } from "@/editor/state/editor-context"
+import { useCatalog, useDesign } from "@/editor/state/editor-context"
 import { LeftOutNotice } from "./left-out-notice"
 import { longestRule } from "./longest-rule"
 
@@ -11,7 +11,7 @@ interface TooLargeNoticeProps {
 
 /** Why there is no install command for a large design, and what to do. */
 export function TooLargeNotice({ size, onShowZip }: TooLargeNoticeProps) {
-  const { catalog } = useDesignStore()
+  const catalog = useCatalog()
   const longest = findPart(catalog, useDesign(longestRule))
 
   return (

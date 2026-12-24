@@ -3,7 +3,7 @@ import {
   Dialog,
   DialogContent,
   DialogPortal,
-} from "@/catalog/2026-12/preview/dialog"
+} from "@/catalog/components/dialog"
 import { PopupPlace } from "./held-open"
 import { stayAsItIs } from "./stay-as-it-is"
 

@@ -11,6 +11,7 @@ const vega = startingStyle(unedited, testCatalog)
 describe("resolveDesign", () => {
   it("gives the starting style for an unedited design", () => {
     expect(resolveDesign(unedited, testCatalog)).toEqual({
+      catalogVersion: "test-1",
       tokens: vega.tokens,
       rules: vega.rules,
     })
@@ -28,6 +29,7 @@ describe("resolveDesign", () => {
     }
 
     expect(resolveDesign(design, testCatalog)).toEqual({
+      catalogVersion: "test-1",
       tokens: {
         shared: { ...vega.tokens.shared, radius: "1rem" },
         light: { ...vega.tokens.light, primary: "red" },

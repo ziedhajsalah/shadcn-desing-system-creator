@@ -3,7 +3,7 @@ import { payloadOf } from "../e2e/support/editor"
 import type { ComparedPages } from "./compare/compare-component"
 import { expectSameLook } from "./compare/expect-same-look"
 import { openInstalled, openPreview } from "./compare/open-pages"
-import { conflicting, edited, overlapping, unedited } from "./designs"
+import { conflicting, edited, older, overlapping, unedited } from "./designs"
 import { madeWithControls } from "./made-with-controls"
 import { test as base } from "./test"
 
@@ -40,7 +40,7 @@ const test = base.extend<{
         openPreview(await context.newPage(), design),
       ])
       const page = await context.newPage()
-      const installed = await openInstalled(page, address)
+      const installed = await openInstalled(page, address, design)
       return { design, preview, installed }
     })
   },
@@ -52,6 +52,8 @@ for (const design of [
   overlapping,
   conflicting,
   madeWithControls,
+  // Of an older version, with other components.
+  older,
 ]) {
   test(`The components look the same after an install: ${design.name}`, async ({
     openBoth,

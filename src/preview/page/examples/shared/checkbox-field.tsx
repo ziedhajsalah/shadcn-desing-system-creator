@@ -1,6 +1,6 @@
 import { useId } from "react"
 import type { ComponentProps } from "react"
-import { Checkbox } from "@/catalog/2026-12/preview/checkbox"
+import { Checkbox } from "@/catalog/components/checkbox"
 import { FieldMessage, controlProps } from "./field-message"
 import type { FieldText } from "./field-message"
 

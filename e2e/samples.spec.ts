@@ -1,9 +1,11 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
-import { currentCatalog } from "@/catalog"
+import { catalogs, currentCatalog } from "@/catalog"
+import { createDesign } from "@/domain/create-design"
 import type { CatalogPart, StateId } from "@/domain/catalog"
 import { statesOf } from "@/properties/states"
 import { openEditor } from "./support/editor"
+import { olderCatalog } from "./support/older-version"
 
 // In a browser and not in Vitest: without a page, a popup shows nothing at all.
 
@@ -16,29 +18,33 @@ interface ShownElement {
   readonly isOpenPopup: boolean
 }
 
-test("show every part and every state in the catalog", async ({ page }) => {
-  await openEditor(page)
-  const elements = await visibleElements(page)
+for (const catalog of [...catalogs, olderCatalog]) {
+  test(`show every part and every state of ${catalog.version}`, async ({
+    page,
+  }) => {
+    await openEditor(page, createDesign(catalog, "nova", "Shop"))
+    const elements = await visibleElements(page)
 
-  for (const component of currentCatalog.components) {
-    const { id } = component
-    const shown = elements.filter(({ sample }) => sample.startsWith(`${id}/`))
-    const missing = component.parts.flatMap((part) => {
-      const states = shown
-        .filter(({ classes }) => classes.includes(part.ruleId))
-        .map(({ state }) => stateOfPart(part, state))
-      if (states.length === 0) return [part.ruleId]
-      return statesToShow(part)
-        .filter((state) => !states.includes(state))
-        .map((state) => `${part.ruleId} (${state})`)
-    })
-    expect(missing).toEqual([])
+    for (const component of catalog.components) {
+      const { id } = component
+      const shown = elements.filter(({ sample }) => sample.startsWith(`${id}/`))
+      const missing = component.parts.flatMap((part) => {
+        const states = shown
+          .filter(({ classes }) => classes.includes(part.ruleId))
+          .map(({ state }) => stateOfPart(part, state))
+        if (states.length === 0) return [part.ruleId]
+        return statesToShow(part)
+          .filter((state) => !states.includes(state))
+          .map((state) => `${part.ruleId} (${state})`)
+      })
+      expect(missing).toEqual([])
 
-    const states = new Set(shown.map(({ state }) => state))
-    if (shown.some(({ isOpenPopup }) => isOpenPopup)) states.add("open")
-    expect([...states].sort(), id).toEqual([...component.states].sort())
-  }
-})
+      const states = new Set(shown.map(({ state }) => state))
+      if (shown.some(({ isOpenPopup }) => isOpenPopup)) states.add("open")
+      expect([...states].sort(), id).toEqual([...component.states].sort())
+    }
+  })
+}
 
 test("each have a name of their own", async ({ page }) => {
   const { preview } = await openEditor(page)

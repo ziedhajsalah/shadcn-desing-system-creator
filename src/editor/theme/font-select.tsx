@@ -12,7 +12,7 @@ import {
 } from "@/components/ui/select"
 import { readFontChoice } from "@/domain/font-choice"
 import { ResetValueButton } from "@/editor/controls/reset-value-button"
-import { useDesignStore, useView } from "@/editor/state/editor-context"
+import { useCatalog, useView } from "@/editor/state/editor-context"
 import type { EditableValue } from "@/editor/state/use-editable-value"
 import { hasOption } from "./font-options"
 import type { FontOptionGroup } from "./font-options"
@@ -36,7 +36,7 @@ export function FontSelect({
 }: FontSelectProps) {
   const id = useId()
   const { value } = editable
-  const { fonts } = useDesignStore().catalog
+  const { fonts } = useCatalog()
   const choice = readFontChoice(value, fonts)
   const hasFailed = useView(({ failedFonts }) => failedFonts.has(value))
 

@@ -1,5 +1,5 @@
 import { findPart, nameOf } from "@/domain/find-part"
-import { useDesignStore } from "@/editor/state/editor-context"
+import { useCatalog } from "@/editor/state/editor-context"
 import type { CompileProblem } from "@/preview/preview-compiler"
 import { ErrorNote } from "./error-note"
 
@@ -11,7 +11,7 @@ interface UnfinishedDesignProps {
 
 /** Something is wrong with the design, and has to be fixed first. */
 export function UnfinishedDesign({ problem, output }: UnfinishedDesignProps) {
-  const { catalog } = useDesignStore()
+  const catalog = useCatalog()
   const found = findPart(catalog, problem.ruleId)
   return (
     <ErrorNote>

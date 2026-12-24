@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
+import { currentCatalog } from "@/catalog"
 import { FIRST_LOAD, openEditor, openOtherClasses } from "./support/editor"
 import {
   countNewRules,
@@ -145,17 +146,25 @@ async function openPreviewPage(page: Page): Promise<void> {
 
 /** Sends CSS as the editor does. */
 async function showCss(page: Page, css: string): Promise<void> {
-  await page.evaluate(async (text) => {
-    // This listener comes after the one of the page.
-    const shown = new Promise((resolve) => {
-      window.addEventListener("message", resolve, { once: true })
-    })
-    window.postMessage({
-      designPreviewFrom: "editor",
-      message: { type: "component-css", css: text, rules: {} },
-    })
-    await shown
-  }, css)
+  await page.evaluate(
+    async ({ text, version }) => {
+      // This listener comes after the one of the page.
+      const shown = new Promise((resolve) => {
+        window.addEventListener("message", resolve, { once: true })
+      })
+      window.postMessage({
+        designPreviewFrom: "editor",
+        message: {
+          type: "components",
+          catalogVersion: version,
+          css: text,
+          rules: {},
+        },
+      })
+      await shown
+    },
+    { text: css, version: currentCatalog.version }
+  )
 }
 
 function readShadow(element: Locator): Promise<string> {

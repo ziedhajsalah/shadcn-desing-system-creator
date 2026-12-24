@@ -8,10 +8,9 @@ import {
 } from "react"
 import type { ComponentType } from "react"
 import { flushSync } from "react-dom"
-import { RulesContext } from "@/catalog/live-rules"
-import type { StyleRules } from "@/preview/preview-compiler"
+import { CatalogComponents } from "@/catalog/components/catalog-components"
 import { connectToEditor } from "@/preview/protocol"
-import type { PreviewSelection } from "@/preview/protocol"
+import type { PreviewSelection, ShownComponents } from "@/preview/protocol"
 import type { PreviewViewId } from "@/preview/views"
 import { ComponentPage } from "./component-page"
 import { DashboardPage } from "./examples/dashboard/dashboard-page"
@@ -50,7 +49,7 @@ export function PreviewPage() {
     stateId: "default",
   })
   const previous = useRef<PreviewSelection | null>(null)
-  const [rules, setRules] = useState<StyleRules | null>(null)
+  const [components, setComponents] = useState<ShownComponents | null>(null)
   const { componentId } = selection
   const isOneComponent = view === "component" && hasSample(componentId)
   const shown = isOneComponent ? `component ${componentId}` : view
@@ -71,10 +70,10 @@ export function PreviewPage() {
           return setView(message.view)
         case "selection":
           return setSelection(message.selection)
-        case "component-css":
+        case "components":
           // At once, so that no frame shows new CSS with old classes.
           return surface.setComponentCss(message.css, () =>
-            flushSync(() => setRules(message.rules))
+            flushSync(() => setComponents(message))
           )
       }
     })
@@ -109,12 +108,15 @@ export function PreviewPage() {
   }, [selection])
 
   // Without its CSS, a component would show for a moment as plain HTML.
-  if (!rules) return <LoadingPage />
+  if (!components) return <LoadingPage />
   const Page = PAGES[view]
   return (
-    <RulesContext value={rules}>
+    <CatalogComponents
+      version={components.catalogVersion}
+      rules={components.rules}
+    >
       <Page componentId={componentId} />
-    </RulesContext>
+    </CatalogComponents>
   )
 }
 

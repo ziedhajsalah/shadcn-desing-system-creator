@@ -1,39 +1,54 @@
 import type { ReactElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
-import { currentCatalog, getCatalog } from "@/catalog"
-import { Badge } from "@/catalog/2026-12/preview/badge"
-import { Button } from "@/catalog/2026-12/preview/button"
-import { Checkbox } from "@/catalog/2026-12/preview/checkbox"
-import { Tabs, TabsList } from "@/catalog/2026-12/preview/tabs"
+import { catalogs, currentCatalog, getCatalog } from "@/catalog"
+import { Badge } from "@/catalog/components/badge"
+import { Button } from "@/catalog/components/button"
+import { CatalogComponents } from "@/catalog/components/catalog-components"
+import { Checkbox } from "@/catalog/components/checkbox"
+import { Tabs, TabsList } from "@/catalog/components/tabs"
+import { getLicense } from "@/catalog/license.server"
 import { getComponentSources } from "@/catalog/sources.server"
 import type { FontTokenId, StateId } from "@/domain/catalog"
 import { readFontChoice } from "@/domain/font-choice"
 
 describe("getCatalog", () => {
   it("finds a catalog by its version", () => {
-    expect(getCatalog("2026-12")).toBe(currentCatalog)
+    for (const catalog of catalogs) {
+      expect(getCatalog(catalog.version)).toBe(catalog)
+    }
     expect(getCatalog("1999-01")).toBeUndefined()
   })
+
+  it("has every version once, the newest first", () => {
+    const versions = catalogs.map(({ version }) => version)
+    expect(versions).toEqual([...new Set(versions)].sort().reverse())
+    expect(currentCatalog.version).toBe(versions[0])
+  })
+
+  it("has every version that there is a folder for", () => {
+    const folders = Object.keys(import.meta.glob("./*/catalog.ts"))
+    expect(folders).toHaveLength(catalogs.length)
+  })
 })
 
-describe("getComponentSources", () => {
-  it("has the source of every component in the catalog", () => {
-    const sources = getComponentSources(currentCatalog.version)
+it("has no files of a version that does not exist", () => {
+  expect(getComponentSources("1999-01")).toBeUndefined()
+  expect(() => getLicense("1999-01")).toThrow("1999-01")
+})
+
+describe.each(catalogs)("catalog $version", (catalog) => {
+  const { version, components, styles, fonts } = catalog
+  const parts = components.flatMap((component) => component.parts)
+
+  it("has the source of every component, and the licence", () => {
+    const sources = getComponentSources(version)
     expect([...(sources?.keys() ?? [])].sort()).toEqual(
-      currentCatalog.components.map(({ id }) => id).sort()
+      components.map(({ id }) => id).sort()
     )
     expect(sources?.get("button")).toContain(`"cn-button group/button `)
+    expect(getLicense(version)).toContain("MIT License")
   })
-
-  it("knows no other versions", () => {
-    expect(getComponentSources("1999-01")).toBeUndefined()
-  })
-})
-
-describe("the current catalog", () => {
-  const { components, styles, fonts } = currentCatalog
-  const parts = components.flatMap((component) => component.parts)
 
   it.each(styles)("has one rule for each part in $label", ({ rules }) => {
     expect(Object.keys(rules)).toEqual(parts.map(({ ruleId }) => ruleId))
@@ -66,9 +81,10 @@ describe("the current catalog", () => {
   )
 
   it("tells its fonts apart by id, label and value", () => {
-    expect(fonts).toHaveLength(26)
+    expect(fonts.length).toBeGreaterThan(0)
     for (const key of ["id", "label", "value"] as const) {
-      expect(new Set(fonts.map((font) => font[key])).size, key).toBe(26)
+      const values = new Set(fonts.map((font) => font[key]))
+      expect(values.size, key).toBe(fonts.length)
     }
   })
 
@@ -132,7 +148,7 @@ describe("the current catalog", () => {
   })
 })
 
-describe("the preview components", () => {
+describe.each(catalogs)("the components of $version", ({ version }) => {
   it.each<[string, ReactElement, Array<string>]>([
     [
       "Button",
@@ -150,11 +166,19 @@ describe("the preview components", () => {
     ],
   ])("%s renders with its cn-* names", (_, element, names) => {
     const classes = [
-      ...renderToStaticMarkup(element).matchAll(/class="([^"]*)"/g),
+      ...render(version, element).matchAll(/class="([^"]*)"/g),
     ].flatMap(([, value]) => value?.split(" "))
     expect(classes).toEqual(expect.arrayContaining(names))
   })
 })
+
+function render(version: string, element: ReactElement): string {
+  return renderToStaticMarkup(
+    <CatalogComponents version={version} rules={{}}>
+      {element}
+    </CatalogComponents>
+  )
+}
 
 const STATE_BY_VARIANT: Readonly<Record<string, StateId | undefined>> = {
   hover: "hover",

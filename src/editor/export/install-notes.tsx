@@ -1,5 +1,5 @@
 import { Button } from "@/components/ui/button"
-import { useDesignStore } from "@/editor/state/editor-context"
+import { useCatalog } from "@/editor/state/editor-context"
 import { isThisComputer } from "@/lib/is-this-computer"
 import { listNames } from "@/lib/list-names"
 import { Lead, NoteList } from "./note-list"
@@ -16,7 +16,7 @@ interface InstallNotesProps {
  * about none of what the project needs: without it, the install seems to work.
  */
 export function InstallNotes({ hasFonts, onShowCss }: InstallNotesProps) {
-  const { catalog } = useDesignStore()
+  const catalog = useCatalog()
   const components = listNames(catalog.components.map(({ label }) => label))
 
   return (

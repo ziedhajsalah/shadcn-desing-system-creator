@@ -3,7 +3,7 @@ import { findOutsideSrgb } from "@/domain/color/find-outside-srgb"
 import { hasTokenEdits } from "@/domain/edit-design"
 import { figmaTokens } from "@/domain/figma-tokens"
 import { resolveDesign } from "@/domain/resolve-design"
-import { useDesign, useDesignStore } from "@/editor/state/editor-context"
+import { useCatalog, useDesign } from "@/editor/state/editor-context"
 import { changedComponents } from "@/domain/changed-components"
 import { DownloadButton } from "./download-button"
 import type { ExportOutput, OutputPanelProps } from "./export-output"
@@ -19,7 +19,7 @@ export const figmaOutput: ExportOutput = {
 
 /** The theme as files that Figma imports, and how to do that. */
 function FigmaOutput({ showOutput }: OutputPanelProps) {
-  const { catalog } = useDesignStore()
+  const catalog = useCatalog()
   const design = useDesign((current) => current)
   const { files, leftOut } = figmaTokens(design, catalog)
   const changed = changedComponents(design, catalog)

@@ -1,5 +1,5 @@
 import { fontImports, themeCss } from "@/domain/theme-css"
-import { useDesign, useDesignStore } from "@/editor/state/editor-context"
+import { useCatalog, useDesign } from "@/editor/state/editor-context"
 import { changedComponents } from "@/domain/changed-components"
 import { CopyField } from "./copy-field"
 import { CssFile } from "./css-file"
@@ -19,7 +19,7 @@ function CssOutput({
   fonts: selection,
   onFontsChange,
 }: OutputPanelProps) {
-  const { catalog } = useDesignStore()
+  const catalog = useCatalog()
   const design = useDesign((current) => current)
   const { css, fonts } = themeCss(design, catalog, selection)
   const components = changedComponents(design, catalog)

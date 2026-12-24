@@ -1,7 +1,6 @@
 import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
-import { currentCatalog } from "@/catalog"
-import tabsSource from "@/catalog/2026-12/upstream/tabs.tsx?raw"
+import { catalogs, currentCatalog } from "@/catalog"
 import type { CatalogStyle } from "@/domain/catalog"
 import { CONTRAST_PAIRS } from "@/domain/color/contrast-pairs"
 import type { ContrastPair } from "@/domain/color/contrast-pairs"
@@ -17,7 +16,11 @@ function colorsOf({ tokens }: CatalogStyle) {
   return [...Object.entries(tokens.light), ...Object.entries(tokens.dark)]
 }
 
-describe.each(currentCatalog.styles)("$label's colours", (style) => {
+const everyStyle = catalogs.flatMap(({ version, styles }) =>
+  styles.map((style) => ({ ...style, version }))
+)
+
+describe.each(everyStyle)("$label's colours in $version", (style) => {
   it("are written the way this app writes them", () => {
     const colors = colorsOf(style)
     expect(colors).toHaveLength(62)
@@ -65,12 +68,13 @@ describe("the low contrasts in shadcn's own styles", () => {
 })
 
 describe.each(currentCatalog.styles)("$label's rules", ({ id }) => {
-  const css = readFileSync(
-    `src/catalog/${currentCatalog.version}/upstream/style-${id}.css`,
-    "utf8"
-  )
   // Almost every colour is in the style. Only tabs have one in the component.
-  const classNames = `${css} ${tabsSource}`.split(/[\s;"]+/)
+  const classNames = [`style-${id}.css`, "tabs.tsx"].flatMap((name) =>
+    readFileSync(
+      `src/catalog/${currentCatalog.version}/upstream/${name}`,
+      "utf8"
+    ).split(/[\s;"]+/)
+  )
   /** Finds the class with any modifiers in front, such as `hover:`. */
   const isUsed = (className: string) =>
     classNames.some((used) => used.split(":").at(-1) === className)

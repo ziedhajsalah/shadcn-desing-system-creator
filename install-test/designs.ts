@@ -1,7 +1,10 @@
+import { GONE_FONT } from "@/catalog/test-version/create-test-catalog"
 import type { DesignSystem } from "@/domain/design-schema"
+import { setColorToken, setRule, setSharedToken } from "@/domain/edit-design"
 import { formatShadow } from "@/domain/shadow/format-shadow"
 import { readShadow } from "@/domain/shadow/read-shadow"
 import { findFont } from "../e2e/support/fonts"
+import { olderDesign } from "../e2e/support/older-version"
 import { editsFor } from "./edits"
 import { addTo, unedited } from "./starting-design"
 
@@ -172,6 +175,18 @@ export const themed: DesignSystem = {
     ),
   },
 }
+
+/**
+ * Of an older version. It changes what is different there: a font, the padding of
+ * the button and a variant of the badge, which the newest version does not have.
+ */
+export const older: DesignSystem = olderDesign(
+  "Older version",
+  setSharedToken("font-sans", GONE_FONT.value),
+  setColorToken("dark", "primary", "oklch(0.8 0.1 200)"),
+  setRule("cn-button-size-default", "h-12 px-5 hover:px-6"),
+  setRule("cn-badge-variant-plain", "bg-muted px-3 font-semibold hover:bg-ring")
+)
 
 /** A shadow as the editor writes it into a design. */
 function shadow(text: string): string {

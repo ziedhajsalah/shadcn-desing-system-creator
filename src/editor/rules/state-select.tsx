@@ -7,7 +7,7 @@ import {
 } from "@/components/ui/select"
 import type { RuleId, StateId } from "@/domain/catalog"
 import { ChangedDot } from "@/editor/controls/changed-dot"
-import { useDesign, useDesignStore } from "@/editor/state/editor-context"
+import { useDesign } from "@/editor/state/editor-context"
 import type { PartState } from "@/properties/states"
 import { classesOf, startingClassesOf } from "./class-lists"
 import { isStateChanged } from "./state-changes"
@@ -60,8 +60,7 @@ interface StateLabelProps {
 }
 
 function StateLabel({ ruleId, state }: StateLabelProps) {
-  const { catalog } = useDesignStore()
-  const isChanged = useDesign((design) =>
+  const isChanged = useDesign((design, catalog) =>
     isStateChanged(
       classesOf(design, catalog, ruleId),
       startingClassesOf(design, catalog, ruleId),

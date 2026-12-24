@@ -29,7 +29,14 @@ export async function buildRelease(
 ): Promise<BuiltRelease> {
   const files = new Map([
     ["LICENSE.md", upstream.license],
-    ["source.json", toJson({ repository: REPOSITORY, commit: release.commit })],
+    [
+      "source.json",
+      toJson({
+        repository: REPOSITORY,
+        commit: release.commit,
+        styles: release.styles,
+      }),
+    ],
     ["upstream/defaults.ts", upstream.presets],
     ["upstream/themes.ts", upstream.themes],
     ["upstream/font-definitions.ts", upstream.fonts],
@@ -47,7 +54,7 @@ export async function buildRelease(
   const components: Array<CatalogComponent> = []
   const moved = new Map<string, ReadonlyArray<string>>()
   for (const [id, { source, rules, moved: classes }] of first.lifted) {
-    components.push(describeComponent(id, rules.keys()))
+    components.push(describeComponent(id, rules.keys(), source))
     moved.set(id, classes)
     files.set(`upstream/${id}.tsx`, upstream.components.get(id) ?? "")
     files.set(`sources/${id}.tsx`, source)

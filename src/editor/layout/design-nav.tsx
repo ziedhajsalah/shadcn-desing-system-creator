@@ -8,6 +8,7 @@ import { ActionButton } from "@/editor/controls/action-button"
 import { ChangedDot } from "@/editor/controls/changed-dot"
 import { selectedState } from "@/editor/rules/selected-part"
 import {
+  useCatalog,
   useDesign,
   useDesignStore,
   useView,
@@ -21,7 +22,7 @@ import { SkipButton } from "./skip-button"
 
 /** What can be edited. */
 export function DesignNav({ className }: { readonly className?: string }) {
-  const { catalog } = useDesignStore()
+  const catalog = useCatalog()
   return (
     <nav
       aria-label="Design"
@@ -149,8 +150,8 @@ function ResetAllButton() {
       className="mt-auto justify-start text-muted-foreground"
       disabled={!isChanged}
       onClick={() =>
-        store.edit(({ style, name }) =>
-          createDesign(store.catalog, style, name)
+        store.edit((design) =>
+          createDesign(store.catalogOf(design), design.style, design.name)
         )
       }
     >

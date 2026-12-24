@@ -25,7 +25,7 @@ export interface ContrastPair {
 export const SURFACES = ["background", "card", "popover"] as const
 
 /**
- * The pairs in the rules of shadcn's styles, `src/catalog/2026-12/upstream/`.
+ * The pairs in the rules of shadcn's styles, `src/catalog/<version>/upstream/`.
  *
  * Not here, on purpose:
  * - Disabled text, icons, borders, rings and charts. WCAG asks for less there.

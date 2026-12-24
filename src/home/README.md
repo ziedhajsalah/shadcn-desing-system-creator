@@ -17,6 +17,6 @@ The server cannot know the designs, so its HTML has an empty, hidden list. A sma
 
 ## How the pictures work
 
-The components are the catalog's own. Each gets the classes of its rules, as an install writes them, and the theme is in CSS variables on the element around them. So there is no stylesheet that could change the rest of the page. For this, `styles.css` lets Tailwind read the catalog.
+The components are the catalog's own, in its newest version. Each gets the classes of its rules, as an install writes them, and the theme is in CSS variables on the element around them. So there is no stylesheet that could change the rest of the page. For this, `styles.css` lets Tailwind read the catalog.
 
 The pictures only have the font Geist, which this page loads for itself. For the fonts of the other styles they show a font of the computer: `styles.css` would have to load those. Shadows that are not Tailwind's own would not show either, but no style has one.

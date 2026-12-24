@@ -1,6 +1,6 @@
 import { XIcon } from "lucide-react"
-import { Badge } from "@/catalog/2026-12/preview/badge"
-import { Button } from "@/catalog/2026-12/preview/button"
+import { Badge } from "@/catalog/components/badge"
+import { Button } from "@/catalog/components/button"
 import {
   Card,
   CardContent,
@@ -8,7 +8,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/catalog/2026-12/preview/card"
+} from "@/catalog/components/card"
 import {
   Select,
   SelectContent,
@@ -16,7 +16,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/catalog/2026-12/preview/select"
+} from "@/catalog/components/select"
 import { TextField } from "../shared/text-field"
 
 const ROLES = [

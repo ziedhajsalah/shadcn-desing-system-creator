@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button"
 import { findPart, nameOf } from "@/domain/find-part"
 import { useGoToPart } from "@/editor/layout/use-go-to-part"
 import { findSelectedPart } from "@/editor/rules/selected-part"
-import { useDesignStore, useView } from "@/editor/state/editor-context"
+import { useCatalog, useView } from "@/editor/state/editor-context"
 import { useSettledProblem } from "@/editor/state/use-settled"
 import { useCompileProblem } from "./compiled-design"
 
@@ -13,7 +13,7 @@ import { useCompileProblem } from "./compiled-design"
  * nothing moves when it comes and goes.
  */
 export function ProblemNotice() {
-  const { catalog } = useDesignStore()
+  const catalog = useCatalog()
   const goToPart = useGoToPart()
   const problem = useSettledProblem(useCompileProblem())
   const found = problem && findPart(catalog, problem.ruleId)

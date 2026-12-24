@@ -1,3 +1,7 @@
+import { folderOf } from "./index"
+import { changeTestSources } from "./test-version/change-test-sources.server"
+import { TEST_VERSION } from "./test-version/version"
+
 /**
  * The components' source text, for building an install. Server only: the
  * browser needs none of it, and the build fails if browser code imports this.
@@ -15,9 +19,13 @@ const files = import.meta.glob<string>("./*/sources/*.tsx", {
 export function getComponentSources(
   version: string
 ): ReadonlyMap<string, string> | undefined {
-  const folder = `./${version}/sources/`
+  const folder = `./${folderOf(version)}/sources/`
   const sources = Object.entries(files)
     .filter(([path]) => path.startsWith(folder))
     .map(([path, text]) => [path.slice(folder.length, -4), text] as const)
-  return sources.length > 0 ? new Map(sources) : undefined
+  if (sources.length === 0) return undefined
+  if (import.meta.env.DEV && version === TEST_VERSION) {
+    return changeTestSources(new Map(sources))
+  }
+  return new Map(sources)
 }

@@ -4,7 +4,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/catalog/2026-12/preview/card"
+} from "@/catalog/components/card"
 import { CheckboxField } from "../shared/checkbox-field"
 
 export function EmailsCard() {

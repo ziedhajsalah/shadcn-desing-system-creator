@@ -35,10 +35,9 @@ export function useProperty<TValue>(
   { ruleId, state, element }: RulePlace
 ): EditableProperty<TValue> {
   const store = useDesignStore()
-  const { catalog } = store
 
   // As text, because a new object each time would look like a change.
-  const text = useDesign((design) =>
+  const text = useDesign((design, catalog) =>
     JSON.stringify(
       readProperty(
         property,
@@ -65,6 +64,7 @@ export function useProperty<TValue>(
   ) {
     // Reads the list only now. This row does not know what the others changed.
     store.edit((design) => {
+      const catalog = store.catalogOf(design)
       const start = startingClassesOf(design, catalog, ruleId)
       const classes = changeProperty(
         property,

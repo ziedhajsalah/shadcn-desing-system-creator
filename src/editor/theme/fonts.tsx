@@ -1,5 +1,5 @@
 import { SAME_AS_BODY } from "@/domain/font-choice"
-import { useDesignStore } from "@/editor/state/editor-context"
+import { useCatalog } from "@/editor/state/editor-context"
 import { useSharedToken } from "@/editor/state/use-editable-value"
 import { groupByType, listCodeFonts } from "./font-options"
 import { FontSelect } from "./font-select"
@@ -13,7 +13,7 @@ export const fonts: ThemeSection = {
 }
 
 function FontsPanel() {
-  const { catalog } = useDesignStore()
+  const catalog = useCatalog()
   const allFonts = groupByType(catalog.fonts)
   const code = useSharedToken("font-mono")
 

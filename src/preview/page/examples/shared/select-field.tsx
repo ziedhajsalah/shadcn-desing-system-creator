@@ -8,7 +8,7 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from "@/catalog/2026-12/preview/select"
+} from "@/catalog/components/select"
 import { Field } from "./field"
 import type { FieldProps } from "./field"
 

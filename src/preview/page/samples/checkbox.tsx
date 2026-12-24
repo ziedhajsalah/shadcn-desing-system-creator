@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react"
-import { Checkbox } from "@/catalog/2026-12/preview/checkbox"
+import { Checkbox } from "@/catalog/components/checkbox"
 import { SampleSection } from "./layout/sample-section"
 import { SampleTable } from "./layout/sample-table"
 import { showState } from "./layout/shown-state"

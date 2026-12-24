@@ -25,8 +25,8 @@ export interface DesignStore extends Pick<
   StoreApi<DesignHistory>,
   "getState" | "getInitialState"
 > {
-  /** The shadcn files that the design is built on. */
-  readonly catalog: Catalog
+  /** The shadcn files that the design is built on. An upgrade changes them. */
+  readonly catalogOf: (design: DesignSystem) => Catalog
   /** Calls the listener after each change of the design, also for undo. */
   readonly subscribe: StoreApi<DesignHistory>["subscribe"]
   /** One step for undo, unless it continues a group. */
@@ -41,8 +41,12 @@ export function createDesignStore(
   design: DesignSystem,
   findCatalog: FindCatalog
 ): DesignStore {
-  const catalog = findCatalog(design.catalogVersion)
-  if (!catalog) throw new Error(`No catalog ${design.catalogVersion}.`)
+  function catalogOf({ catalogVersion }: DesignSystem): Catalog {
+    const catalog = findCatalog(catalogVersion)
+    if (!catalog) throw new Error(`No catalog ${catalogVersion}.`)
+    return catalog
+  }
+  catalogOf(design)
 
   const { getState, getInitialState, setState, subscribe } =
     createStore<DesignHistory>()(() => startHistory(design))
@@ -51,7 +55,7 @@ export function createDesignStore(
   let open: { group: EditGroup; before: DesignHistory } | null = null
 
   return {
-    catalog,
+    catalogOf,
     getState,
     getInitialState,
     subscribe,
@@ -61,7 +65,8 @@ export function createDesignStore(
       const before = open && open.group === group ? open.before : current
       open = group ? { group, before } : null
 
-      const next = dropUnchanged(change(current.design), catalog)
+      const changed = change(current.design)
+      const next = dropUnchanged(changed, catalogOf(changed))
       if (isSameDesign(next, current.design)) return
       // A drag that ends where it began is not a step.
       const isBack = isSameDesign(next, before.design)

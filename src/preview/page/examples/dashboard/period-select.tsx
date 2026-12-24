@@ -5,7 +5,7 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from "@/catalog/2026-12/preview/select"
+} from "@/catalog/components/select"
 
 const PERIODS = [
   { value: "this-week", label: "This week" },

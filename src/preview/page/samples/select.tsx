@@ -9,7 +9,7 @@ import {
   SelectSeparator,
   SelectTrigger,
   SelectValue,
-} from "@/catalog/2026-12/preview/select"
+} from "@/catalog/components/select"
 import { HeldList } from "./layout/held-list"
 import { LabelledSample } from "./layout/labelled-sample"
 import { SampleSection } from "./layout/sample-section"

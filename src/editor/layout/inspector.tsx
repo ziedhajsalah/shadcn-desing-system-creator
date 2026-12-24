@@ -12,6 +12,7 @@ import { ActionButton } from "@/editor/controls/action-button"
 import { ComponentPanel } from "@/editor/rules/component-panel"
 import { findSelectedPart } from "@/editor/rules/selected-part"
 import {
+  useCatalog,
   useDesign,
   useDesignStore,
   useView,
@@ -25,7 +26,7 @@ const TITLE_ID = `${INSPECTOR_ID}-title`
 
 /** The controls for what is selected in `DesignNav`. */
 export function Inspector({ className }: { readonly className?: string }) {
-  const { catalog } = useDesignStore()
+  const catalog = useCatalog()
   const selection = useView((view) => view.selection)
   const selectedPart = findSelectedPart(catalog, selection)
   const section = themeSections.find(

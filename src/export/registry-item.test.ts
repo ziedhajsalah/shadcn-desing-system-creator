@@ -79,7 +79,7 @@ describe("registryItemExporter", () => {
     })
 
     expect(registryDependencies).toEqual([
-      "https://example.com/r/fonts/2026-12/font-sans/lora",
+      `https://example.com/r/fonts/${currentCatalog.version}/font-sans/lora`,
     ])
     expect(cssVars?.theme).toMatchObject({ "font-heading": "var(--font-sans)" })
     expect(cssVars?.theme).not.toHaveProperty("font-sans")

@@ -4,7 +4,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/catalog/2026-12/preview/card"
+} from "@/catalog/components/card"
 
 /** One for each chart colour. */
 const CHANNELS = [

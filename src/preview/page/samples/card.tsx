@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react"
-import { Button } from "@/catalog/2026-12/preview/button"
+import { Button } from "@/catalog/components/button"
 import {
   Card,
   CardAction,
@@ -8,7 +8,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/catalog/2026-12/preview/card"
+} from "@/catalog/components/card"
 import { LabelledSample } from "./layout/labelled-sample"
 import { SampleSection } from "./layout/sample-section"
 import { showState } from "./layout/shown-state"

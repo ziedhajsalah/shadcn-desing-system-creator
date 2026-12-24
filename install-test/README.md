@@ -16,6 +16,7 @@ Installs a design into a real project with shadcn's CLI, the way a user does, an
 - `matches-shadcn.spec.ts` checks that an unedited design looks like shadcn's own components, with the same comparison, and that every theme variable has the same value. `shadcn-components.ts` installs those components: shadcn's sources from `src/catalog/<version>/upstream`, compiled by shadcn's own code. The theme is the one that `shadcn init` gave the project.
 - `fonts.spec.ts` checks that a design's fonts for headings, text and code really draw the text in the project, and that a second install replaces them. It also checks that a new font for code leaves the text of a Lyra project alone. Next.js is not tested here: the CLI adds fonts to a Next.js project in another way (see `src/export/README.md`), so try that by hand when you update `shadcn`.
 - `designs.ts` has the designs to compare, and `edits/` has their rules for each component except Button: other values in every state, rules that set the same property, and classes that meet the component's own.
+- One of the designs is of an older version of shadcn's files: the one that `src/catalog/test-version` makes for tests. Its components have other variants, so `openInstalled` tells the examples in the project which rules there are. `project/src/catalog/live-rules.ts` reads that.
 - `made-with-controls` changes every rule through the adapters that the controls use, with a file for each component.
 - `designs.spec.ts` checks that the designs, and those controls, change every rule of the compared components in every state.
 - `paste-css.spec.ts` does what the CSS tab of the export dialog tells a person to do, with what its copy buttons give, and compares the result with the preview in the same way. Its design also changes fonts.
@@ -26,7 +27,7 @@ When you update `shadcn` in the main `package.json`, update it here too.
 
 ## Compare another component
 
-1. Add a file like `compare/tabs.ts` with its examples, elements and states, and a line in `compare/compared-components.ts`. `fromCatalog` gives the variants, sizes and states that the catalog lists.
+1. Add a file like `compare/tabs.ts` with its examples, elements and states, and a line in `compare/compared-components.ts`. `fromCatalog` gives the variants, sizes and states that the catalog of the design lists.
 2. Add its edits to `edits/` and to `made-with-controls/`, with a line in the `index.ts` of each.
 
 An element can be a pseudo-element: `[role=tab]::after`. `statesOn` names the elements that the test hovers and focuses. A popup needs an example that holds it open.

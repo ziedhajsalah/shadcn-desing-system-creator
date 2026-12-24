@@ -9,7 +9,7 @@ import {
   stateIdOf,
 } from "@/editor/rules/selected-part"
 import {
-  useDesignStore,
+  useCatalog,
   useView,
   useViewStore,
 } from "@/editor/state/editor-context"
@@ -28,7 +28,7 @@ interface ClickToSelect {
 }
 
 export function useClickToSelect(): ClickToSelect {
-  const { catalog } = useDesignStore()
+  const catalog = useCatalog()
   const viewStore = useViewStore()
   const [latest, setLatest] = useState<Selection | null>(null)
   const isSelected = useView(({ selection }) => selection === latest)

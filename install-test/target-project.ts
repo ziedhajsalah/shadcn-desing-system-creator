@@ -125,7 +125,7 @@ async function copySamples(folder: string): Promise<void> {
       await mkdir(dirname(copy), { recursive: true })
       await writeFile(
         copy,
-        source.replaceAll(/@\/catalog\/[^/]+\/preview\//g, "@/components/ui/")
+        source.replaceAll("@/catalog/components/", "@/components/ui/")
       )
     })
   )

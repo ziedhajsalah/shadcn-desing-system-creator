@@ -1,7 +1,7 @@
 import { cn } from "cn"
 import { KeyRoundIcon } from "lucide-react"
-import { Badge } from "@/catalog/2026-12/preview/badge"
-import { Button, buttonVariants } from "@/catalog/2026-12/preview/button"
+import { Badge } from "@/catalog/components/badge"
+import { Button, buttonVariants } from "@/catalog/components/button"
 import {
   Card,
   CardContent,
@@ -9,7 +9,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/catalog/2026-12/preview/card"
+} from "@/catalog/components/card"
 import { Logo, SHOP_NAME } from "../shared/brand"
 import { CheckboxField } from "../shared/checkbox-field"
 import { TextField } from "../shared/text-field"

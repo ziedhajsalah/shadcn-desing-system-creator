@@ -1,5 +1,4 @@
-import { currentCatalog } from "@/catalog"
-import type { CatalogComponent, CatalogPart } from "@/domain/catalog"
+import type { Catalog, CatalogComponent, CatalogPart } from "@/domain/catalog"
 
 /** What the catalog lists of a component, so that a new one is compared too. */
 export interface CatalogNames extends CatalogComponent {
@@ -9,10 +8,11 @@ export interface CatalogNames extends CatalogComponent {
   readonly sizes: ReadonlyArray<string>
 }
 
-export function fromCatalog(componentId: string): CatalogNames {
-  const component = currentCatalog.components.find(
-    ({ id }) => id === componentId
-  )
+export function fromCatalog(
+  { components }: Catalog,
+  componentId: string
+): CatalogNames {
+  const component = components.find(({ id }) => id === componentId)
   if (!component) throw new Error(`The catalog has no ${componentId}.`)
   return {
     ...component,

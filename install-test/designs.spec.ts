@@ -6,7 +6,7 @@ import { inDark } from "@/properties/property-adapter"
 import type { StateCondition } from "@/properties/property-adapter"
 import { PROPERTIES } from "@/properties/property-groups"
 import { statesOf } from "@/properties/states"
-import { comparedComponents } from "./compare/compared-components"
+import { listComparedComponents } from "./compare/compared-components"
 import { fromCatalog } from "./compare/from-catalog"
 import { hasClassFor } from "./compare/has-class-for"
 import { partOf } from "./compare/part-states"
@@ -21,8 +21,8 @@ const designs = [edited, overlapping, conflicting].map(
 const withControls = resolveDesign(madeWithControls, currentCatalog).rules
 
 // The comparison only says something about the edits that a design has.
-for (const { id, parts } of comparedComponents.map((one) =>
-  fromCatalog(one.id)
+for (const { id, parts } of listComparedComponents(currentCatalog).map((one) =>
+  fromCatalog(currentCatalog, one.id)
 )) {
   test(`the designs edit every rule of ${id}, in every state`, () => {
     const unchanged = parts.filter(({ ruleId }) =>

@@ -9,7 +9,7 @@ import type { CompileResult } from "@/preview/preview-compiler"
 import type { CompileInput } from "./compile-input"
 import { createPreviewCompiler } from "./create-preview-compiler"
 
-const { tokens } = resolveDesign(
+const { catalogVersion, tokens } = resolveDesign(
   createDesign(testCatalog, "nova", "Test"),
   testCatalog
 )
@@ -182,7 +182,7 @@ function answerWith(css: string): CompileResult {
 }
 
 function withButton(classes: string): ResolvedDesign {
-  return { tokens, rules: { "cn-button": classes } }
+  return { catalogVersion, tokens, rules: { "cn-button": classes } }
 }
 
 function withShared(change: Record<string, string>): ThemeTokens {

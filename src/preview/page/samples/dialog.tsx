@@ -1,10 +1,10 @@
-import { Button } from "@/catalog/2026-12/preview/button"
+import { Button } from "@/catalog/components/button"
 import {
   DialogDescription,
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/catalog/2026-12/preview/dialog"
+} from "@/catalog/components/dialog"
 import { HeldDialog } from "./layout/held-dialog"
 import { LabelledSample } from "./layout/labelled-sample"
 import { SampleSection } from "./layout/sample-section"

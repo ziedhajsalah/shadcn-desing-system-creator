@@ -1,5 +1,5 @@
 import { useMemo } from "react"
-import { useDesign, useDesignStore } from "@/editor/state/editor-context"
+import { useDesign } from "@/editor/state/editor-context"
 import {
   CARD_RULE_ID,
   cardSpacing,
@@ -20,8 +20,7 @@ export function useCardSpacing(
   value: unknown,
   state: PartState
 ): Length | null {
-  const { catalog } = useDesignStore()
-  const text = useDesign((design) => {
+  const text = useDesign((design, catalog) => {
     if (!isCardSpacing(value)) return null
     // The card has other modifiers for its small size than its parts have.
     const [usual, ...others] = statesOf(CARD_RULE_ID)

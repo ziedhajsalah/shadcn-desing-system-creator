@@ -1,4 +1,4 @@
-import { Button } from "@/catalog/2026-12/preview/button"
+import { Button } from "@/catalog/components/button"
 import {
   Card,
   CardContent,
@@ -6,7 +6,7 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/catalog/2026-12/preview/card"
+} from "@/catalog/components/card"
 import { SHOP_NAME } from "../shared/brand"
 import { SelectField } from "../shared/select-field"
 import type { OptionGroup } from "../shared/select-field"

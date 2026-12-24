@@ -1,6 +1,6 @@
 import { themeFonts } from "@/domain/theme-fonts"
 import { useCompileProblem } from "@/editor/preview/compiled-design"
-import { useDesign, useDesignStore } from "@/editor/state/editor-context"
+import { useCatalog, useDesign } from "@/editor/state/editor-context"
 import { CopyField } from "./copy-field"
 import type { ExportOutput, OutputPanelProps } from "./export-output"
 import { installCommand } from "./install-command"
@@ -17,7 +17,7 @@ export const installOutput: ExportOutput = {
 
 /** The command that installs the design, or why there is none. */
 function InstallOutput({ showOutput, fonts, onFontsChange }: OutputPanelProps) {
-  const { catalog } = useDesignStore()
+  const catalog = useCatalog()
   const design = useDesign((current) => current)
   const problem = useCompileProblem()
 

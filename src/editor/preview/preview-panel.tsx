@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils"
 import type { PreviewSelection } from "@/preview/protocol"
 import { PREVIEW_VIEWS } from "@/preview/views"
 import { ClickHint } from "./click-hint"
-import { useCompiledCss, useResolvedDesign } from "./compiled-design"
+import { useCompiledComponents, useResolvedDesign } from "./compiled-design"
 import { keepInPlace } from "./keep-in-place"
 import { PreviewFrame } from "./preview-frame"
 import type { PreviewFrameProps } from "./preview-frame"
@@ -66,7 +66,7 @@ function SkipPreviewButton() {
 function LivePreview({ onClick }: Pick<PreviewFrameProps, "onClick">) {
   const viewStore = useViewStore()
   const { tokens } = useResolvedDesign()
-  const componentCss = useCompiledCss()
+  const components = useCompiledComponents()
   const colorScheme = useView((view) => view.colorScheme)
   const view = useView(({ previewView }) => previewView)
   const selected = useView((state) => state.selection)
@@ -75,7 +75,7 @@ function LivePreview({ onClick }: Pick<PreviewFrameProps, "onClick">) {
   return (
     <PreviewFrame
       tokens={tokens}
-      componentCss={componentCss}
+      components={components}
       colorScheme={colorScheme}
       view={view}
       selection={selection}

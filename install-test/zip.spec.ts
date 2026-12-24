@@ -55,7 +55,7 @@ test("The zip gives a new project the design of the preview", async ({
   await project.runScript("typecheck")
   await project.runScript("build")
   const address = await project.serve()
-  const copied = await openInstalled(await context.newPage(), address)
+  const copied = await openInstalled(await context.newPage(), address, themed)
 
   await expectSameLook({ design: themed, preview, installed: copied })
 

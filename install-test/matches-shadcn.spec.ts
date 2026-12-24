@@ -37,7 +37,11 @@ test("An unedited design looks like shadcn's own components", async ({
     install(),
     openPreview(await context.newPage(), unedited),
   ])
-  const shadcns = await openInstalled(await context.newPage(), address)
+  const shadcns = await openInstalled(
+    await context.newPage(),
+    address,
+    unedited
+  )
 
   await test.step("compare the theme", async () => {
     for (const scheme of ["light", "dark"] as const) {

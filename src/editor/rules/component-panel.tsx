@@ -4,12 +4,7 @@ import { Label } from "@/components/ui/label"
 import type { StateId } from "@/domain/catalog"
 import type { FoundPart } from "@/domain/find-part"
 import { ColorSchemeSwitch } from "@/editor/controls/color-scheme-switch"
-import {
-  useDesign,
-  useDesignStore,
-  useView,
-  useViewStore,
-} from "@/editor/state/editor-context"
+import { useDesign, useView, useViewStore } from "@/editor/state/editor-context"
 import { PROPERTIES } from "@/properties/property-groups"
 import { hasDarkValue, statesOf } from "@/properties/states"
 import { classesOf } from "./class-lists"
@@ -24,13 +19,12 @@ import { StateSelect } from "./state-select"
 /** Edits a component, one part and one state at a time. */
 export function ComponentPanel({ component, part }: FoundPart) {
   const id = useId()
-  const { catalog } = useDesignStore()
   const viewStore = useViewStore()
   const { ruleId } = part
   const states = statesOf(ruleId)
   // The same object each time, because they all come from one table.
   const state = useView(({ selection }) => selectedState(selection, ruleId))
-  const hasDark = useDesign((design) => {
+  const hasDark = useDesign((design, catalog) => {
     const classes = classesOf(design, catalog, ruleId)
     return PROPERTIES.some((property) => hasDarkValue(property, classes, state))
   })

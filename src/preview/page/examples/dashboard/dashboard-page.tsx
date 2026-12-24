@@ -1,6 +1,6 @@
 import { DownloadIcon } from "lucide-react"
-import { Badge } from "@/catalog/2026-12/preview/badge"
-import { Button } from "@/catalog/2026-12/preview/button"
+import { Badge } from "@/catalog/components/badge"
+import { Button } from "@/catalog/components/button"
 import { HeadlineFigures } from "./headline-figures"
 import { NewOrderDialog } from "./new-order-dialog"
 import { OrdersCard } from "./orders-card"

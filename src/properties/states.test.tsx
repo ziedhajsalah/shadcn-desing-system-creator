@@ -2,8 +2,8 @@ import type { ReactElement } from "react"
 import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { currentCatalog } from "@/catalog"
-import { Badge } from "@/catalog/2026-12/preview/badge"
-import { Button } from "@/catalog/2026-12/preview/button"
+import { Badge } from "@/catalog/components/badge"
+import { Button } from "@/catalog/components/button"
 import {
   Card,
   CardContent,
@@ -11,11 +11,12 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/catalog/2026-12/preview/card"
-import { Checkbox } from "@/catalog/2026-12/preview/checkbox"
-import { Input } from "@/catalog/2026-12/preview/input"
-import { Select, SelectTrigger } from "@/catalog/2026-12/preview/select"
-import { Tabs, TabsList, TabsTrigger } from "@/catalog/2026-12/preview/tabs"
+} from "@/catalog/components/card"
+import { CatalogComponents } from "@/catalog/components/catalog-components"
+import { Checkbox } from "@/catalog/components/checkbox"
+import { Input } from "@/catalog/components/input"
+import { Select, SelectTrigger } from "@/catalog/components/select"
+import { Tabs, TabsList, TabsTrigger } from "@/catalog/components/tabs"
 import type { RuleId, StateId } from "@/domain/catalog"
 import { compileCss } from "@/preview/compiler/compile-css"
 import { findPlace } from "@/preview/compiler/test-css"
@@ -26,7 +27,7 @@ import { PROPERTIES } from "./property-groups"
 import { hasDarkValue, statesOf } from "./states"
 import { TEST_RULES } from "./test-rules"
 
-const { components } = currentCatalog
+const { components, version } = currentCatalog
 
 describe("statesOf", () => {
   it.each<[RuleId, Array<StateId>]>([
@@ -148,7 +149,7 @@ describe("the modifier of a state", () => {
       </Tabs>,
     ],
   ])("fits %s when it is %s", (ruleId, stateId, element) => {
-    const tags = renderToStaticMarkup(element).match(/<[^>]*>/g) ?? []
+    const tags = render(element).match(/<[^>]*>/g) ?? []
     const tag = tags.find((text) => text.includes(`${ruleId} `))
     const state = statesOf(ruleId).find(({ id }) => id === stateId)
 
@@ -158,7 +159,7 @@ describe("the modifier of a state", () => {
   it.each(
     TEST_RULES.map(({ ruleId }) => ruleId).filter((id) => /^cn-card/.test(id))
   )("fits %s in a small card", (ruleId) => {
-    const small = renderToStaticMarkup(
+    const small = render(
       <Card size="sm">
         <CardHeader>
           <CardTitle />
@@ -266,6 +267,14 @@ describe("hasDarkValue", () => {
     )
   })
 })
+
+function render(element: ReactElement): string {
+  return renderToStaticMarkup(
+    <CatalogComponents version={version} rules={{}}>
+      {element}
+    </CatalogComponents>
+  )
+}
 
 /** The rule of the element that a variant or a size belongs to. */
 function elementOf(ruleId: RuleId): string {

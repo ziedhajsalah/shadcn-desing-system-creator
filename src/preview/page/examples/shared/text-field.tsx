@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react"
-import { Input } from "@/catalog/2026-12/preview/input"
+import { Input } from "@/catalog/components/input"
 import { Field } from "./field"
 import type { FieldProps } from "./field"
 import { noAutofill } from "./no-autofill"

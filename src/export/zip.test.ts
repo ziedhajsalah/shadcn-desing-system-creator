@@ -10,8 +10,9 @@ import {
   unedited,
 } from "../../install-test/designs"
 import { madeWithControls } from "../../install-test/made-with-controls"
-import { currentCatalog, getCatalog } from "@/catalog"
+import { catalogs, currentCatalog, getCatalog } from "@/catalog"
 import { COMPONENT_PACKAGES } from "@/catalog/component-packages"
+import { createDesign } from "@/domain/create-design"
 import { DESIGN_FILE_NAME, readDesignFile } from "@/domain/design-file"
 import type { DesignSystem } from "@/domain/design-schema"
 import { figmaTokens } from "@/domain/figma-tokens"
@@ -63,27 +64,30 @@ describe("the zip", () => {
     )
   })
 
-  it("only needs its own files, and the packages that people are told", async () => {
-    const files = await openZip(edited, "changed")
-    const imports = componentPaths.flatMap((path) =>
-      ts
-        .preProcessFile(files.get(path) ?? "")
-        .importedFiles.map(({ fileName }) => fileName)
-    )
-    const own = imports.filter((path) => path.startsWith("@/"))
-    const packages = imports
-      .filter((path) => !path.startsWith("@/"))
-      .map((path) => /^(@[^/]+\/)?[^/]+/.exec(path)?.[0])
+  it.each(catalogs)(
+    "only needs its own files, and the packages that people are told: $version",
+    async (catalog) => {
+      const design = createDesign(catalog, "nova", "Shop")
+      const files = await openZip(design, "changed")
+      const imports = [...files]
+        .filter(([path]) => path.endsWith(".tsx"))
+        .flatMap(([, source]) => ts.preProcessFile(source).importedFiles)
+        .map(({ fileName }) => fileName)
+      const own = imports.filter((path) => path.startsWith("@/"))
+      const packages = imports
+        .filter((path) => !path.startsWith("@/"))
+        .map((path) => /^(@[^/]+\/)?[^/]+/.exec(path)?.[0])
 
-    expect(own.length).toBeGreaterThan(0)
-    expect(
-      own.filter((path) => !componentPaths.includes(`${path.slice(2)}.tsx`))
-    ).toEqual([])
-    expect([...new Set(packages)].sort()).toEqual([
-      ...COMPONENT_PACKAGES,
-      "react",
-    ])
-  })
+      expect(own.length).toBeGreaterThan(0)
+      expect(own.filter((path) => !files.has(`${path.slice(2)}.tsx`))).toEqual(
+        []
+      )
+      expect([...new Set(packages)].sort()).toEqual([
+        ...COMPONENT_PACKAGES,
+        "react",
+      ])
+    }
+  )
 
   // Next.js needs it. In other projects, it does nothing.
   it(`keeps "use client" at the top of the files that need it`, async () => {

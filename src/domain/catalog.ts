@@ -146,6 +146,11 @@ export interface CatalogComponent {
   readonly parts: ReadonlyArray<CatalogPart>
   /** The states this component can be in. Always includes "default". */
   readonly states: ReadonlyArray<StateId>
+  /**
+   * Another one in another version when shadcn has changed the code of the
+   * component, apart from the classes that its rules have.
+   */
+  readonly fingerprint: string
 }
 
 /** A font that shadcn offers. */

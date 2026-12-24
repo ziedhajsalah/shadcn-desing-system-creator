@@ -1,11 +1,11 @@
-import { Button } from "@/catalog/2026-12/preview/button"
+import { Button } from "@/catalog/components/button"
 import {
   Card,
   CardAction,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/catalog/2026-12/preview/card"
+} from "@/catalog/components/card"
 import {
   Dialog,
   DialogClose,
@@ -15,7 +15,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/catalog/2026-12/preview/dialog"
+} from "@/catalog/components/dialog"
 import { SHOP_NAME } from "../shared/brand"
 import { TextField } from "../shared/text-field"
 

@@ -1,7 +1,7 @@
 import { useId } from "react"
 import type { ReactNode } from "react"
 import type { FoundPart } from "@/domain/find-part"
-import { useDesign, useDesignStore } from "@/editor/state/editor-context"
+import { useDesign } from "@/editor/state/editor-context"
 import { isOffered } from "@/properties/offered-properties"
 import { PROPERTIES, PROPERTY_GROUPS } from "@/properties/property-groups"
 import type { AnyProperty } from "@/properties/property-groups"
@@ -18,9 +18,8 @@ interface PropertyPanelProps extends FoundPart {
 /** Every property that a part can have, in one state. */
 export function PropertyPanel({ component, part, state }: PropertyPanelProps) {
   const { ruleId } = part
-  const { catalog } = useDesignStore()
   // As text, because a new list each time would look like a change.
-  const offered = useDesign((design) => {
+  const offered = useDesign((design, catalog) => {
     const lists = [
       classesOf(design, catalog, ruleId),
       startingClassesOf(design, catalog, ruleId),

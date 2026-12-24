@@ -5,10 +5,11 @@
 
 /* The home page shows components of the catalog, with the classes that the rules
    in catalog.ts have. shadcn's own files have hundreds more. Without these lines,
-   Tailwind would generate CSS for all of them. The preview has its own
-   stylesheet: preview/page/page.css. The domain has nothing to show, and its tests
-   have classes that must never become CSS. */
+   Tailwind would generate CSS for all of them, and for the version that only tests
+   use. The preview has its own stylesheet: preview/page/page.css. The domain has
+   nothing to show, and its tests have classes that must never become CSS. */
 @source not "./catalog/*/{sources,upstream}";
+@source not "./catalog/test-version";
 @source not "./preview";
 @source not "../scripts";
 @source not "../e2e";

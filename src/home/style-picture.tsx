@@ -1,7 +1,7 @@
 import { cn } from "cn"
 import type { CSSProperties } from "react"
-import { Badge } from "@/catalog/2026-12/preview/badge"
-import { Button } from "@/catalog/2026-12/preview/button"
+import { Badge } from "@/catalog/components/badge"
+import { Button } from "@/catalog/components/button"
 import {
   Card,
   CardAction,
@@ -10,8 +10,8 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
-} from "@/catalog/2026-12/preview/card"
-import { Input } from "@/catalog/2026-12/preview/input"
+} from "@/catalog/components/card"
+import { Input } from "@/catalog/components/input"
 import type { CatalogStyle, RuleId } from "@/domain/catalog"
 
 /**

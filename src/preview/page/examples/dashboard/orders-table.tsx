@@ -1,8 +1,8 @@
 import { EllipsisIcon } from "lucide-react"
 import type { ComponentProps } from "react"
-import { Badge } from "@/catalog/2026-12/preview/badge"
-import { Button } from "@/catalog/2026-12/preview/button"
-import { Checkbox } from "@/catalog/2026-12/preview/checkbox"
+import { Badge } from "@/catalog/components/badge"
+import { Button } from "@/catalog/components/button"
+import { Checkbox } from "@/catalog/components/checkbox"
 import type { Order, OrderStatus } from "./orders"
 
 const STATUS_VARIANTS: Record<

@@ -1,10 +1,6 @@
 import { MoonIcon } from "lucide-react"
 import { useState } from "react"
-import {
-  useDesign,
-  useDesignStore,
-  useView,
-} from "@/editor/state/editor-context"
+import { useDesign, useView } from "@/editor/state/editor-context"
 import { inDark } from "@/properties/property-adapter"
 import type { AnyProperty } from "@/properties/property-groups"
 import { hasDarkValue } from "@/properties/states"
@@ -23,11 +19,10 @@ interface PropertyRowProps {
 
 /** A property, with a second line if it looks different in dark mode. */
 export function PropertyRow({ property, place }: PropertyRowProps) {
-  const { catalog } = useDesignStore()
   const { ruleId, state, element } = place
   const previewScheme = useView(({ colorScheme }) => colorScheme)
   // The same object each time, because they all come from one table.
-  const note = useDesign((design) =>
+  const note = useDesign((design, catalog) =>
     findNote({
       property,
       ruleId,
@@ -35,7 +30,7 @@ export function PropertyRow({ property, place }: PropertyRowProps) {
       classesOf: (id) => classesOf(design, catalog, id),
     })
   )
-  const strongerValues = useDesign((design) =>
+  const strongerValues = useDesign((design, catalog) =>
     describeStrongerValues(
       property,
       classesOf(design, catalog, ruleId),
@@ -44,7 +39,7 @@ export function PropertyRow({ property, place }: PropertyRowProps) {
       state
     )
   )
-  const hasDark = useDesign((design) =>
+  const hasDark = useDesign((design, catalog) =>
     hasDarkValue(property, classesOf(design, catalog, ruleId), state)
   )
   // Stays when its value is removed, with the way back in it.

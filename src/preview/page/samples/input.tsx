@@ -1,5 +1,5 @@
 import type { ComponentProps } from "react"
-import { Input } from "@/catalog/2026-12/preview/input"
+import { Input } from "@/catalog/components/input"
 import { SampleSection } from "./layout/sample-section"
 import { SampleTable } from "./layout/sample-table"
 import { showState } from "./layout/shown-state"

@@ -8,7 +8,7 @@ import type {
 } from "@/domain/color/contrast-warnings"
 import { startingStyle } from "@/domain/starting-style"
 import { useResolvedDesign } from "@/editor/preview/compiled-design"
-import { useDesign, useDesignStore } from "@/editor/state/editor-context"
+import { useDesign } from "@/editor/state/editor-context"
 import { useSettled } from "@/editor/state/use-settled"
 import { ContrastWarningItem } from "./contrast-warning-item"
 import type { GoToColor } from "./contrast-warning-item"
@@ -65,9 +65,8 @@ export function ContrastReport({
 }
 
 function useContrastWarnings(): ContrastWarnings {
-  const { catalog } = useDesignStore()
   const { tokens } = useResolvedDesign()
-  const start = useDesign((design) => startingStyle(design, catalog))
+  const start = useDesign(startingStyle)
   return useMemo(
     () => findContrastWarnings(tokens, start.tokens, start.id),
     [tokens, start]

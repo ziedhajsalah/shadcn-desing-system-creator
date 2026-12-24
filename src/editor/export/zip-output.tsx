@@ -1,7 +1,7 @@
 import { installPackagesCommand } from "@/catalog/component-packages"
 import { themeFonts } from "@/domain/theme-fonts"
 import { useCompileProblem } from "@/editor/preview/compiled-design"
-import { useDesign, useDesignStore } from "@/editor/state/editor-context"
+import { useCatalog, useDesign } from "@/editor/state/editor-context"
 import { CopyField } from "./copy-field"
 import { CssFile } from "./css-file"
 import type { ExportOutput, OutputPanelProps } from "./export-output"
@@ -21,7 +21,7 @@ export const zipOutput: ExportOutput = {
 
 /** What the install command brings, as files, and what to do with them. */
 function ZipOutput({ fonts: selection, onFontsChange }: OutputPanelProps) {
-  const { catalog } = useDesignStore()
+  const catalog = useCatalog()
   const design = useDesign((current) => current)
   const problem = useCompileProblem()
   if (problem) return <UnfinishedDesign problem={problem} output="the zip" />

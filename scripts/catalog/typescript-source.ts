@@ -136,6 +136,13 @@ export function rewriteImports(
   return applyEdits(source, edits)
 }
 
+export function removeImports(fileName: string, source: string): string {
+  const edits = parse(fileName, source)
+    .statements.filter(ts.isImportDeclaration)
+    .map((node) => ({ start: node.getStart(), end: node.getEnd(), text: "" }))
+  return applyEdits(source, edits)
+}
+
 /** Adds an import after the others, below a "use client" at the top. */
 export function addImport(
   fileName: string,

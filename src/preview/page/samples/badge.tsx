@@ -1,9 +1,10 @@
 import type { ComponentProps } from "react"
-import { Badge } from "@/catalog/2026-12/preview/badge"
+import { Badge } from "@/catalog/components/badge"
 import { SampleSection } from "./layout/sample-section"
 import { SampleTable } from "./layout/sample-table"
 import { showState } from "./layout/shown-state"
 import type { ShownState } from "./layout/shown-state"
+import { useOptions } from "./layout/use-options"
 import { ICON_PLACES, WithIcon } from "./layout/with-icon"
 
 const VARIANTS = [
@@ -24,6 +25,7 @@ const STATES = [
 
 /** Badge in every variant and state, and with an icon. */
 export function BadgeSample() {
+  const variants = useOptions("cn-badge-variant-", VARIANTS)
   return (
     <SampleSection
       title="Badge"
@@ -32,7 +34,7 @@ export function BadgeSample() {
       <SampleTable
         label="Badge variants and states"
         rowKind="Variant"
-        rows={VARIANTS}
+        rows={variants}
         columnKind="State"
         columns={STATES}
         nameOf={(variant, state) => `badge/${variant}/${state}`}

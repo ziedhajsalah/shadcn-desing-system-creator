@@ -4,12 +4,13 @@ import {
   TabsContent,
   TabsList,
   TabsTrigger,
-} from "@/catalog/2026-12/preview/tabs"
+} from "@/catalog/components/tabs"
 import { SampleSection } from "./layout/sample-section"
 import { SampleTable } from "./layout/sample-table"
 import { showState } from "./layout/shown-state"
 import type { ShownState } from "./layout/shown-state"
 import { stayAsItIs } from "./layout/stay-as-it-is"
+import { useOptions } from "./layout/use-options"
 import { WithIcon } from "./layout/with-icon"
 
 type Variant = NonNullable<ComponentProps<typeof TabsList>["variant"]>
@@ -39,12 +40,13 @@ const CONTENT_STATES = [
 
 /** Tabs in both variants and directions, and the content in its own states. */
 export function TabsSample() {
+  const variants = useOptions("cn-tabs-list-variant-", VARIANTS)
   return (
     <SampleSection title="Tabs">
       <SampleTable
         label="Horizontal tabs"
         rowKind="Variant"
-        rows={VARIANTS}
+        rows={variants}
         columnKind="Direction"
         columns={["horizontal"]}
         nameOf={nameOf}
@@ -57,7 +59,7 @@ export function TabsSample() {
         rowKind="Direction"
         rows={["vertical"]}
         columnKind="Variant"
-        columns={VARIANTS}
+        columns={variants}
         nameOf={(direction, variant) => nameOf(variant, direction)}
         renderSample={(direction, variant) => (
           <TabsInEveryState variant={variant} direction={direction} />

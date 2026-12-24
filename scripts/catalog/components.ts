@@ -4,6 +4,7 @@ import type {
   RuleId,
   StateId,
 } from "../../src/domain/catalog.ts"
+import { fingerprint } from "./fingerprint.ts"
 
 /**
  * The components the editor offers, and the states each can be in. States come
@@ -40,7 +41,8 @@ const LABELS: Readonly<Partial<Record<RuleId, string>>> = {
 
 export function describeComponent(
   id: string,
-  ruleIds: Iterable<RuleId>
+  ruleIds: Iterable<RuleId>,
+  source: string
 ): CatalogComponent {
   const states = STATES[id]
   if (!states) throw new Error(`No states are listed for ${id}`)
@@ -49,6 +51,7 @@ export function describeComponent(
     label: toLabel(id),
     parts: Array.from(ruleIds, (ruleId) => describePart(id, ruleId)),
     states,
+    fingerprint: fingerprint(`${id}.tsx`, source),
   }
 }
 

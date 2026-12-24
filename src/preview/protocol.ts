@@ -9,10 +9,16 @@ export type ColorScheme = "light" | "dark"
 /** Each message replaces one thing the preview shows. */
 export type EditorMessage =
   | { readonly type: "theme"; readonly tokens: ThemeTokens }
-  | ({ readonly type: "component-css" } & ComponentCss)
+  | ({ readonly type: "components" } & ShownComponents)
   | { readonly type: "color-scheme"; readonly scheme: ColorScheme }
   | { readonly type: "view"; readonly view: PreviewViewId }
   | { readonly type: "selection"; readonly selection: PreviewSelection }
+
+/** All of it changes at the same time, so that no frame shows a mix. */
+export interface ShownComponents extends ComponentCss {
+  /** Which copy of shadcn's files the components are from. */
+  readonly catalogVersion: string
+}
 
 /** What is being edited. */
 export interface PreviewSelection {

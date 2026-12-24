@@ -1,6 +1,6 @@
 import { PlusIcon } from "lucide-react"
 import { useRef } from "react"
-import { Button } from "@/catalog/2026-12/preview/button"
+import { Button } from "@/catalog/components/button"
 import {
   Dialog,
   DialogClose,
@@ -10,7 +10,7 @@ import {
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from "@/catalog/2026-12/preview/dialog"
+} from "@/catalog/components/dialog"
 import { CheckboxField } from "../shared/checkbox-field"
 import { SelectField } from "../shared/select-field"
 import type { OptionGroup } from "../shared/select-field"

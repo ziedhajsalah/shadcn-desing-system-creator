@@ -1,7 +1,9 @@
 import { expect } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
 import type { DesignSystem } from "@/domain/design-schema"
+import { startingStyle } from "@/domain/starting-style"
 import { openEditor } from "../../e2e/support/editor"
+import { catalogOf } from "../../e2e/support/older-version"
 import type { SamplePage } from "./sample-page"
 
 /** Opens the design in the editor. */
@@ -13,12 +15,16 @@ export async function openPreview(
   return { page, html: await findDocument(preview), setColorScheme }
 }
 
-/** Opens the samples in an installed project. */
+/** Opens the samples in a project that the design is installed in. */
 export async function openInstalled(
   page: Page,
-  address: string
+  address: string,
+  design: DesignSystem
 ): Promise<SamplePage> {
-  await page.goto(new URL("samples", address).href)
+  const { rules } = startingStyle(design, catalogOf(design))
+  const samples = new URL("samples", address)
+  for (const id of Object.keys(rules)) samples.searchParams.append("rule", id)
+  await page.goto(samples.href)
   const html = await findDocument(page)
   return {
     page,

@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest"
+import type { Catalog } from "@/domain/catalog"
 import { createDesign } from "@/domain/create-design"
 import {
   resetRules,
@@ -259,4 +260,40 @@ it("tells listeners about the new design after an edit, an undo and a redo", () 
   store.undo()
 
   expect(saved).toEqual([`{"radius":"1px"}`, "{}", `{"radius":"1px"}`])
+})
+
+it("compares each edit with the version that the design has then", () => {
+  const [style] = testCatalog.styles
+  const radius = "2rem"
+  const { tokens } = style!
+  const newest: Catalog = {
+    ...testCatalog,
+    version: "test-2",
+    styles: [
+      {
+        ...style!,
+        tokens: { ...tokens, shared: { ...tokens.shared, radius } },
+      },
+    ],
+  }
+  const store = createDesignStore(unedited, (version) =>
+    version === newest.version ? newest : findTestCatalog(version)
+  )
+  const shared = () => store.getState().design.tokens.shared
+  const upgraded = createDesign(newest, "nova", "Acme")
+
+  store.edit(() => upgraded)
+  expect(store.catalogOf(store.getState().design)).toBe(newest)
+  // What the new version starts with is no change, unlike the old value.
+  store.edit(setSharedToken("radius", radius))
+  expect(store.getState().design).toEqual(upgraded)
+  store.edit(setSharedToken("radius", tokens.shared.radius))
+  expect(shared()).toEqual({ radius: tokens.shared.radius })
+
+  store.undo()
+  store.undo()
+  expect(store.getState().design).toBe(unedited)
+  expect(store.catalogOf(store.getState().design)).toBe(testCatalog)
+  store.edit(setSharedToken("radius", radius))
+  expect(shared()).toEqual({ radius })
 })

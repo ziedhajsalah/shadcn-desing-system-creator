@@ -1,4 +1,4 @@
-import { Button } from "@/catalog/2026-12/preview/button"
+import { Button } from "@/catalog/components/button"
 import {
   Card,
   CardAction,
@@ -6,7 +6,7 @@ import {
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/catalog/2026-12/preview/card"
+} from "@/catalog/components/card"
 import { CheckboxField } from "../shared/checkbox-field"
 
 export function PackingCard() {

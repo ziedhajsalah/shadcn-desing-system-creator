@@ -1246,7 +1246,8 @@ export const catalog: Catalog = {
         "disabled",
         "invalid",
         "open"
-      ]
+      ],
+      "fingerprint": "9dca3447"
     },
     {
       "id": "input",
@@ -1264,7 +1265,8 @@ export const catalog: Catalog = {
         "focus",
         "disabled",
         "invalid"
-      ]
+      ],
+      "fingerprint": "0de8170e"
     },
     {
       "id": "card",
@@ -1304,7 +1306,8 @@ export const catalog: Catalog = {
       "states": [
         "default",
         "small"
-      ]
+      ],
+      "fingerprint": "5eca56ea"
     },
     {
       "id": "badge",
@@ -1351,7 +1354,8 @@ export const catalog: Catalog = {
         "hover",
         "focus",
         "invalid"
-      ]
+      ],
+      "fingerprint": "f2c92207"
     },
     {
       "id": "select",
@@ -1431,7 +1435,8 @@ export const catalog: Catalog = {
         "invalid",
         "open",
         "selected"
-      ]
+      ],
+      "fingerprint": "595d0b01"
     },
     {
       "id": "dialog",
@@ -1478,7 +1483,8 @@ export const catalog: Catalog = {
         "hover",
         "focus",
         "open"
-      ]
+      ],
+      "fingerprint": "593380da"
     },
     {
       "id": "tabs",
@@ -1521,7 +1527,8 @@ export const catalog: Catalog = {
         "focus",
         "disabled",
         "selected"
-      ]
+      ],
+      "fingerprint": "8a41b4a5"
     },
     {
       "id": "checkbox",
@@ -1545,7 +1552,8 @@ export const catalog: Catalog = {
         "disabled",
         "invalid",
         "selected"
-      ]
+      ],
+      "fingerprint": "7c391f34"
     }
   ],
   "fonts": [
