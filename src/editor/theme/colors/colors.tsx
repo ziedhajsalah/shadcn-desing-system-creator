@@ -44,7 +44,8 @@ function ColorsPanel() {
   }
 
   return (
-    <div className="-m-4">
+    // Keeps what gets the focus clear of the bar below, also when its list is open.
+    <div className="-m-4 [--bars-below:--spacing(64)]">
       <div className="sticky top-11 z-10 flex h-11 items-center justify-between border-b bg-background px-4">
         You are editing
         <ColorSchemeSwitch
@@ -58,8 +59,8 @@ function ColorsPanel() {
       {/* The browser's own search on the page finds colours in closed groups. */}
       <Accordion
         multiple
-        // Keeps what gets the focus clear of the bars.
-        className="[--bars-above:--spacing(24)] [--bars-below:--spacing(64)]"
+        // The same for the bars above.
+        className="[--bars-above:--spacing(24)]"
         hiddenUntilFound
         value={openGroups}
         onValueChange={setOpenGroups}

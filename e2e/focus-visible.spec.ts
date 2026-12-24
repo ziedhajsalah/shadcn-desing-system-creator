@@ -162,6 +162,31 @@ test.describe("nothing covers what has the focus", () => {
     await expectNothingCovered(page, navItem(page, "Shadows"))
   })
 
+  // The height decides where the first controls of the panel are when they get the
+  // focus. So does what is above them, such as the notice of a shared design.
+  for (const list of ["closed", "open"] as const) {
+    test(`in a narrow window of any height, with the list of low contrasts ${list}`, async ({
+      page,
+    }) => {
+      await page.setViewportSize({ width: 390, height: 700 })
+      await openEditorAt(page, "Colours")
+      if (list === "open") await page.getByText(/^Low contrast in/).click()
+      const light = page
+        .getByRole("group", { name: "Colours to edit" })
+        .getByRole("button", { name: "Light" })
+
+      const covered: Array<string> = []
+      for (let height = 500; height <= 800; height += 20) {
+        await page.setViewportSize({ width: 390, height })
+        await page.evaluate(() => window.scrollTo(0, 0))
+        await navItem(page, "Checkbox").focus()
+        const names = await findCoveredFocus(page, "Tab", light)
+        covered.push(...names.map((control) => `${control} at ${height}`))
+      }
+      expect(covered).toEqual([])
+    })
+  }
+
   /** Goes to the preview and back. */
   async function expectNothingCovered(page: Page, start: Locator) {
     const { skipPreview } = controlsOf(page)
