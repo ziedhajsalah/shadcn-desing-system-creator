@@ -10,7 +10,7 @@ May depend on `domain`, `catalog`, and the app's name and `listNames` in `lib`.
 - `zipExporter` makes that zip. To add a file to it, add a line to `CONTENTS` in `zip.server.ts`. The path of a file never comes from the design.
 - `guide/` writes the zip's `README.md`. `writeGuide` has the text, and `theme-tables` the values of the theme. The name and the values of a design are someone else's text, so they only get in through the functions in `markdown.server.ts`, which keep them text. When the steps in the Zip tab of the editor change, change them here too.
 - `respondToFont` answers the CLI when it asks for a font, for the route `/r/fonts/…`. `font-item.server.ts` decides which fonts it has to ask for.
-- `shadcn.server.ts` is the only module that uses the `shadcn` package. `applyRules` prepares a component file for the CLI, and `finishComponent` does what the CLI does during an install. `npm run test:install` checks that both ways give the same files. The version is pinned in `package.json` because its compiler can change without notice.
+- `shadcn.server.ts` is the only module that uses the `shadcn` package. `applyRules` prepares a component file for the CLI, and `finishComponent` does what the CLI does during an install, for a project with the icon library that it gets. `npm run test:install` checks that both ways give the same files. The version is pinned in `package.json` because its compiler can change without notice.
 
 ## Links stay the same
 
@@ -19,6 +19,10 @@ People keep links for years, and an install can happen at any time. So `old-link
 - When it fails, the change is wrong, not the files. To change what an install gives, change it for new versions only.
 - `npx vitest run src/export/old-links` writes the folder of a version that has none. Never use `-u` here: it would write over the old ones.
 - The zip is not in there. `npm run test:install` checks that it has the same component files.
+
+## Icons
+
+The answer to the CLI leaves the icons open, and the CLI writes those that the project has in its `components.json`. The zip cannot know the project, so it has the icons of the style, and the command in the Zip tab and in the guide installs their packages. The CLI does not install the packages of the icons: `shadcn init` did that.
 
 ## Fonts in an install
 

@@ -2,7 +2,8 @@
 
 import { Checkbox as CheckboxPrimitive } from "@base-ui/react/checkbox"
 import { cn } from "cn"
-import { CheckIcon } from "lucide-react"
+
+import { IconPlaceholder } from "@/catalog/live-icons"
 import { withRules } from "@/catalog/live-rules"
 
 function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
@@ -19,7 +20,12 @@ function Checkbox({ className, ...props }: CheckboxPrimitive.Root.Props) {
         data-slot="checkbox-indicator"
         className={withRules("cn-checkbox-indicator grid place-content-center transition-none")}
       >
-        <CheckIcon
+        <IconPlaceholder
+          lucide="CheckIcon"
+          tabler="IconCheck"
+          hugeicons="Tick02Icon"
+          phosphor="CheckIcon"
+          remixicon="RiCheckLine"
         />
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>

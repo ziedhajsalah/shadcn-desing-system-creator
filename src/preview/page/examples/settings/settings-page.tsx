@@ -1,5 +1,4 @@
 import { cn } from "cn"
-import { ArrowLeftIcon } from "lucide-react"
 import { buttonVariants } from "@/catalog/components/button"
 import {
   Tabs,
@@ -7,6 +6,7 @@ import {
   TabsList,
   TabsTrigger,
 } from "@/catalog/components/tabs"
+import { BackSymbol } from "../../icons"
 import { CloseShopCard } from "./close-shop-card"
 import { EmailsCard } from "./emails-card"
 import { ShopCard } from "./shop-card"
@@ -24,7 +24,7 @@ export function SettingsPage() {
             "-ml-2.5"
           )}
         >
-          <ArrowLeftIcon data-icon="inline-start" />
+          <BackSymbol data-icon="inline-start" />
           Overview
         </a>
         <h1 className="font-heading text-2xl font-semibold tracking-tight">

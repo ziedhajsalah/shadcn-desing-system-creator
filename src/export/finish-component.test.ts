@@ -36,14 +36,23 @@ const WITH_NAMES = [
   "[--x:/cn-font-heading*]",
 ]
 
-const files = currentCatalog.styles.flatMap(({ label, rules }) =>
-  [...sources].map(([id, source]) => ({ label, rules, id, source }))
+const files = currentCatalog.styles.flatMap(({ label, rules, iconLibrary }) =>
+  [...sources].map(([id, source]) => ({
+    label,
+    rules,
+    iconLibrary,
+    id,
+    source,
+  }))
 )
 
 describe.each(files)("the finished file of $id in $label", async (from) => {
-  const { id, source, rules: start } = from
+  const { id, source, rules: start, iconLibrary } = from
   const finish = async (classes: ReadonlyArray<string>) =>
-    finishComponent(await applyRules(source, addToEach(start, classes)))
+    finishComponent(
+      await applyRules(source, addToEach(start, classes)),
+      iconLibrary
+    )
   const unedited = await finish([])
 
   it("has nothing left for the CLI to fill in", () => {

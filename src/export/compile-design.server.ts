@@ -18,13 +18,14 @@ export async function compileDesign(
   sources: ReadonlyMap<string, string>,
   fonts: FontSelection
 ): Promise<CompiledDesignSystem> {
-  const { tokens, rules } = resolveDesign(design, catalog)
+  const { tokens, rules, iconLibrary } = resolveDesign(design, catalog)
 
   return {
     design,
     catalog,
     tokens,
     fonts: themeFonts(design, catalog, fonts),
+    iconLibrary,
     components: await Promise.all(
       [...sources].map(async ([id, source]) => ({
         id,

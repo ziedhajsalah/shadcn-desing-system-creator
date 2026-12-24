@@ -1,4 +1,3 @@
-import { transformIcons, transformStyle } from "shadcn/utils"
 import { isRuleName, splitClasses } from "./class-names.ts"
 import {
   addImport,
@@ -12,31 +11,22 @@ const UI_FOLDER = "@/registry/bases/base/ui/"
 /** Has `withRules`, and a `cva` that adds the classes of the rules too. */
 const LIVE_RULES = "@/catalog/live-rules"
 
-// The step reads nothing else from a project's settings.
-const ICON_OPTIONS = {
-  config: { iconLibrary: "lucide" },
-} as Pick<Parameters<typeof transformIcons>[0], "config">
+/** What our files import instead of what the sources do. */
+const REPLACEMENTS: Readonly<Record<string, string>> = {
+  "class-variance-authority": LIVE_RULES,
+  "@/app/(create)/components/icon-placeholder": "@/catalog/live-icons",
+}
 
 /**
  * Turns a component source into one that runs inside this app, next to the
- * other previews. It gets the classes of its rules while it runs, so the preview
- * can restyle it.
+ * other previews. It gets the classes of its rules and its icons while it runs, so
+ * the preview can restyle it.
  */
-export async function toPreviewSource(
-  id: string,
-  source: string
-): Promise<string> {
-  // shadcn's own icon step, so the preview shows the icons an install gets.
-  const withIcons = await transformStyle(source, {
-    styleMap: {},
-    transformers: [
-      ({ sourceFile }) =>
-        transformIcons({ ...ICON_OPTIONS, filename: id, raw: "", sourceFile }),
-    ],
-  })
+export function toPreviewSource(id: string, source: string): string {
   const fileName = `${id}.tsx`
-  const withImports = rewriteImports(fileName, withIcons, (specifier) => {
-    if (specifier === "class-variance-authority") return LIVE_RULES
+  const withImports = rewriteImports(fileName, source, (specifier) => {
+    const replacement = REPLACEMENTS[specifier]
+    if (replacement) return replacement
     if (specifier.startsWith(UI_FOLDER)) {
       return `./${specifier.slice(UI_FOLDER.length)}`
     }

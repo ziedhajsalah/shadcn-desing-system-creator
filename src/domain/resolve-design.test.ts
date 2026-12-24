@@ -14,6 +14,7 @@ describe("resolveDesign", () => {
       catalogVersion: "test-1",
       tokens: vega.tokens,
       rules: vega.rules,
+      iconLibrary: vega.iconLibrary,
     })
   })
 
@@ -36,6 +37,7 @@ describe("resolveDesign", () => {
         dark: { ...vega.tokens.dark, ring: "blue" },
       },
       rules: { ...vega.rules, "cn-button-size-default": "h-11 gap-2 px-6" },
+      iconLibrary: vega.iconLibrary,
     })
   })
 

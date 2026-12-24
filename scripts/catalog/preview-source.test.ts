@@ -2,21 +2,23 @@ import { describe, expect, it } from "vitest"
 import { toPreviewSource } from "./preview-source"
 
 describe("toPreviewSource", () => {
-  it("resolves imports and icons", async () => {
+  it("resolves imports, and leaves the icons to the page", () => {
     const source = `import { Button } from "@/registry/bases/base/ui/button"
 import { IconPlaceholder } from "@/app/(create)/components/icon-placeholder"
 
 const a = <Button className="cn-dialog-close"><IconPlaceholder lucide="XIcon" tabler="IconX" /></Button>
 `
-    const preview = await toPreviewSource("dialog", source)
 
-    expect(preview).toContain(`import { Button } from "./button"`)
-    expect(preview).toContain(`import { XIcon } from "lucide-react"`)
-    expect(preview).toMatch(/<XIcon\s*\/>/)
-    expect(preview).not.toContain("IconPlaceholder")
+    expect(toPreviewSource("dialog", source))
+      .toBe(`import { Button } from "./button"
+import { IconPlaceholder } from "@/catalog/live-icons"
+import { withRules } from "@/catalog/live-rules"
+
+const a = <Button className={withRules("cn-dialog-close")}><IconPlaceholder lucide="XIcon" tabler="IconX" /></Button>
+`)
   })
 
-  it("adds the classes of the rules wherever a cn-* name is", async () => {
+  it("adds the classes of the rules wherever a cn-* name is", () => {
     const source = `"use client"
 
 import { cva } from "class-variance-authority"
@@ -29,7 +31,7 @@ const c = mergeProps({ className: cn(variants(), className) }, props)
 `
 
     // Not in cva(), which runs before there are rules. It gets another cva().
-    expect(await toPreviewSource("badge", source)).toBe(`"use client"
+    expect(toPreviewSource("badge", source)).toBe(`"use client"
 
 import { cva } from "@/catalog/live-rules"
 import { cn } from "cn"
@@ -42,9 +44,9 @@ const c = mergeProps({ className: cn(variants(), className) }, props)
 `)
   })
 
-  it("refuses an import it cannot resolve", async () => {
-    await expect(
+  it("refuses an import it cannot resolve", () => {
+    expect(() =>
       toPreviewSource("dialog", `import { x } from "@/hooks/x"\n`)
-    ).rejects.toThrow("dialog.tsx: cannot resolve @/hooks/x")
+    ).toThrow("dialog.tsx: cannot resolve @/hooks/x")
   })
 })

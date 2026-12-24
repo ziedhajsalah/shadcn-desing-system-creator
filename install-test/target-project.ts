@@ -14,11 +14,14 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { promisify } from "node:util"
 import { preview } from "vite"
+import type { IconLibraryId } from "@/domain/catalog"
+import { finishComponent } from "@/export/shadcn.server"
 
 const REPOSITORY = fileURLToPath(new URL("..", import.meta.url))
 const TEMPLATE = fileURLToPath(new URL("project", import.meta.url))
 const NEW_PROJECTS = fileURLToPath(new URL("new-projects", import.meta.url))
-const SAMPLES = join(REPOSITORY, "src/preview/page/samples")
+const PREVIEW_PAGE = join(REPOSITORY, "src/preview/page")
+const SAMPLES = join(PREVIEW_PAGE, "samples")
 
 const run = promisify(execFile)
 const runInShell = promisify(exec)
@@ -39,6 +42,11 @@ export interface TargetProject {
   /** Makes the CSS file what it is in a new project of this style. */
   startWithCssOf: (styleId: string) => Promise<void>
   /**
+   * Makes it use the icons of this library, as a new project of a style with those
+   * does. It gets no packages for them. It starts with Lucide, like the style.
+   */
+  chooseIcons: (library: IconLibraryId) => Promise<void>
+  /**
    * Serves the built project. Returns its address. `/` uses every component, and
    * `/samples` shows the examples of the preview page.
    */
@@ -54,6 +62,8 @@ export async function createTargetProject(): Promise<TargetProject> {
   const isSource = (path: string) => !/[\\/](node_modules|dist)$/.test(path)
   await cp(TEMPLATE, folder, { recursive: true, filter: isSource })
   await copySamples(join(folder, "src/samples"))
+  const chooseIcons = (library: IconLibraryId) => setIcons(folder, library)
+  await chooseIcons("lucide")
   await run("npm", ["ci", "--no-audit", "--no-fund"], { cwd: folder })
 
   const cssFile = join(folder, "src/index.css")
@@ -82,6 +92,7 @@ export async function createTargetProject(): Promise<TargetProject> {
     resetCss: () => copyFile(join(TEMPLATE, "src/index.css"), cssFile),
     startWithCssOf: (styleId) =>
       copyFile(join(NEW_PROJECTS, `${styleId}.css`), cssFile),
+    chooseIcons,
     serve: async () => {
       const server = await preview({
         root: folder,
@@ -108,6 +119,26 @@ export async function createTargetProject(): Promise<TargetProject> {
 function personsEnvironment(): NodeJS.ProcessEnv {
   const { NODE_ENV: _, ...environment } = process.env
   return environment
+}
+
+/**
+ * Tells shadcn's CLI which icons the project has, and writes those of the examples
+ * into it as the CLI does: a person's own pages have the icons of the project too.
+ */
+async function setIcons(folder: string, iconLibrary: IconLibraryId) {
+  const settings = join(folder, "components.json")
+  const old: object = JSON.parse(await readFile(settings, "utf8"))
+  await writeFile(settings, JSON.stringify({ ...old, iconLibrary }, null, 2))
+
+  const icons = await readFile(join(PREVIEW_PAGE, "icons.tsx"), "utf8")
+  const asInShadcnsSources = icons.replace(
+    "@/catalog/live-icons",
+    "@/app/(create)/components/icon-placeholder"
+  )
+  await writeFile(
+    join(folder, "src/icons.tsx"),
+    await finishComponent(asInShadcnsSources, iconLibrary)
+  )
 }
 
 /**

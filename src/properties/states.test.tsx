@@ -17,6 +17,7 @@ import { Checkbox } from "@/catalog/components/checkbox"
 import { Input } from "@/catalog/components/input"
 import { Select, SelectTrigger } from "@/catalog/components/select"
 import { Tabs, TabsList, TabsTrigger } from "@/catalog/components/tabs"
+import { iconSets } from "@/catalog/icons"
 import type { RuleId, StateId } from "@/domain/catalog"
 import { compileCss } from "@/preview/compiler/compile-css"
 import { findPlace } from "@/preview/compiler/test-css"
@@ -270,7 +271,7 @@ describe("hasDarkValue", () => {
 
 function render(element: ReactElement): string {
   return renderToStaticMarkup(
-    <CatalogComponents version={version} rules={{}}>
+    <CatalogComponents version={version} rules={{}} icons={iconSets.lucide}>
       {element}
     </CatalogComponents>
   )

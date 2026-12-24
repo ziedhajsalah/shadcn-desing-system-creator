@@ -1,4 +1,3 @@
-import { PlusIcon } from "lucide-react"
 import { useRef } from "react"
 import { Button } from "@/catalog/components/button"
 import {
@@ -11,6 +10,7 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/catalog/components/dialog"
+import { AddSymbol } from "../../icons"
 import { CheckboxField } from "../shared/checkbox-field"
 import { SelectField } from "../shared/select-field"
 import type { OptionGroup } from "../shared/select-field"
@@ -39,7 +39,7 @@ export function NewOrderDialog() {
   return (
     <Dialog>
       <DialogTrigger render={<Button />}>
-        <PlusIcon data-icon="inline-start" />
+        <AddSymbol data-icon="inline-start" />
         New order
       </DialogTrigger>
       {/* By default, the link above the fields would get the focus. */}

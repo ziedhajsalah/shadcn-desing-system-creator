@@ -50,11 +50,12 @@ function designFile({ design }: CompiledDesignSystem): Files {
 
 async function componentFiles({
   components,
+  iconLibrary,
 }: CompiledDesignSystem): Promise<Files> {
-  const files = components.map(
-    async ({ id, source }) =>
-      [`components/ui/${id}.tsx`, await finishComponent(source)] as const
-  )
+  const files = components.map(async ({ id, source }) => {
+    const text = await finishComponent(source, iconLibrary)
+    return [`components/ui/${id}.tsx`, text] as const
+  })
   return Object.fromEntries(await Promise.all(files))
 }
 

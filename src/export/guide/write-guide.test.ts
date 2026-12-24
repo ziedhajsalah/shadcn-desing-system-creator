@@ -141,6 +141,24 @@ describe("the guide has the steps for this design:", () => {
     expect(guide).not.toContain("already has")
   })
 
+  it.each([
+    ["nova", "Nova", "Lucide", "lucide-react"],
+    [
+      "maia",
+      "Maia",
+      "Hugeicons",
+      "@hugeicons/react @hugeicons/core-free-icons",
+    ],
+    ["lyra", "Lyra", "Phosphor", "@phosphor-icons/react"],
+  ])("the icons of the style %s", async (id, style, library, packages) => {
+    const guide = await guideOf(createDesign(currentCatalog, id, "Test"))
+
+    expect(guide).toContain(`class-variance-authority cn ${packages}\n`)
+    expect(guide).toContain(
+      `${library}, for the icons in the component files. A new ${style} project has it.`
+    )
+  })
+
   it("what Figma cannot have", async () => {
     expect(await guideOf(unedited)).toContain(
       "Also not included: `--font-mono`"

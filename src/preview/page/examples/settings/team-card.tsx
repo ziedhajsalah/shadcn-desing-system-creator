@@ -1,4 +1,3 @@
-import { XIcon } from "lucide-react"
 import { Badge } from "@/catalog/components/badge"
 import { Button } from "@/catalog/components/button"
 import {
@@ -17,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/catalog/components/select"
+import { RemoveSymbol } from "../../icons"
 import { TextField } from "../shared/text-field"
 
 const ROLES = [
@@ -110,7 +110,7 @@ function Member({
         aria-label={`Remove ${name}`}
         disabled={isOwner}
       >
-        <XIcon />
+        <RemoveSymbol />
       </Button>
     </li>
   )

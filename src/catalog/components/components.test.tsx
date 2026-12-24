@@ -7,6 +7,7 @@ import type { Rules } from "@/catalog/merge-rules"
 import { Badge, badgeVariants } from "./badge"
 import { Button } from "./button"
 import { CatalogComponents } from "./catalog-components"
+import { Checkbox } from "./checkbox"
 
 const RULES: Rules = {
   "cn-badge": "h-5",
@@ -55,6 +56,13 @@ describe("a component of the catalog", () => {
   it("does not work outside, or with a version that does not exist", () => {
     expect(() => renderToStaticMarkup(<Badge />)).toThrow("CatalogComponents")
     expect(() => render("1999-01", <Badge />)).toThrow("1999-01")
+  })
+
+  // A page without icons should not load all of them just to say so.
+  it("only asks for icons if it has one", () => {
+    expect(() =>
+      render(currentCatalog.version, <Checkbox defaultChecked />)
+    ).toThrow("needs `icons`")
   })
 })
 

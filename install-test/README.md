@@ -1,7 +1,8 @@
-Installs a design into a real project with shadcn's CLI, the way a user does, and pastes the CSS and copies the zip of the export dialog into one. Run it with `npm run test:install`. It takes two to four minutes and needs the npm registry, but not shadcn's website.
+Installs a design into a real project with shadcn's CLI, the way a user does, and pastes the CSS and copies the zip of the export dialog into one. Run it with `npm run test:install`. It takes three to five minutes and needs the npm registry, but not shadcn's website.
 
-- `project` is the target: a small app as `shadcn init` makes it with the `base-nova` style, plus a page that uses every component. The tests work on a copy in the system's temporary folder. The copy also gets the examples of the preview page (`src/preview/page/samples`), which it shows at `/samples`. `baseColor` in its `components.json` is empty, because the CLI would otherwise download that colour from shadcn's website.
+- `project` is the target: a small app as `shadcn init` makes it with the `base-nova` style, plus a page that uses every component. The tests work on a copy in the system's temporary folder. The copy also gets the examples of the preview page (`src/preview/page/samples`) and their icons, which it shows at `/samples`. `baseColor` in its `components.json` is empty, because the CLI would otherwise download that colour from shadcn's website.
 - `new-projects` has the CSS file that `shadcn init` writes for each style, unchanged. `project.startWithCssOf("lyra")` makes the project start with one. Nova's is the one in `project`.
+- `project.chooseIcons("hugeicons")` makes the project use the icons of another library, for the CLI and in the examples. It does not install their packages: the command of the Zip tab does that. A test that installs with the CLI alone has to add `iconLibraries.hugeicons.packages` itself, as `shadcn init` does. The project starts with Lucide.
 - `test.ts` is Playwright's `test` with a `project` to install into. To compare another design, install it, build and open the result:
 
   ```ts
@@ -20,7 +21,7 @@ Installs a design into a real project with shadcn's CLI, the way a user does, an
 - `made-with-controls` changes every rule through the adapters that the controls use, with a file for each component.
 - `designs.spec.ts` checks that the designs, and those controls, change every rule of the compared components in every state.
 - `paste-css.spec.ts` does what the CSS tab of the export dialog tells a person to do, with what its copy buttons give, and compares the result with the preview in the same way. Its design also changes fonts.
-- `zip.spec.ts` does what the Zip tab tells a person to do, in the same way. It also checks that the component files in the zip are the ones that `shadcn add` writes.
+- `zip.spec.ts` does what the Zip tab tells a person to do, in the same way. It also checks that the component files in the zip are the ones that `shadcn add` writes. It does this for a style of each icon library, and compares the icons on both pages with `compare/read-icons.ts`.
 - `compare` has the parts of that comparison.
 
 When you update `shadcn` in the main `package.json`, update it here too.

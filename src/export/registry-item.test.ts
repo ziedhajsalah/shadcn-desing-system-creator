@@ -16,6 +16,7 @@ const compiled: CompiledDesignSystem = {
   catalog: currentCatalog,
   tokens,
   fonts: { variables: {}, fonts: [], setsTextFont: false },
+  iconLibrary: "lucide",
   components: [
     { id: "button", source: "// button" },
     { id: "card", source: "// card" },

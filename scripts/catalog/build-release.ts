@@ -22,11 +22,11 @@ export interface BuiltRelease {
   readonly moved: ReadonlyMap<string, ReadonlyArray<string>>
 }
 
-export async function buildRelease(
+export function buildRelease(
   release: Release,
   upstream: Upstream,
   tailwindTheme: string
-): Promise<BuiltRelease> {
+): BuiltRelease {
   const files = new Map([
     ["LICENSE.md", upstream.license],
     [
@@ -58,7 +58,7 @@ export async function buildRelease(
     moved.set(id, classes)
     files.set(`upstream/${id}.tsx`, upstream.components.get(id) ?? "")
     files.set(`sources/${id}.tsx`, source)
-    files.set(`preview/${id}.tsx`, await toPreviewSource(id, source))
+    files.set(`preview/${id}.tsx`, toPreviewSource(id, source))
   }
 
   files.set(

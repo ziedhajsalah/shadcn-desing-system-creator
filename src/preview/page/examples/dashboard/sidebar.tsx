@@ -1,20 +1,20 @@
 import {
-  ChartColumnIcon,
-  LayoutDashboardIcon,
-  PackageIcon,
-  SettingsIcon,
-  ShoppingBagIcon,
-  UsersIcon,
-} from "lucide-react"
+  CustomersSymbol,
+  OrdersSymbol,
+  OverviewSymbol,
+  ProductsSymbol,
+  ReportsSymbol,
+  SettingsSymbol,
+} from "../../icons"
 import { Logo, SHOP_NAME } from "../shared/brand"
 
 const LINKS = [
-  { label: "Overview", Icon: LayoutDashboardIcon, isCurrent: true },
-  { label: "Orders", Icon: ShoppingBagIcon },
-  { label: "Products", Icon: PackageIcon },
-  { label: "Customers", Icon: UsersIcon },
-  { label: "Reports", Icon: ChartColumnIcon },
-  { label: "Settings", Icon: SettingsIcon },
+  { label: "Overview", Icon: OverviewSymbol, isCurrent: true },
+  { label: "Orders", Icon: OrdersSymbol },
+  { label: "Products", Icon: ProductsSymbol },
+  { label: "Customers", Icon: CustomersSymbol },
+  { label: "Reports", Icon: ReportsSymbol },
+  { label: "Settings", Icon: SettingsSymbol },
 ]
 
 /**

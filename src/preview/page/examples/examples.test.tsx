@@ -2,6 +2,7 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it } from "vitest"
 import { catalogs } from "@/catalog"
 import { CatalogComponents } from "@/catalog/components/catalog-components"
+import { iconSets } from "@/catalog/icons"
 import { DashboardPage } from "./dashboard/dashboard-page"
 import { SettingsPage } from "./settings/settings-page"
 import { SignInPage } from "./sign-in/sign-in-page"
@@ -11,7 +12,7 @@ describe.each(catalogs)("the example pages with $version", (catalog) => {
   const html = [DashboardPage, SettingsPage, SignInPage]
     .map((Page) =>
       renderToStaticMarkup(
-        <CatalogComponents version={version} rules={{}}>
+        <CatalogComponents version={version} rules={{}} icons={iconSets.lucide}>
           <Page />
         </CatalogComponents>
       )

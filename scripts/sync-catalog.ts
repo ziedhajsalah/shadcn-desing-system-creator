@@ -37,7 +37,7 @@ for (const [component, classes] of moved) {
 }
 
 async function writeRelease(release: Release, read: ReadUpstreamFile) {
-  const built = await buildRelease(
+  const built = buildRelease(
     release,
     await loadUpstream(read, release.styles),
     await readTailwindTheme()

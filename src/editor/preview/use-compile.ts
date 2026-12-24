@@ -22,7 +22,7 @@ export function useCompile(
   const [problem, setProblem] = useState<CompileProblem | null>(null)
 
   useEffect(() => {
-    const { catalogVersion } = design
+    const { catalogVersion, iconLibrary } = design
     // No cleanup that drops the answer when the design changes again: the answers
     // come in order, and during a long drag each one shows some progress.
     void compiler.compile(design).then((outcome) => {
@@ -32,9 +32,11 @@ export function useCompile(
         // The answer to an edit of the theme is often the same as the last one.
         // Then the preview has nothing to do.
         setComponents((latest) =>
-          latest?.rules === rules && latest.catalogVersion === catalogVersion
+          latest?.rules === rules &&
+          latest.catalogVersion === catalogVersion &&
+          latest.iconLibrary === iconLibrary
             ? latest
-            : { catalogVersion, css, rules }
+            : { catalogVersion, iconLibrary, css, rules }
         )
       }
       setProblem(outcome.ok ? null : outcome.error)

@@ -1,4 +1,4 @@
-import type { Catalog, ThemeTokens } from "@/domain/catalog"
+import type { Catalog, IconLibraryId, ThemeTokens } from "@/domain/catalog"
 import type { DesignSystem } from "@/domain/design-schema"
 import type { ThemeFonts } from "@/domain/theme-fonts"
 
@@ -24,6 +24,8 @@ export interface CompiledDesignSystem {
   readonly tokens: ThemeTokens
   /** The part of the design's fonts to write into the project. */
   readonly fonts: ThemeFonts
+  /** For an output without the CLI. That uses the icons of the project. */
+  readonly iconLibrary: IconLibraryId
   readonly components: ReadonlyArray<CompiledComponent>
   /** The npm packages the components need, apart from React and the icons. */
   readonly dependencies: ReadonlyArray<string>

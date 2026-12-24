@@ -17,8 +17,9 @@ It stops if shadcn's files contain something it does not recognise, or that the 
 2. Run `npm run sync-catalog`.
 3. Add the new catalog to `src/catalog/index.ts`, before the others.
 4. If it has new fonts, install their packages and add them to `src/preview/page/fonts.css`. Keep the old ones, because old designs use them.
-5. Make the projects in `install-test/new-projects` again with `npx shadcn init`. `theme-tokens.test.ts` compares the theme of each style with the CSS file of a new project of that style.
-6. Run `npm test`. This also writes the folder of the new version in `src/export/old-links`. Commit it with the rest.
+5. If `npm run typecheck` names an icon that is not there, add it to each file in `src/catalog/icons`.
+6. Make the projects in `install-test/new-projects` again with `npx shadcn init`. `theme-tokens.test.ts` compares the theme of each style with the CSS file of a new project of that style.
+7. Run `npm test`. This also writes the folder of the new version in `src/export/old-links`. Commit it with the rest.
 
 The old versions stay. If a test in `src/export/old-links` fails, something changed what an old link installs: undo that, and never write the expected files again.
 

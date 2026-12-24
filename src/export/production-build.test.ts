@@ -4,8 +4,10 @@ import { createRequire } from "node:module"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { promisify } from "node:util"
+import { renderToStaticMarkup } from "react-dom/server"
 import { afterAll, beforeAll, expect, it } from "vitest"
 import { currentCatalog } from "@/catalog"
+import { iconSets } from "@/catalog/icons"
 import { createTestCatalog } from "@/catalog/test-version/create-test-catalog"
 
 let folder: string
@@ -31,6 +33,23 @@ it("keeps shadcn's compiler out of the browser", async () => {
 
   expect(await filesWith([trace], join(folder, "client"))).toEqual([])
 })
+
+// The home page and the editor have icons of their own, from Lucide.
+it.each(["hugeicons", "phosphor"] as const)(
+  "only loads the icons of %s in the preview",
+  async (library) => {
+    const icon = iconSets[library](
+      { lucide: "XIcon", hugeicons: "Cancel01Icon", phosphor: "XIcon" },
+      {}
+    )
+    const [, shape] = / d="([^"]+)"/.exec(renderToStaticMarkup(icon)) ?? []
+    expect(shape).toBeDefined()
+
+    expect(await filesWith([shape!], join(folder, "client"))).toEqual([
+      expect.stringMatching(/^preview-/),
+    ])
+  }
+)
 
 it("has nothing of the version for tests", async () => {
   const { version, styles, components, fonts } =

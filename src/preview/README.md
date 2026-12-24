@@ -35,7 +35,7 @@ A rule for `:root`, an `@property` and an `@keyframes` still make the browser st
 - `useOptions` lists the variants or sizes that a component has in the design's version. The list in the file only gives their order.
 - `stayAsItIs` keeps a tab, a checkbox or a popup as it is when someone clicks it. The click only selects the part and the state in the editor. The example pages have ones that work.
 - `LabelledSample` is for one that is too large for a table.
-- `install-test` copies the folder into a real project. So the files use only the components from `src/catalog/components`, plain elements, text, icons, images written in the file, Base UI's portal and each other.
+- `install-test` copies the folder and `page/icons.tsx` into a real project. So the files use only the components from `src/catalog/components`, the icons from `page/icons.tsx`, plain elements, text, images written in the file, Base UI's portal and each other.
 - Every class of a rule should have an example that it applies to. `WithIcon` puts an icon beside a text, for the classes that make the space there smaller. A state that would confuse a person here, such as a popup that closes, is only in `install-test/compare`.
 - `e2e/samples.spec.ts` checks that a person can see every part of a component, in every state that it can be in. The catalog and `src/properties/states.ts` list those.
 
@@ -63,7 +63,7 @@ A page can have more than a hundred stops for the Tab key. So `page/watch-escape
 
 To add an example page, add it to `views.ts`. TypeScript then asks for the page in `preview-page.tsx`. An example page:
 
-- uses only the components from `src/catalog/components`, plain elements and text,
+- uses only the components from `src/catalog/components`, the icons from `page/icons.tsx`, plain elements and text,
 - has colours, sizes and fonts from the theme (`bg-card`, `gap-4`, `shadow-md`, `font-heading`), so that it follows the design,
 - puts `buttonVariants()` inside `cn()`, as Button does, so that a size can replace classes of the base,
 - brings its own `<main>` and `<h1>`,
@@ -76,7 +76,8 @@ The components look as they do after an install, because they get the same class
 
 - `CatalogComponents` around the page says which version of the components it shows, and gives them the classes of their rules. `cn` combines those with the component's own.
 - The compiler writes one stylesheet for all classes on the page: those of the rules, of the components and of the pages. So they are in Tailwind's order, as in a project. `compiler/static-classes.ts` finds those that no rule has.
-- Class lists and CSS come in one message, and the page changes both before the browser paints.
+- Class lists, CSS and the name of the icon library come in one message, and the page changes all of it before the browser paints.
+- The icons are from the library that a new project of the style has. That is also so on the example pages: `page/icons.tsx` has their icons by what they mean, with the name in each library. `src/catalog/README.md` says how that works.
 - An element also keeps the names of its rules, such as `cn-button`, in its `class` attribute. An install removes them. No CSS uses them, and the compiler refuses a class that does.
 
 Tailwind skips a class that it does not know without an error. `compiler/known-classes.ts` finds those with a function that Tailwind calls unstable, so its version is pinned.

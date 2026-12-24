@@ -3,7 +3,10 @@ import type { DesignSystem } from "@/domain/design-schema"
 import { startingStyle } from "@/domain/starting-style"
 
 /** Every theme variable and every rule, with the user's edits applied. */
-export interface ResolvedDesign extends Pick<CatalogStyle, "tokens" | "rules"> {
+export interface ResolvedDesign extends Pick<
+  CatalogStyle,
+  "tokens" | "rules" | "iconLibrary"
+> {
   /** Which copy of shadcn's files the rules belong to. */
   readonly catalogVersion: string
 }
@@ -13,7 +16,7 @@ export function resolveDesign(
   design: DesignSystem,
   catalog: Catalog
 ): ResolvedDesign {
-  const { tokens, rules } = startingStyle(design, catalog)
+  const { tokens, rules, iconLibrary } = startingStyle(design, catalog)
 
   return {
     catalogVersion: catalog.version,
@@ -23,6 +26,7 @@ export function resolveDesign(
       dark: applyEdits(tokens.dark, design.tokens.dark),
     },
     rules: applyEdits(rules, design.rules),
+    iconLibrary,
   }
 }
 

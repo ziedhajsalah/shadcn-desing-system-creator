@@ -26,7 +26,7 @@ describe.each(releases)("version $release.version", (committed) => {
 
   describe("the committed release", () => {
     it("is what the script makes from the committed upstream files", async () => {
-      const { files } = await buildRelease(
+      const { files } = buildRelease(
         release,
         upstream,
         await readTailwindTheme()
@@ -81,9 +81,11 @@ describe.each(releases)("version $release.version", (committed) => {
         styles: new Map([...upstream.styles, ["vega", changed]]),
       }
 
-      await expect(
-        buildRelease(release, withChange, await readTailwindTheme())
-      ).rejects.toThrow(message)
+      const tailwindTheme = await readTailwindTheme()
+
+      expect(() => buildRelease(release, withChange, tailwindTheme)).toThrow(
+        message
+      )
     })
   })
 

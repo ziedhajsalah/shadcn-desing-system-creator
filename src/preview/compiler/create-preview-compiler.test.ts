@@ -182,7 +182,12 @@ function answerWith(css: string): CompileResult {
 }
 
 function withButton(classes: string): ResolvedDesign {
-  return { catalogVersion, tokens, rules: { "cn-button": classes } }
+  return {
+    catalogVersion,
+    tokens,
+    rules: { "cn-button": classes },
+    iconLibrary: "lucide",
+  }
 }
 
 function withShared(change: Record<string, string>): ThemeTokens {

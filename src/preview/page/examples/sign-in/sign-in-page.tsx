@@ -1,5 +1,4 @@
 import { cn } from "cn"
-import { KeyRoundIcon } from "lucide-react"
 import { Badge } from "@/catalog/components/badge"
 import { Button, buttonVariants } from "@/catalog/components/button"
 import {
@@ -10,6 +9,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/catalog/components/card"
+import { KeySymbol } from "../../icons"
 import { Logo, SHOP_NAME } from "../shared/brand"
 import { CheckboxField } from "../shared/checkbox-field"
 import { TextField } from "../shared/text-field"
@@ -51,7 +51,7 @@ export function SignInPage() {
               or
             </p>
             <Button variant="outline" size="lg">
-              <KeyRoundIcon data-icon="inline-start" />
+              <KeySymbol data-icon="inline-start" />
               Use a passkey
             </Button>
             <a href="#" className={cn(buttonVariants({ variant: "link" }))}>

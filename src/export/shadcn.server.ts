@@ -8,7 +8,7 @@ import {
   transformMenu,
   transformStyle,
 } from "shadcn/utils"
-import type { RuleId } from "@/domain/catalog"
+import type { IconLibraryId, RuleId } from "@/domain/catalog"
 
 /** What shadcn's CLI expects at the address given to `shadcn add`. */
 export type { RegistryItem } from "shadcn/schema"
@@ -42,32 +42,34 @@ function withoutNames(classes: string): string {
 }
 
 type FinishingStep = typeof transformIcons
+type ProjectConfig = Parameters<FinishingStep>[0]["config"]
 type Transformer = NonNullable<
   Parameters<typeof transformStyle>[1]["transformers"]
 >[number]
 
 /** What the steps read of the settings in a project that `shadcn init` made. */
 const NEW_PROJECT = {
-  config: {
-    iconLibrary: "lucide",
-    menuColor: "default",
-    resolvedPaths: { tailwindCss: "" },
-  } as Parameters<FinishingStep>[0]["config"],
-  supportedFontMarkers: ["cn-font-heading"],
+  menuColor: "default",
+  resolvedPaths: { tailwindCss: "" },
 }
 
 /**
  * Fills in what `applyRules` leaves to shadcn's CLI, in the same way: the icons,
  * the imports and the last names. The result is the file that `shadcn add` writes
- * into a new project, where the CLI also removes "use client" if the project has no
- * use for it.
+ * into a new project with this icon library. There, the CLI also removes
+ * "use client" if the project has no use for it.
  */
-export function finishComponent(source: string): Promise<string> {
+export function finishComponent(
+  source: string,
+  iconLibrary: IconLibraryId
+): Promise<string> {
+  const config = { ...NEW_PROJECT, iconLibrary } as ProjectConfig
   const steps = [transformIcons, transformMenu, transformFont].map(
     (step): Transformer =>
       ({ sourceFile }) =>
         step({
-          ...NEW_PROJECT,
+          config,
+          supportedFontMarkers: ["cn-font-heading"],
           filename: "component.tsx",
           raw: source,
           sourceFile,

@@ -1,4 +1,7 @@
 import { installPackagesCommand } from "@/catalog/component-packages"
+import { iconLibraries } from "@/catalog/icon-libraries"
+import { resolveDesign } from "@/domain/resolve-design"
+import { startingStyle } from "@/domain/starting-style"
 import { themeFonts } from "@/domain/theme-fonts"
 import { useCompileProblem } from "@/editor/preview/compiled-design"
 import { useCatalog, useDesign } from "@/editor/state/editor-context"
@@ -27,6 +30,8 @@ function ZipOutput({ fonts: selection, onFontsChange }: OutputPanelProps) {
   if (problem) return <UnfinishedDesign problem={problem} output="the zip" />
 
   const { fonts } = themeFonts(design, catalog, selection)
+  const { iconLibrary } = resolveDesign(design, catalog)
+  const style = startingStyle(design, catalog).label
   const components = listNames(catalog.components.map(({ label }) => label))
 
   return (
@@ -46,7 +51,7 @@ function ZipOutput({ fonts: selection, onFontsChange }: OutputPanelProps) {
       <CopyField
         label="1. Install the packages"
         description="Run this in the folder of your project."
-        text={installPackagesCommand(fonts)}
+        text={installPackagesCommand({ iconLibrary, fonts })}
         copyLabel="Copy command"
       />
       <Step title="2. Copy the component files">
@@ -73,6 +78,11 @@ function ZipOutput({ fonts: selection, onFontsChange }: OutputPanelProps) {
         <li>
           <Lead>Step 2 replaces your own files for these components:</Lead>{" "}
           {components}.
+        </li>
+        <li>
+          Their icons are from {iconLibraries[iconLibrary].label}, as in a new{" "}
+          {style} project. If yours has other icons, the install command uses
+          those.
         </li>
         <ProjectNeeds
           setUp={

@@ -7,6 +7,7 @@ import { Button } from "@/catalog/components/button"
 import { CatalogComponents } from "@/catalog/components/catalog-components"
 import { Checkbox } from "@/catalog/components/checkbox"
 import { Tabs, TabsList } from "@/catalog/components/tabs"
+import { iconSets } from "@/catalog/icons"
 import { getLicense } from "@/catalog/license.server"
 import { getComponentSources } from "@/catalog/sources.server"
 import type { FontTokenId, StateId } from "@/domain/catalog"
@@ -174,7 +175,7 @@ describe.each(catalogs)("the components of $version", ({ version }) => {
 
 function render(version: string, element: ReactElement): string {
   return renderToStaticMarkup(
-    <CatalogComponents version={version} rules={{}}>
+    <CatalogComponents version={version} rules={{}} icons={iconSets.lucide}>
       {element}
     </CatalogComponents>
   )

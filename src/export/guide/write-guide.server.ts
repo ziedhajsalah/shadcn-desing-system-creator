@@ -1,4 +1,5 @@
 import { installPackagesCommand } from "@/catalog/component-packages"
+import { iconLibraries } from "@/catalog/icon-libraries"
 import { changedComponents } from "@/domain/changed-components"
 import { findOutsideSrgb } from "@/domain/color/find-outside-srgb"
 import { DESIGN_FILE_NAME } from "@/domain/design-file"
@@ -58,7 +59,10 @@ function describeDesign({ design, catalog }: CompiledDesignSystem): string {
     : `${start} It starts from shadcn’s ${label} style, and changes ${changes.join(" and ")}.`
 }
 
-function installSteps({ fonts: { fonts } }: CompiledDesignSystem): string {
+function installSteps({
+  fonts: { fonts },
+  iconLibrary,
+}: CompiledDesignSystem): string {
   const cssFile =
     "your CSS file, which is `src/index.css` with Vite and `app/globals.css` with Next.js"
   const addTheme =
@@ -69,7 +73,7 @@ function installSteps({ fonts: { fonts } }: CompiledDesignSystem): string {
   return `1. **Install the packages.** Run this in the folder of your project:
 
    \`\`\`sh
-   ${installPackagesCommand(fonts)}
+   ${installPackagesCommand({ iconLibrary, fonts })}
    \`\`\`
 
 2. **Copy the component files.** Copy the files in \`components/ui\` to \`src/components/ui\` with Vite, or to \`components/ui\` with Next.js. They replace your own files for these components.
@@ -81,6 +85,7 @@ function projectNeeds({
   design,
   catalog,
   fonts: { fonts },
+  iconLibrary,
 }: CompiledDesignSystem): string {
   const { label } = startingStyle(design, catalog)
   const missingFonts = listNames(
@@ -98,6 +103,7 @@ function projectNeeds({
           `${missingFonts}, which a new ${label} project already has. If yours was made with another style, download the zip again and tick “Include ${missingFonts}”.`,
         ]
       : []),
+    `${iconLibraries[iconLibrary].label}, for the icons in the component files. A new ${label} project has it. If yours has other icons, the install command in ${APP_NAME} uses those.`,
   ])
 }
 

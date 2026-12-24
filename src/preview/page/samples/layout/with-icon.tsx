@@ -1,5 +1,5 @@
-import { PlusIcon } from "lucide-react"
 import type { ReactNode } from "react"
+import { AddSymbol } from "../../icons"
 
 /** The names that shadcn gives the places of an icon beside a text. */
 export const ICON_PLACES = ["inline-start", "inline-end"] as const
@@ -14,7 +14,7 @@ interface WithIconProps {
  * Those find the icon by its attribute, and make their padding smaller there.
  */
 export function WithIcon({ place, children }: WithIconProps): ReactNode {
-  const icon = <PlusIcon data-icon={place} />
+  const icon = <AddSymbol data-icon={place} />
   return place === "inline-start" ? (
     <>
       {icon}

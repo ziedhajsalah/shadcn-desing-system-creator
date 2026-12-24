@@ -5,17 +5,20 @@ import { applyRules, finishComponent } from "@/export/shadcn.server"
 /** What a component's file exports. */
 export type ComponentFile = Readonly<Record<string, unknown>>
 
+/** What a component is given in a project. */
+type Style = Pick<CatalogStyle, "rules" | "iconLibrary">
+
 /**
  * Test helper. Does with component files what an install does, and then runs
  * them. Gives what each one exports, by component id.
  */
 export async function installComponents(
   sources: ReadonlyMap<string, string>,
-  rules: CatalogStyle["rules"]
+  style: Style
 ): Promise<ReadonlyMap<string, ComponentFile>> {
   const files = new Map<string, Promise<ComponentFile>>()
   const load = (id: string): Promise<ComponentFile> => {
-    const file = files.get(id) ?? install(sources.get(id) ?? "", rules, load)
+    const file = files.get(id) ?? install(sources.get(id) ?? "", style, load)
     files.set(id, file)
     return file
   }
@@ -28,19 +31,33 @@ export async function installComponents(
 
 async function install(
   source: string,
-  rules: CatalogStyle["rules"],
+  { rules, iconLibrary }: Style,
   load: (id: string) => Promise<ComponentFile>
 ): Promise<ComponentFile> {
-  const { outputText, imports } = toJavaScript(
-    await finishComponent(await applyRules(source, rules))
+  const finished = await finishComponent(
+    await applyRules(source, rules),
+    iconLibrary
   )
+  return runFile(finished, load)
+}
+
+/**
+ * Runs the text of a file. `load` gives what a component exports that the file
+ * imports from its project.
+ */
+export async function runFile(
+  source: string,
+  load?: (id: string) => Promise<ComponentFile>
+): Promise<ComponentFile> {
+  const { outputText, imports } = toJavaScript(source)
   const modules = new Map(
     await Promise.all(
       imports.map(async (path) => {
         const component = /^@\/components\/ui\/([\w-]+)$/.exec(path)?.[1]
-        const module: unknown = component
-          ? await load(component)
-          : await import(/* @vite-ignore */ path)
+        const module: unknown =
+          component && load
+            ? await load(component)
+            : await import(/* @vite-ignore */ path)
         return [path, module] as const
       })
     )

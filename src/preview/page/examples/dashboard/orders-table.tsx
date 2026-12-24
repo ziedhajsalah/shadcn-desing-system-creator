@@ -1,8 +1,8 @@
-import { EllipsisIcon } from "lucide-react"
 import type { ComponentProps } from "react"
 import { Badge } from "@/catalog/components/badge"
 import { Button } from "@/catalog/components/button"
 import { Checkbox } from "@/catalog/components/checkbox"
+import { MoreSymbol } from "../../icons"
 import type { Order, OrderStatus } from "./orders"
 
 const STATUS_VARIANTS: Record<
@@ -80,7 +80,7 @@ export function OrdersTable({
                 size="icon-sm"
                 aria-label={`More about order ${order.number}`}
               >
-                <EllipsisIcon />
+                <MoreSymbol />
               </Button>
             </td>
           </tr>

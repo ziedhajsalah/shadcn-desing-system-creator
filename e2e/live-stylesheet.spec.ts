@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { Locator, Page } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
+import type { EditorMessage } from "@/preview/protocol"
 import { FIRST_LOAD, openEditor, openOtherClasses } from "./support/editor"
 import {
   countNewRules,
@@ -152,15 +153,14 @@ async function showCss(page: Page, css: string): Promise<void> {
       const shown = new Promise((resolve) => {
         window.addEventListener("message", resolve, { once: true })
       })
-      window.postMessage({
-        designPreviewFrom: "editor",
-        message: {
-          type: "components",
-          catalogVersion: version,
-          css: text,
-          rules: {},
-        },
-      })
+      const message: EditorMessage = {
+        type: "components",
+        catalogVersion: version,
+        iconLibrary: "lucide",
+        css: text,
+        rules: {},
+      }
+      window.postMessage({ designPreviewFrom: "editor", message })
       await shown
     },
     { text: css, version: currentCatalog.version }

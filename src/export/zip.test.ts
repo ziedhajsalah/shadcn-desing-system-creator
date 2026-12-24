@@ -11,7 +11,7 @@ import {
 } from "../../install-test/designs"
 import { madeWithControls } from "../../install-test/made-with-controls"
 import { catalogs, currentCatalog, getCatalog } from "@/catalog"
-import { COMPONENT_PACKAGES } from "@/catalog/component-packages"
+import { componentPackages } from "@/catalog/component-packages"
 import { createDesign } from "@/domain/create-design"
 import { DESIGN_FILE_NAME, readDesignFile } from "@/domain/design-file"
 import type { DesignSystem } from "@/domain/design-schema"
@@ -64,10 +64,19 @@ describe("the zip", () => {
     )
   })
 
-  it.each(catalogs)(
-    "only needs its own files, and the packages that people are told: $version",
-    async (catalog) => {
-      const design = createDesign(catalog, "nova", "Shop")
+  it.each(
+    catalogs.flatMap((catalog) =>
+      catalog.styles.map(({ id, iconLibrary }) => ({
+        catalog,
+        version: catalog.version,
+        id,
+        iconLibrary,
+      }))
+    )
+  )(
+    "only needs its own files, and the packages that people are told: $id in $version",
+    async ({ catalog, id, iconLibrary }) => {
+      const design = createDesign(catalog, id, "Shop")
       const files = await openZip(design, "changed")
       const imports = [...files]
         .filter(([path]) => path.endsWith(".tsx"))
@@ -82,10 +91,9 @@ describe("the zip", () => {
       expect(own.filter((path) => !files.has(`${path.slice(2)}.tsx`))).toEqual(
         []
       )
-      expect([...new Set(packages)].sort()).toEqual([
-        ...COMPONENT_PACKAGES,
-        "react",
-      ])
+      expect([...new Set(packages)].sort()).toEqual(
+        [...componentPackages(iconLibrary), "react"].sort()
+      )
     }
   )
 

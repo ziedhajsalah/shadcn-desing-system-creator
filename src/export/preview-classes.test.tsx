@@ -4,16 +4,21 @@ import { renderToStaticMarkup } from "react-dom/server"
 import { describe, expect, it, vi } from "vitest"
 import { catalogs, currentCatalog } from "@/catalog"
 import { CatalogComponents } from "@/catalog/components/catalog-components"
+import { iconSets } from "@/catalog/icons"
 import { getComponentSources } from "@/catalog/sources.server"
 import { createTestCatalog } from "@/catalog/test-version/create-test-catalog"
-import type { CatalogComponent, CatalogStyle } from "@/domain/catalog"
+import type {
+  CatalogComponent,
+  CatalogStyle,
+  IconLibraryId,
+} from "@/domain/catalog"
 import { installComponents } from "./test-install.server"
 import type { ComponentFile } from "./test-install.server"
 
 /*
- * The preview gives its components the classes of the rules while it runs. An
- * install writes them into the files. Every element has to get the same classes
- * either way. Then it also looks the same, with the CSS of the same Tailwind:
+ * The preview gives its components the classes of the rules and the icons while it
+ * runs. An install writes them into the files. The HTML has to be the same either
+ * way. Then it also looks the same, with the CSS of the same Tailwind:
  * `install-test` checks that in a real browser.
  */
 
@@ -74,12 +79,12 @@ const designs: ReadonlyArray<readonly [name: string, edit: Edit]> = [
 const versions = [...catalogs, createTestCatalog(currentCatalog)]
 
 const cases = versions.flatMap(({ version, components, styles }) =>
-  styles.flatMap(({ label, rules }) =>
+  styles.flatMap(({ label, rules, iconLibrary }) =>
     designs.map(([name, edit]) => ({
       name: `${label} with ${name}`,
       version,
       components,
-      rules: editRules(rules, edit),
+      style: { rules: editRules(rules, edit), iconLibrary },
     }))
   )
 )
@@ -89,19 +94,19 @@ const previews = import.meta.glob<ComponentFile>("../catalog/components/*.ts", {
 })
 
 describe.each(cases)("$name in $version", async (oneCase) => {
-  const { version, components, rules } = oneCase
+  const { version, components, style } = oneCase
   const installed = await installComponents(
     getComponentSources(version) ?? new Map(),
-    rules
+    style
   )
 
   it.each(components)(
-    "$label has the same classes in the preview as after an install",
+    "$label has the same HTML in the preview as after an install",
     (component) => {
       const inPreview = renderAll(
         previews[`../catalog/components/${component.id}.ts`],
         component,
-        { version, rules }
+        { version, ...style }
       )
       const afterInstall = renderAll(installed.get(component.id), component, {
         version,
@@ -130,11 +135,18 @@ function editRules(rules: Rules, edit: Edit): Rules {
 
 type Html = Readonly<Record<string, string>>
 
+interface Around {
+  readonly version: string
+  readonly rules: Rules
+  /** Only for the preview. An installed file has its icons. */
+  readonly iconLibrary?: IconLibraryId
+}
+
 /** The HTML of everything that a component's file exports, in every variant. */
 function renderAll(
   file: ComponentFile | undefined,
   component: CatalogComponent,
-  { version, rules }: { readonly version: string; readonly rules: Rules }
+  { version, rules, iconLibrary }: Around
 ): Html {
   const variants = listOptions(component, "variant")
   const sizes = listOptions(component, "size")
@@ -150,7 +162,11 @@ function renderAll(
       return examples.map((props) => [
         `${name} ${JSON.stringify(props)}`,
         renderToStaticMarkup(
-          <CatalogComponents version={version} rules={rules}>
+          <CatalogComponents
+            version={version}
+            rules={rules}
+            icons={iconLibrary && iconSets[iconLibrary]}
+          >
             <Component {...props} />
           </CatalogComponents>
         ),

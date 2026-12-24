@@ -1,4 +1,3 @@
-import { SunIcon } from "lucide-react"
 import {
   Select,
   SelectGroup,
@@ -10,6 +9,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/catalog/components/select"
+import { SunSymbol } from "../icons"
 import { HeldList } from "./layout/held-list"
 import { LabelledSample } from "./layout/labelled-sample"
 import { SampleSection } from "./layout/sample-section"
@@ -89,7 +89,7 @@ export function SelectSample() {
                 Item
               </SelectItem>
               <SelectItem value="icon" {...showState("default")}>
-                <SunIcon />
+                <SunSymbol />
                 With an icon
               </SelectItem>
               <SelectItem value="selected" {...showState("selected")}>
@@ -133,7 +133,7 @@ export function SelectSample() {
           <Select value="Value" modal={false} onOpenChange={stayAsItIs}>
             <SelectTrigger aria-label="Select" {...showState("default")}>
               <SelectValue>
-                <SunIcon />
+                <SunSymbol />
                 Value
               </SelectValue>
             </SelectTrigger>

@@ -1,6 +1,6 @@
-import { PlusIcon } from "lucide-react"
 import type { ComponentProps } from "react"
 import { Button } from "@/catalog/components/button"
+import { AddSymbol } from "../icons"
 import { SampleSection } from "./layout/sample-section"
 import { SampleTable } from "./layout/sample-table"
 import { showState } from "./layout/shown-state"
@@ -58,7 +58,7 @@ export function ButtonSample() {
         renderSample={(variant, size) =>
           isForIcons(size) ? (
             <Button variant={variant} size={size} aria-label="Add">
-              <PlusIcon />
+              <AddSymbol />
             </Button>
           ) : (
             <Button variant={variant} size={size}>

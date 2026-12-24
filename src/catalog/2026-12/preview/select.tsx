@@ -3,7 +3,8 @@
 import * as React from "react"
 import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "cn"
-import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
+
+import { IconPlaceholder } from "@/catalog/live-icons"
 import { withRules } from "@/catalog/live-rules"
 
 const Select = SelectPrimitive.Root
@@ -49,7 +50,14 @@ function SelectTrigger({
       {children}
       <SelectPrimitive.Icon
         render={
-          <ChevronDownIcon className={withRules("cn-select-trigger-icon pointer-events-none")} />
+          <IconPlaceholder
+            lucide="ChevronDownIcon"
+            tabler="IconSelector"
+            hugeicons="UnfoldMoreIcon"
+            phosphor="CaretDownIcon"
+            remixicon="RiArrowDownSLine"
+            className={withRules("cn-select-trigger-icon pointer-events-none")}
+          />
         }
       />
     </SelectPrimitive.Trigger>
@@ -131,7 +139,14 @@ function SelectItem({
       <SelectPrimitive.ItemIndicator
         render={<span className={withRules("cn-select-item-indicator")} />}
       >
-        <CheckIcon className={withRules("cn-select-item-indicator-icon pointer-events-none")} />
+        <IconPlaceholder
+          lucide="CheckIcon"
+          tabler="IconCheck"
+          hugeicons="Tick02Icon"
+          phosphor="CheckIcon"
+          remixicon="RiCheckLine"
+          className={withRules("cn-select-item-indicator-icon pointer-events-none")}
+        />
       </SelectPrimitive.ItemIndicator>
     </SelectPrimitive.Item>
   )
@@ -160,7 +175,12 @@ function SelectScrollUpButton({
       className={cn(withRules("cn-select-scroll-up-button top-0 w-full"), className)}
       {...props}
     >
-      <ChevronUpIcon
+      <IconPlaceholder
+        lucide="ChevronUpIcon"
+        tabler="IconChevronUp"
+        hugeicons="ArrowUp01Icon"
+        phosphor="CaretUpIcon"
+        remixicon="RiArrowUpSLine"
       />
     </SelectPrimitive.ScrollUpArrow>
   )
@@ -176,7 +196,12 @@ function SelectScrollDownButton({
       className={cn(withRules("cn-select-scroll-down-button bottom-0 w-full"), className)}
       {...props}
     >
-      <ChevronDownIcon
+      <IconPlaceholder
+        lucide="ChevronDownIcon"
+        tabler="IconChevronDown"
+        hugeicons="ArrowDown01Icon"
+        phosphor="CaretDownIcon"
+        remixicon="RiArrowDownSLine"
       />
     </SelectPrimitive.ScrollDownArrow>
   )

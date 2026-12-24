@@ -1,6 +1,6 @@
-import { DownloadIcon } from "lucide-react"
 import { Badge } from "@/catalog/components/badge"
 import { Button } from "@/catalog/components/button"
+import { DownloadSymbol } from "../../icons"
 import { HeadlineFigures } from "./headline-figures"
 import { NewOrderDialog } from "./new-order-dialog"
 import { OrdersCard } from "./orders-card"
@@ -29,7 +29,7 @@ export function DashboardPage() {
             <div className="flex flex-wrap items-center gap-2">
               <PeriodSelect />
               <Button variant="outline">
-                <DownloadIcon data-icon="inline-start" />
+                <DownloadSymbol data-icon="inline-start" />
                 Export
               </Button>
               <NewOrderDialog />

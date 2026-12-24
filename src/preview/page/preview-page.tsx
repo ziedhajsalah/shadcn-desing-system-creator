@@ -9,6 +9,7 @@ import {
 import type { ComponentType } from "react"
 import { flushSync } from "react-dom"
 import { CatalogComponents } from "@/catalog/components/catalog-components"
+import { iconSets } from "@/catalog/icons"
 import { connectToEditor } from "@/preview/protocol"
 import type { PreviewSelection, ShownComponents } from "@/preview/protocol"
 import type { PreviewViewId } from "@/preview/views"
@@ -114,6 +115,7 @@ export function PreviewPage() {
     <CatalogComponents
       version={components.catalogVersion}
       rules={components.rules}
+      icons={iconSets[components.iconLibrary]}
     >
       <Page componentId={componentId} />
     </CatalogComponents>

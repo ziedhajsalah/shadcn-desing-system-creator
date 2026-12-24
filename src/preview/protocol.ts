@@ -1,4 +1,9 @@
-import type { RuleId, StateId, ThemeTokens } from "@/domain/catalog"
+import type {
+  IconLibraryId,
+  RuleId,
+  StateId,
+  ThemeTokens,
+} from "@/domain/catalog"
 import type { ComponentCss } from "@/preview/preview-compiler"
 import type { PreviewViewId } from "@/preview/views"
 
@@ -18,6 +23,8 @@ export type EditorMessage =
 export interface ShownComponents extends ComponentCss {
   /** Which copy of shadcn's files the components are from. */
   readonly catalogVersion: string
+  /** Whose icons they have, and the example pages too. */
+  readonly iconLibrary: IconLibraryId
 }
 
 /** What is being edited. */
