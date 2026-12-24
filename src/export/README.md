@@ -1,5 +1,5 @@
 Turns a design document into finished files. Server code only: every module is named `*.server.ts` and is loaded with a dynamic `import()` inside a route handler. The build fails if browser code imports one.
-May depend on `domain`, `catalog` and the app's name in `lib`.
+May depend on `domain`, `catalog`, and the app's name and `listNames` in `lib`.
 
 - `compileLink` reads the design in a link and compiles it. Every output that the server makes from a link starts here.
 - `compileDesign` puts the classes of a design's rules into the component files. The result, a `CompiledDesignSystem`, has everything an output needs.
@@ -18,6 +18,13 @@ The CLI only installs a font from an item of its own, so the answer at `/r/$payl
 
 - **Next.js:** it adds the font to `app/layout.tsx` with `next/font/google`, which downloads it from Google during the build. It does nothing, without a warning, when there is no such file: with the Pages Router, a `layout.js`, or a layout in a folder such as `app/[locale]`. The export dialog says what to do then.
 - **Every other project:** it installs the font's npm package and imports that in the CSS file.
+
+An item for `--font-sans` also makes that the font of the text. Two things need more than that:
+
+- A project of the Lyra style shows its text in `--font-mono`. When a design changes its font for text or for code, or brings all fonts with `?fonts=all`, the answer has a rule for `html` that sets `font-sans`. It is outside every CSS layer, because a Next.js project has the class `font-mono` on `<html>`. The CSS to paste and the zip have the same rule.
+- Some fonts can be in the layout of a Next.js project already, and the CLI does not expect that. They get a variable of their own, such as `--font-geist-mono`. `variableOf` in `font-item.server.ts` says which, and why.
+
+`project-fonts.test.ts` works out for every style which fonts a project ends up with, and compares them with those of the preview.
 
 A second install changes the font variables, so the new fonts win. In the CSS file, the old `@import` and package stay.
 

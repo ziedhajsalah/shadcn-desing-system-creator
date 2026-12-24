@@ -1,6 +1,7 @@
 Installs a design into a real project with shadcn's CLI, the way a user does, and pastes the CSS and copies the zip of the export dialog into one. Run it with `npm run test:install`. It takes two to four minutes and needs the npm registry, but not shadcn's website.
 
 - `project` is the target: a small app as `shadcn init` makes it with the `base-nova` style, plus a page that uses every component. The tests work on a copy in the system's temporary folder. The copy also gets the examples of the preview page (`src/preview/page/samples`), which it shows at `/samples`. `baseColor` in its `components.json` is empty, because the CLI would otherwise download that colour from shadcn's website.
+- `new-projects` has the CSS file that `shadcn init` writes for each style, unchanged. `project.startWithCssOf("lyra")` makes the project start with one. Nova's is the one in `project`.
 - `test.ts` is Playwright's `test` with a `project` to install into. To compare another design, install it, build and open the result:
 
   ```ts
@@ -13,7 +14,7 @@ Installs a design into a real project with shadcn's CLI, the way a user does, an
 
 - `preview-matches-install.spec.ts` checks that the preview shows what gets installed. It compares the computed styles of the examples on both pages, in every state, in light and dark, for each design in `designs.ts` and for the one in `made-with-controls`. On a phone's width it compares them at rest. Each design is installed once, and all components in `compare/compared-components.ts` are compared on the same two pages. A failure names the component, the width, the element, the CSS property, the example and the state. `src/export/preview-classes.test.tsx` checks without a browser that every component gets the same classes.
 - `matches-shadcn.spec.ts` checks that an unedited design looks like shadcn's own components, with the same comparison, and that every theme variable has the same value. `shadcn-components.ts` installs those components: shadcn's sources from `src/catalog/<version>/upstream`, compiled by shadcn's own code. The theme is the one that `shadcn init` gave the project.
-- `fonts.spec.ts` checks that a design's fonts for headings, text and code really draw the text in the project, and that a second install replaces them. Next.js is not tested here: the CLI adds fonts to a Next.js project in another way (see `src/export/README.md`), so try that by hand when you update `shadcn`.
+- `fonts.spec.ts` checks that a design's fonts for headings, text and code really draw the text in the project, and that a second install replaces them. It also checks that a new font for code leaves the text of a Lyra project alone. Next.js is not tested here: the CLI adds fonts to a Next.js project in another way (see `src/export/README.md`), so try that by hand when you update `shadcn`.
 - `designs.ts` has the designs to compare, and `edits/` has their rules for each component except Button: other values in every state, rules that set the same property, and classes that meet the component's own.
 - `made-with-controls` changes every rule through the adapters that the controls use, with a file for each component.
 - `designs.spec.ts` checks that the designs, and those controls, change every rule of the compared components in every state.

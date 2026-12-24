@@ -32,6 +32,12 @@ export interface ThemeFonts {
   readonly variables: Readonly<Partial<Record<FontTokenId, string>>>
   /** The fonts that the variables name. The project has to import each. */
   readonly fonts: ReadonlyArray<CatalogFont>
+  /**
+   * Whether the output also has to make `font-sans` the font of the project's
+   * text. A new Lyra project has `font-mono` there, and one that was made with
+   * another style can be a Lyra project.
+   */
+  readonly setsTextFont: boolean
 }
 
 /** Throws if the design was made with another catalog. */
@@ -40,14 +46,17 @@ export function themeFonts(
   catalog: Catalog,
   selection: FontSelection
 ): ThemeFonts {
-  const start = startingStyle(design, catalog).tokens.shared
+  const { tokens: start, projectTextFont } = startingStyle(design, catalog)
   const { shared } = resolveDesign(design, catalog).tokens
+  const isChanged = (id: FontTokenId) => shared[id] !== start.shared[id]
+  // The text of a Lyra project has the font for code. When that one changes, a
+  // body font that stays needs a variable of its own.
+  const isNeeded = (id: FontTokenId) =>
+    isChanged(id) || (id === "font-sans" && isChanged(projectTextFont))
 
   const variables: Partial<Record<FontTokenId, string>> = {}
   for (const id of FONT_TOKEN_IDS) {
-    if (selection === "all" || shared[id] !== start[id]) {
-      variables[id] = shared[id]
-    }
+    if (selection === "all" || isNeeded(id)) variables[id] = shared[id]
   }
   // A heading that follows the body font names it here. In a Next.js project,
   // `var(--font-sans)` would still be the font that the project started with.
@@ -60,5 +69,11 @@ export function themeFonts(
     .map((value) => readFontChoice(value, catalog.fonts))
     .filter((choice) => choice.kind === "catalog")
     .map(({ font }) => font)
-  return { variables, fonts: [...new Set(fonts)] }
+  return {
+    variables,
+    fonts: [...new Set(fonts)],
+    setsTextFont:
+      body !== undefined &&
+      (selection === "all" || projectTextFont !== "font-sans"),
+  }
 }

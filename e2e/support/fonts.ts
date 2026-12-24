@@ -6,9 +6,10 @@ import type { DesignSystem } from "@/domain/design-schema"
 
 /** An unedited design with other fonts. */
 export function withFonts(
-  shared: Partial<Record<FontTokenId, string>>
+  shared: Partial<Record<FontTokenId, string>>,
+  styleId = "nova"
 ): DesignSystem {
-  const unedited = createDesign(currentCatalog, "nova", "Test")
+  const unedited = createDesign(currentCatalog, styleId, "Test")
   return { ...unedited, tokens: { shared, light: {}, dark: {} } }
 }
 

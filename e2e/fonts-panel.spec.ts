@@ -100,6 +100,33 @@ test("the lists have the fonts by type", async ({ page }) => {
   ])
 })
 
+// A project of this style shows its text in the font for code.
+test("Lyra starts with a font for code, which can change alone", async ({
+  page,
+}) => {
+  const { preview } = await openFonts(page, withFonts({}, "lyra"))
+  await page.getByRole("button", { name: "Dashboard" }).click()
+  const title = preview.getByRole("heading", { name: "Overview" })
+  const code = preview.getByRole("rowheader", { name: "1048" })
+  await expect(chosen(page, "Heading")).toHaveText("Same as body")
+  await expect(chosen(page, "Body")).toHaveText("JetBrains Mono")
+  await expect(chosen(page, "Code")).toHaveText("JetBrains Mono")
+
+  await selectFor(page, "Code").click()
+  await expect(page.getByRole("option")).toHaveText([
+    "JetBrains Mono",
+    "Geist Mono",
+  ])
+  await closeList(page)
+  await choose(page, "Code", "Geist Mono")
+
+  await expect(code).toHaveCSS("font-family", /^"Geist Mono Variable"/)
+  await expect(title).toHaveCSS("font-family", /^"JetBrains Mono Variable"/)
+  await expect(chosen(page, "Body")).toHaveText("JetBrains Mono")
+  await page.getByRole("button", { name: "Reset Code" }).click()
+  await expect(chosen(page, "Code")).toHaveText("JetBrains Mono")
+})
+
 test("the heading follows the body until it has its own font", async ({
   page,
 }) => {

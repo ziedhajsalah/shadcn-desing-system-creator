@@ -4,6 +4,7 @@ import { madeWithControls } from "../../../install-test/made-with-controls"
 import { currentCatalog } from "@/catalog"
 import { getComponentSources } from "@/catalog/sources.server"
 import { COLOR_TOKEN_IDS, SHARED_TOKEN_IDS } from "@/domain/catalog"
+import { createDesign } from "@/domain/create-design"
 import type { DesignSystem } from "@/domain/design-schema"
 import { resolveDesign } from "@/domain/resolve-design"
 import type { FontSelection } from "@/domain/theme-fonts"
@@ -121,6 +122,15 @@ describe("the guide has the steps for this design:", () => {
     expect(guide).not.toContain("fonts.css")
     expect(guide).not.toContain("@fontsource")
     expect(guide).toContain("Geist, which a new Nova project already has.")
+  })
+
+  it("all fonts that a new project of the style has", async () => {
+    const sera = createDesign(currentCatalog, "sera", "Test")
+
+    // The name of the option is the one in the export dialog.
+    expect(await guideOf(sera)).toContain(
+      "Playfair Display and Noto Sans, which a new Sera project already has. If yours was made with another style, download the zip again and tick “Include Playfair Display and Noto Sans”."
+    )
   })
 
   it("the starting font if it is in the zip", async () => {

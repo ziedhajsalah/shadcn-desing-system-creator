@@ -1,4 +1,5 @@
 import type { ThemeTokens } from "@/domain/catalog"
+import { TEXT_FONT_RULE } from "@/domain/theme-css"
 import type { Exporter } from "@/export/exporter.server"
 import { planFonts } from "@/export/font-item.server"
 import type { FontPlan } from "@/export/font-item.server"
@@ -30,6 +31,11 @@ export function createRegistryItemExporter(
           fontAddress(origin, catalog.version, use)
         ),
         cssVars: toCssVars(tokens, fonts),
+        ...(compiled.fonts.setsTextFont && {
+          css: {
+            [TEXT_FONT_RULE.selector]: { [TEXT_FONT_RULE.declaration]: {} },
+          },
+        }),
         files: components.map(({ id, source }) => ({
           path: `registry/ui/${id}.tsx`,
           type: "registry:ui",

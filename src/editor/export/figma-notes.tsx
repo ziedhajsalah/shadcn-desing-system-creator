@@ -1,7 +1,7 @@
 import type { ColorTokenId } from "@/domain/catalog"
 import type { FigmaTokenId } from "@/domain/figma-tokens"
 import { colorLabel } from "@/editor/theme/colors/color-groups"
-import { listNames } from "./list-names"
+import { listNames } from "@/lib/list-names"
 import { NoteList } from "./note-list"
 
 interface FigmaNotesProps {

@@ -6,7 +6,7 @@ import { startingStyle } from "@/domain/starting-style"
 import { themeFonts } from "@/domain/theme-fonts"
 import type { FontSelection } from "@/domain/theme-fonts"
 import { useDesignStore } from "@/editor/state/editor-context"
-import { listNames } from "./list-names"
+import { listNames } from "@/lib/list-names"
 
 interface StartingFontsOptionProps {
   readonly design: DesignSystem

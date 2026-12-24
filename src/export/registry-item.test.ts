@@ -15,7 +15,7 @@ const compiled: CompiledDesignSystem = {
   design,
   catalog: currentCatalog,
   tokens,
-  fonts: { variables: {}, fonts: [] },
+  fonts: { variables: {}, fonts: [], setsTextFont: false },
   components: [
     { id: "button", source: "// button" },
     { id: "card", source: "// card" },
@@ -74,6 +74,7 @@ describe("registryItemExporter", () => {
       fonts: {
         variables: { "font-heading": value, "font-sans": value },
         fonts: [lora!],
+        setsTextFont: false,
       },
     })
 
@@ -82,5 +83,16 @@ describe("registryItemExporter", () => {
     ])
     expect(cssVars?.theme).toMatchObject({ "font-heading": "var(--font-sans)" })
     expect(cssVars?.theme).not.toHaveProperty("font-sans")
+  })
+
+  it("sets the font of the project's text only when it has to", async () => {
+    const moved = await exporter.export({
+      ...compiled,
+      fonts: { ...compiled.fonts, setsTextFont: true },
+    })
+
+    expect(moved.css).toEqual({ html: { "@apply font-sans": {} } })
+    expect(registryItemSchema.parse(moved)).toEqual(moved)
+    expect(item).not.toHaveProperty("css")
   })
 })

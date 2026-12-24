@@ -34,10 +34,21 @@ export function themeCss(
   return { css: writeTheme(tokens, fonts), fonts: fonts.fonts }
 }
 
+/**
+ * Makes the body font the font of all text in a project. See `setsTextFont`.
+ *
+ * It is in no layer, because it has to win over two things: the project's own rule
+ * for `html`, and the class with a font that a Next.js layout gives `<html>`.
+ */
+export const TEXT_FONT_RULE = {
+  selector: "html",
+  declaration: "@apply font-sans",
+} as const
+
 /** The `css` of `themeCss`, for a design that is resolved already. */
 export function writeTheme(
   { shared, light, dark }: ThemeTokens,
-  { variables }: ThemeFonts
+  { variables, setsTextFont }: ThemeFonts
 ): string {
   const css = [
     // Never with the design's name in it: a name can hold the end of a comment.
@@ -55,6 +66,9 @@ export function writeTheme(
       "shadow-lg": shared["shadow-lg"],
       "shadow-xl": shared["shadow-xl"],
     }),
+    ...(setsTextFont
+      ? [`${TEXT_FONT_RULE.selector} {\n  ${TEXT_FONT_RULE.declaration};\n}`]
+      : []),
     "/* End of the theme */",
   ].join("\n\n")
   return `${css}\n`

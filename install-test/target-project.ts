@@ -17,6 +17,7 @@ import { preview } from "vite"
 
 const REPOSITORY = fileURLToPath(new URL("..", import.meta.url))
 const TEMPLATE = fileURLToPath(new URL("project", import.meta.url))
+const NEW_PROJECTS = fileURLToPath(new URL("new-projects", import.meta.url))
 const SAMPLES = join(REPOSITORY, "src/preview/page/samples")
 
 const run = promisify(execFile)
@@ -35,6 +36,8 @@ export interface TargetProject {
   runCopied: (command: string) => Promise<void>
   /** Makes the CSS file what it was in the new project. */
   resetCss: () => Promise<void>
+  /** Makes the CSS file what it is in a new project of this style. */
+  startWithCssOf: (styleId: string) => Promise<void>
   /**
    * Serves the built project. Returns its address. `/` uses every component, and
    * `/samples` shows the examples of the preview page.
@@ -77,6 +80,8 @@ export async function createTargetProject(): Promise<TargetProject> {
       await runInShell(command, { cwd: folder, env: personsEnvironment() })
     },
     resetCss: () => copyFile(join(TEMPLATE, "src/index.css"), cssFile),
+    startWithCssOf: (styleId) =>
+      copyFile(join(NEW_PROJECTS, `${styleId}.css`), cssFile),
     serve: async () => {
       const server = await preview({
         root: folder,

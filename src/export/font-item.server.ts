@@ -76,12 +76,20 @@ export function fontItem({ token, font }: FontUse): RegistryItem {
  * The variable that holds a font. Usually the design's own, because the CLI then
  * replaces the font that a Next.js layout loads for it.
  *
- * Not for the fonts that `create-next-app` puts into the layout: when a font is
- * already imported there, the CLI skips it for `--font-sans` and `--font-mono`,
- * and leaves the text without a font. So these keep the names they have there.
+ * Not for fonts that can be in the layout already, because the CLI does not expect
+ * them there:
+ * - The two that `create-next-app` uses. The CLI skips them for `--font-sans` and
+ *   `--font-mono`, and leaves the text without a font. So these keep the names they
+ *   have there.
+ * - A mono font for text, which every Lyra project has for code. The CLI would
+ *   declare it a second time by the same name, and the project no longer builds.
  */
 function variableOf({ token, font }: FontUse): string {
-  return NEXT_VARIABLES.get(font.google.importName) ?? token
+  const nextVariable = NEXT_VARIABLES.get(font.google.importName)
+  if (nextVariable) return nextVariable
+  return token === "font-sans" && font.type === "mono"
+    ? `font-${font.id}`
+    : token
 }
 
 const NEXT_VARIABLES: ReadonlyMap<string, string> = new Map([

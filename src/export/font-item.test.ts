@@ -63,6 +63,19 @@ describe("planFonts", () => {
     })
   })
 
+  // Every Lyra project has it for code. The CLI would declare it twice there.
+  it("gives a mono font for text a name of its own", () => {
+    const jetBrains = findFont("jetbrains-mono")
+
+    expect(plan({ "font-sans": jetBrains.value })).toEqual({
+      uses: [{ token: "font-sans", font: jetBrains }],
+      variables: {
+        "font-sans": "var(--font-jetbrains-mono)",
+        "font-heading": "var(--font-jetbrains-mono)",
+      },
+    })
+  })
+
   it("writes a font that is not in the catalog as it is", () => {
     const { uses, variables } = plan({}, "all")
 

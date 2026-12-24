@@ -238,6 +238,27 @@ test("the CSS can bring the starting font to a project without it", async ({
   )
 })
 
+test("the CSS can bring two starting fonts", async ({ page }) => {
+  await openEditor(page, withFonts({}, "sera"))
+  const dialog = await openExport(page, "CSS")
+  const option = dialog.getByRole("checkbox", {
+    name: "Include Playfair Display and Noto Sans",
+  })
+  await expect(option).toHaveAccessibleDescription(
+    /^A new Sera project already has these fonts\./
+  )
+
+  await option.click()
+
+  await expect(dialog.getByLabel("1. Install the fonts")).toHaveValue(
+    "npm install @fontsource-variable/playfair-display " +
+      "@fontsource-variable/noto-sans"
+  )
+  const css = dialog.getByLabel("Add the theme")
+  await expect(css).toHaveValue(/--font-heading: 'Playfair Display Variable'/)
+  await expect(css).toHaveValue(/--font-sans: 'Noto Sans Variable'/)
+})
+
 test("the CSS says that component changes are not included", async ({
   page,
 }) => {

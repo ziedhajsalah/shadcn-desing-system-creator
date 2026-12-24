@@ -9,6 +9,7 @@ import type { CompiledDesignSystem } from "@/export/exporter.server"
 import { inlineCode, list, plainText } from "@/export/guide/markdown.server"
 import { colorTable, sharedTable } from "@/export/guide/theme-tables.server"
 import { APP_NAME } from "@/lib/app-name"
+import { listNames } from "@/lib/list-names"
 
 /**
  * Writes the guide of the zip, in Markdown. Everything in it that comes from the
@@ -82,10 +83,11 @@ function projectNeeds({
   fonts: { fonts },
 }: CompiledDesignSystem): string {
   const { label } = startingStyle(design, catalog)
-  const missingFonts = themeFonts(design, catalog, "all")
-    .fonts.filter((font) => !fonts.includes(font))
-    .map((font) => font.label)
-    .join(", ")
+  const missingFonts = listNames(
+    themeFonts(design, catalog, "all")
+      .fonts.filter((font) => !fonts.includes(font))
+      .map((font) => font.label)
+  )
 
   return list([
     `shadcn/ui. If it is not set up yet, run \`npx shadcn@latest init\` first. Choose Base UI and ${label}.`,

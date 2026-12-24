@@ -5,6 +5,7 @@ import type { DesignSystem } from "@/domain/design-schema"
 import { SAME_AS_BODY } from "@/domain/font-choice"
 import { testCatalog } from "@/domain/test-catalog"
 import { themeFonts } from "@/domain/theme-fonts"
+import type { FontSelection } from "@/domain/theme-fonts"
 
 const LORA = "Lora, serif"
 
@@ -13,6 +14,7 @@ describe("themeFonts", () => {
     expect(themeFonts(withFonts({}), testCatalog, "changed")).toEqual({
       variables: {},
       fonts: [],
+      setsTextFont: false,
     })
   })
 
@@ -54,6 +56,7 @@ describe("themeFonts", () => {
     expect(themeFonts(design, catalog, "changed")).toEqual({
       variables: { "font-heading": SAME_AS_BODY },
       fonts: [],
+      setsTextFont: false,
     })
   })
 
@@ -83,12 +86,81 @@ describe("themeFonts", () => {
     expect(themeFonts(design, testCatalog, "changed")).toEqual({
       variables: { "font-mono": "Menlo" },
       fonts: [],
+      setsTextFont: false,
     })
+  })
+
+  // It can be one whose text has the font for code.
+  it("sets the font of the text in a project of another style", () => {
+    expect(themeFonts(withFonts({}), testCatalog, "all")).toHaveProperty(
+      "setsTextFont",
+      true
+    )
   })
 })
 
-function withFonts(shared: Partial<Record<FontTokenId, string>>): DesignSystem {
-  const unedited = createDesign(testCatalog, "nova", "Test")
+// The text of a Lyra project has `font-mono`. Here it has `font-sans`, as in the
+// other styles.
+describe("themeFonts, for a style with a mono font", () => {
+  const CODE = "Fira Code"
+  const fontsOf = (
+    shared: Partial<Record<FontTokenId, string>>,
+    selection: FontSelection = "changed"
+  ) => themeFonts(withFonts(shared, "lyra"), testCatalog, selection)
+
+  it("changes nothing when the design changes no font", () => {
+    expect(fontsOf({})).toEqual({
+      variables: {},
+      fonts: [],
+      setsTextFont: false,
+    })
+  })
+
+  it("leaves text and code alone when only the heading changes", () => {
+    expect(fontsOf({ "font-heading": LORA })).toMatchObject({
+      variables: { "font-heading": LORA },
+      setsTextFont: false,
+    })
+  })
+
+  it("moves the text to a new body font, and leaves the code alone", () => {
+    const { variables, fonts, setsTextFont } = fontsOf({ "font-sans": LORA })
+
+    expect(variables).toEqual({ "font-heading": LORA, "font-sans": LORA })
+    expect(idsOf(fonts)).toEqual(["lora"])
+    expect(setsTextFont).toBe(true)
+  })
+
+  it("keeps the font of text and headings when only the code changes", () => {
+    const { variables, fonts, setsTextFont } = fontsOf({ "font-mono": LORA })
+
+    expect(variables).toEqual({
+      "font-heading": CODE,
+      "font-sans": CODE,
+      "font-mono": LORA,
+    })
+    expect(idsOf(fonts)).toEqual(["fira-code", "lora"])
+    expect(setsTextFont).toBe(true)
+  })
+
+  it("has every font for a project that was made with another style", () => {
+    const { variables, fonts, setsTextFont } = fontsOf({}, "all")
+
+    expect(variables).toEqual({
+      "font-heading": CODE,
+      "font-sans": CODE,
+      "font-mono": CODE,
+    })
+    expect(idsOf(fonts)).toEqual(["fira-code"])
+    expect(setsTextFont).toBe(true)
+  })
+})
+
+function withFonts(
+  shared: Partial<Record<FontTokenId, string>>,
+  styleId = "nova"
+): DesignSystem {
+  const unedited = createDesign(testCatalog, styleId, "Test")
   return { ...unedited, tokens: { shared, light: {}, dark: {} } }
 }
 

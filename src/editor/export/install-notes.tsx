@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button"
 import { useDesignStore } from "@/editor/state/editor-context"
 import { isThisComputer } from "@/lib/is-this-computer"
-import { listNames } from "./list-names"
+import { listNames } from "@/lib/list-names"
 import { Lead, NoteList } from "./note-list"
 import { ProjectNeeds } from "./project-needs"
 

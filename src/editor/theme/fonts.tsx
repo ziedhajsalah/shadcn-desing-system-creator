@@ -1,7 +1,7 @@
 import { SAME_AS_BODY } from "@/domain/font-choice"
 import { useDesignStore } from "@/editor/state/editor-context"
 import { useSharedToken } from "@/editor/state/use-editable-value"
-import { groupByType } from "./font-options"
+import { groupByType, listCodeFonts } from "./font-options"
 import { FontSelect } from "./font-select"
 import type { ThemeSection } from "./theme-section"
 
@@ -15,9 +15,6 @@ export const fonts: ThemeSection = {
 function FontsPanel() {
   const { catalog } = useDesignStore()
   const allFonts = groupByType(catalog.fonts)
-  const codeFonts = groupByType(
-    catalog.fonts.filter(({ type }) => type === "mono")
-  )
   const code = useSharedToken("font-mono")
 
   return (
@@ -46,11 +43,7 @@ function FontsPanel() {
           </>
         }
         editable={code}
-        options={[
-          // The starting style has the system fonts that Tailwind lists.
-          { items: [{ value: code.startValue, label: "System default" }] },
-          ...codeFonts,
-        ]}
+        options={listCodeFonts(code.startValue, catalog.fonts)}
       />
     </>
   )

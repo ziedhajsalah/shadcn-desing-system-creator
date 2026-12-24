@@ -3,7 +3,7 @@ import { packDesign } from "@/domain/link/pack-design"
 import { useDesign } from "@/editor/state/editor-context"
 import type { OutputPanelProps } from "./export-output"
 import { LeftOutNotice } from "./left-out-notice"
-import { listNames } from "./list-names"
+import { listNames } from "@/lib/list-names"
 
 interface LeftOutChangesProps extends Pick<OutputPanelProps, "showOutput"> {
   /** Such as "Component changes are not included." */

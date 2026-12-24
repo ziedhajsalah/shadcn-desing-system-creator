@@ -58,6 +58,20 @@ describe("themeCss", () => {
     expect(fontImports(fonts)).toBe(`@import "@fontsource-variable/lora";\n`)
   })
 
+  it("sets the font of the text where a project has another one", () => {
+    const lyra = createDesign(testCatalog, "lyra", "Test")
+    const edited: DesignSystem = {
+      ...lyra,
+      tokens: { ...lyra.tokens, shared: { "font-sans": "Lora, serif" } },
+    }
+
+    // In no layer, where it wins over the project's own rule and over a class.
+    expect(themeCss(edited, testCatalog, "changed").css).toContain(
+      "}\n\nhtml {\n  @apply font-sans;\n}\n\n/* End of the theme */"
+    )
+    expect(themeCss(lyra, testCatalog, "changed").css).not.toContain("html")
+  })
+
   // A link can hold any name.
   it("does not have the name of the design in it", () => {
     const name = "*/ body { display: none } /*"
@@ -72,7 +86,8 @@ describe("fontImports", () => {
   it("has a line for each font", () => {
     expect(fontImports(testCatalog.fonts)).toBe(
       `@import "@fontsource-variable/geist";\n` +
-        `@import "@fontsource-variable/lora";\n`
+        `@import "@fontsource-variable/lora";\n` +
+        `@import "@fontsource-variable/fira-code";\n`
     )
   })
 

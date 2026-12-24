@@ -29,6 +29,18 @@ export function groupByType(
   })).filter(({ items }) => items.length > 0)
 }
 
+/** The fonts for code, for a style that starts with `startValue`. */
+export function listCodeFonts(
+  startValue: string,
+  fonts: ReadonlyArray<CatalogFont>
+): ReadonlyArray<FontOptionGroup> {
+  const groups = groupByType(fonts.filter(({ type }) => type === "mono"))
+  // Most styles start with the system fonts that Tailwind lists. Lyra has a font.
+  return hasOption(groups, startValue)
+    ? groups
+    : [{ items: [{ value: startValue, label: "System default" }] }, ...groups]
+}
+
 export function hasOption(
   groups: ReadonlyArray<FontOptionGroup>,
   value: string

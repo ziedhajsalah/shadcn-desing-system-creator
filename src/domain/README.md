@@ -6,7 +6,7 @@ May depend on small pure libraries only. No React and no other `src` folder (ESL
 - `resolveDesign` applies a design to its catalog and returns every variable and every rule. The preview and the export both start here.
 - `dropUnchanged` removes edits that equal the starting value. Call it after changing a design.
 - `color/readColor` turns text from people or links into a colour, and `color/formatColor` writes it back. A theme stores only what `formatColor` wrote.
-- `color/findLowContrast` lists the text of a theme that is hard to read. `color/contrast-pairs.ts` says which colours it compares. `color/findContrastWarnings` groups them by text colour, and tells the person's own from those of the starting style.
+- `color/findLowContrast` lists the text of a theme that is hard to read. `color/contrast-pairs.ts` says which colours it compares, and in which styles. `color/findContrastWarnings` groups them by text colour, and tells the person's own from those of the starting style.
 - `shadow/readShadow` turns the text of a `box-shadow` into layers, and refuses anything else, such as `var()` or `url()`. `shadow/formatForTheme` writes them back: with the text of the starting value if nothing differs, so that `dropUnchanged` sees it. A theme stores only what `formatForTheme` wrote.
 - `shadow/shadow-properties` reads and changes one property of a whole shadow, such as its blur, and keeps the proportions of its layers.
 - `findRulesUsing` lists the rules that have a Tailwind utility, such as `shadow-md`.
@@ -18,6 +18,7 @@ May depend on small pure libraries only. No React and no other `src` folder (ESL
 - `pixels` turns CSS lengths into pixels and back. `number-range` keeps a number in the range of a control.
 - `readFontChoice` says which of the catalog's fonts the value of a font variable is, or that a heading font follows the body font.
 - `themeCss` writes a design's theme as CSS to paste into a project, and `fontImports` the lines that load its fonts. It has every variable, but only the fonts that the design changes: the comments there and in `theme-fonts.ts` say why. It writes values as they are, and trusts `parseDesign` to have read them. `writeTheme` does the same for a design that is compiled already.
+- `themeFonts` says which font variables an output has to set. A project of the Lyra style shows its text in the font for code, so a design can also need a rule for the font of the text: `setsTextFont`.
 - `figmaTokens` writes the theme as two token files that Figma imports as variables, and says what it had to leave out. `design-token` has the format of one value. `color/findOutsideSrgb` lists the colours that Figma gets a little different.
 - `link/packDesign` and `link/unpackDesign` turn a design into the text of a link and back, in the browser and on the server. Unpacking ends with `parseDesign`. `link/checksum` finds links that were damaged on their way. It does not stop anyone who makes a link on purpose.
 - `findPart` finds the component and the part that a rule belongs to, and `nameOf` gives their name for people.
