@@ -94,6 +94,14 @@ export const FONT_TYPES = ["sans", "serif", "mono"] as const
 
 export type FontType = (typeof FONT_TYPES)[number]
 
+/**
+ * The icon libraries of the styles, by shadcn's names. It has more: the sync stops
+ * at a style with one that is not here.
+ */
+export const ICON_LIBRARY_IDS = ["lucide", "hugeicons", "phosphor"] as const
+
+export type IconLibraryId = (typeof ICON_LIBRARY_IDS)[number]
+
 /** Style and rule ids come from shadcn, so they are checked at run time. */
 export type StyleId = string
 export type RuleId = `cn-${string}`
@@ -108,6 +116,14 @@ export interface ThemeTokens {
 export interface CatalogStyle {
   readonly id: StyleId
   readonly label: string
+  /** Where a new project of the style has its icons from. */
+  readonly iconLibrary: IconLibraryId
+  /**
+   * The font variable that the text of a new project uses. In this app that is
+   * always `font-sans`, but shadcn takes `font-mono` for a style with a mono font:
+   * `html { @apply font-mono }`. See `themeFonts`.
+   */
+  readonly projectTextFont: FontTokenId
   readonly tokens: ThemeTokens
   /**
    * The class list of every editable rule: one for each part below, and no

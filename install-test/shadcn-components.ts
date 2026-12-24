@@ -5,6 +5,9 @@ import { readCommittedUpstream } from "../scripts/catalog/committed-release"
 import { loadUpstream } from "../scripts/catalog/upstream"
 import type { TargetProject } from "./target-project"
 
+/** The style of `project`. */
+const PROJECT_STYLE = "nova"
+
 /**
  * Installs shadcn's own components: the sources from its repository, with the
  * classes that its own compiler gives them. None of our code changes them, and the
@@ -13,8 +16,10 @@ import type { TargetProject } from "./target-project"
 export async function addShadcnComponents(
   project: TargetProject
 ): Promise<void> {
-  const { components, style } = await loadUpstream(readCommittedUpstream)
-  const styleMap = createStyleMap(style)
+  const { components, styles } = await loadUpstream(readCommittedUpstream, [
+    PROJECT_STYLE,
+  ])
+  const styleMap = createStyleMap(styles.get(PROJECT_STYLE) ?? "")
   const files = await Promise.all(
     [...components].map(async ([id, source]) => ({
       path: `registry/ui/${id}.tsx`,

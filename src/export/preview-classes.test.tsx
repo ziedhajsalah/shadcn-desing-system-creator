@@ -45,7 +45,6 @@ vi.mock("@base-ui/react/select", () => ({ Select: parts }))
 vi.mock("@base-ui/react/tabs", () => ({ Tabs: parts }))
 
 const { components, styles, version } = currentCatalog
-const start = styles[0]?.rules ?? {}
 
 /**
  * Each of these meets a class that a component has in its own source, or another
@@ -59,15 +58,31 @@ const CONFLICTS = [
   ...["font-mono", "font-heading", "[&_svg]:shrink", "px-4", "pl-1", "px-2"],
 ]
 
-const designs: ReadonlyArray<readonly [name: string, rules: Rules]> = [
-  ["the starting style", start],
-  ["conflicts at the end of each rule", edit((old) => [old, ...CONFLICTS])],
-  ["conflicts at the start of each rule", edit((old) => [...CONFLICTS, old])],
-  [
-    "another conflict in each rule",
-    edit((old, index) => [old, CONFLICTS[index % CONFLICTS.length] ?? ""]),
-  ],
-  ["rules without classes", edit(() => [])],
+type NamedRules = readonly [name: string, rules: Rules]
+
+const inEachStyle = styles.flatMap(
+  ({ label, rules }): ReadonlyArray<NamedRules> => [
+    [label, rules],
+    [
+      `${label} and conflicts at the end of each rule`,
+      edit(rules, (old) => [old, ...CONFLICTS]),
+    ],
+    [
+      `${label} and conflicts at the start of each rule`,
+      edit(rules, (old) => [...CONFLICTS, old]),
+    ],
+    [
+      `${label} and another conflict in each rule`,
+      edit(rules, (old, index) => [
+        old,
+        CONFLICTS[index % CONFLICTS.length] ?? "",
+      ]),
+    ],
+  ]
+)
+const designs: ReadonlyArray<NamedRules> = [
+  ...inEachStyle,
+  ["rules without classes", edit(styles[0]?.rules ?? {}, () => [])],
 ]
 
 const previews = import.meta.glob<ComponentFile>("../catalog/*/preview/*.tsx", {
@@ -102,6 +117,7 @@ describe.each(designs)("with %s", async (_, rules) => {
 })
 
 function edit(
+  start: Rules,
   change: (old: string, index: number) => ReadonlyArray<string>
 ): Rules {
   return Object.fromEntries(

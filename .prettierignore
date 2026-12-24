@@ -10,3 +10,4 @@ src/catalog/*/
 # Written by `shadcn init`
 install-test/project/src/index.css
 install-test/project/src/components/ui
+install-test/new-projects

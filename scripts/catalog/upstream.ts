@@ -6,44 +6,50 @@ export const REPOSITORY = "shadcn-ui/ui"
 
 const PATHS = {
   license: "LICENSE.md",
-  style: "apps/v4/registry/styles/style-nova.css",
   presets: "packages/shadcn/src/preset/defaults.ts",
   themes: "apps/v4/registry/themes.ts",
   fonts: "apps/v4/lib/font-definitions.ts",
 }
 const COMPONENTS_PATH = "apps/v4/registry/bases/base/ui"
+const STYLES_PATH = "apps/v4/registry/styles"
 
 /** The text of every file we take from shadcn. */
 export type Upstream = Readonly<Record<keyof typeof PATHS, string>> & {
   readonly components: ReadonlyMap<string, string>
+  /** The CSS file of each style, by its id. */
+  readonly styles: ReadonlyMap<string, string>
 }
 
 /** Reads one file, given its path in shadcn's repository. */
 export type ReadUpstreamFile = (path: string) => Promise<string>
 
-export async function loadUpstream(read: ReadUpstreamFile): Promise<Upstream> {
-  const [license, style, presets, themes, fonts, components] =
+export async function loadUpstream(
+  read: ReadUpstreamFile,
+  styleIds: ReadonlyArray<string>
+): Promise<Upstream> {
+  const readAll = async (
+    ids: ReadonlyArray<string>,
+    toPath: (id: string) => string
+  ) =>
+    new Map(
+      await Promise.all(
+        ids.map(async (id) => [id, await read(toPath(id))] as const)
+      )
+    )
+  const [license, presets, themes, fonts, components, styles] =
     await Promise.all([
       read(PATHS.license),
-      read(PATHS.style),
       read(PATHS.presets),
       read(PATHS.themes),
       read(PATHS.fonts),
-      Promise.all(
-        COMPONENT_IDS.map(
-          async (id) =>
-            [id, await read(`${COMPONENTS_PATH}/${id}.tsx`)] as const
-        )
-      ),
+      readAll(COMPONENT_IDS, (id) => `${COMPONENTS_PATH}/${id}.tsx`),
+      readAll(styleIds, (id) => `${STYLES_PATH}/${styleFileName(id)}`),
     ])
-  return {
-    license,
-    style,
-    presets,
-    themes,
-    fonts,
-    components: new Map(components),
-  }
+  return { license, presets, themes, fonts, components, styles }
+}
+
+export function styleFileName(styleId: string): string {
+  return `style-${styleId}.css`
 }
 
 export function readFromGitHub(commit: string): ReadUpstreamFile {

@@ -13,12 +13,17 @@ import { parseStyleRules } from "./style-css"
 import { applyEdits, findClassSlots } from "./typescript-source"
 import { loadUpstream, readTailwindTheme } from "./upstream"
 
-const upstream = await loadUpstream(readCommittedUpstream)
-const originalRules = createStyleMap(upstream.style)
-const ourRules = catalog.styles[0]?.rules ?? {}
+const upstream = await loadUpstream(readCommittedUpstream, RELEASE.styles)
+const styles = catalog.styles.map(({ id, label, rules }) => ({
+  id,
+  label,
+  css: upstream.styles.get(id) ?? "",
+  ourRules: rules,
+  originalRules: createStyleMap(upstream.styles.get(id) ?? ""),
+}))
 const everyClass = new Set(
   [
-    ...Object.values(ourRules),
+    ...styles.flatMap(({ ourRules }) => Object.values(ourRules)),
     ...[...upstream.components.values()].flatMap(listElements),
   ].flatMap(splitClasses)
 )
@@ -45,11 +50,47 @@ describe("the committed release", () => {
     }
   })
 
-  it("reads the same rules as shadcn's own reader", () => {
-    const withClasses = [...parseStyleRules(upstream.style, "nova")].filter(
-      ([, classes]) => classes !== ""
-    )
-    expect(Object.fromEntries(withClasses)).toEqual(originalRules)
+  it("has shadcn's eight styles, in the order that people see", () => {
+    expect(styles.map(({ label }) => label)).toEqual([
+      ...["Nova", "Vega", "Maia", "Lyra", "Mira", "Luma", "Sera", "Rhea"],
+    ])
+  })
+
+  it.each(styles)(
+    "reads the same rules as shadcn's own reader, for $label",
+    ({ id, css, originalRules }) => {
+      const withClasses = [...parseStyleRules(css, id)].filter(
+        ([, classes]) => classes !== ""
+      )
+      expect(Object.fromEntries(withClasses)).toEqual(originalRules)
+    }
+  )
+})
+
+describe("buildRelease", () => {
+  it.each([
+    [
+      "without a rule that the others have",
+      [".cn-card-title {", ".cn-card-heading {"],
+      "cn-card-title",
+    ],
+    [
+      "with a rule that the others do not have",
+      [".cn-card-title {", ".cn-card-action { @apply p-4; } .cn-card-title {"],
+      "only some styles have cn-card-action",
+    ],
+  ] as const)("refuses a style %s", async (_, [old, text], message) => {
+    const css = upstream.styles.get("vega") ?? ""
+    const changed = css.replace(old, text)
+    expect(changed).not.toBe(css)
+    const withChange = {
+      ...upstream,
+      styles: new Map([...upstream.styles, ["vega", changed]]),
+    }
+
+    await expect(
+      buildRelease(RELEASE, withChange, await readTailwindTheme())
+    ).rejects.toThrow(message)
   })
 })
 
@@ -67,18 +108,21 @@ describe("the committed release", () => {
  * one at a time, covers all combinations.
  */
 describe.each(COMPONENT_IDS)("%s without edits", (id) => {
-  it("ends up with the same classes as shadcn's", async () => {
-    const original = listElements(
-      await transform(upstream.components.get(id) ?? "", originalRules)
-    )
-    const ours = listElements(await transform(await readSource(id), ourRules))
+  it.each(styles)(
+    "ends up with the same classes as shadcn's, in $label",
+    async ({ originalRules, ourRules }) => {
+      const original = listElements(
+        await transform(upstream.components.get(id) ?? "", originalRules)
+      )
+      const ours = listElements(await transform(await readSource(id), ourRules))
 
-    expect(original.length).toBeGreaterThan(0)
-    for (const added of ["", ...everyClass]) {
-      const merge = (classes: string) => mergedClasses(`${classes} ${added}`)
-      expect(ours.map(merge), added).toEqual(original.map(merge))
+      expect(original.length).toBeGreaterThan(0)
+      for (const added of ["", ...everyClass]) {
+        const merge = (classes: string) => mergedClasses(`${classes} ${added}`)
+        expect(ours.map(merge), added).toEqual(original.map(merge))
+      }
     }
-  })
+  )
 
   it("differs from shadcn's source in its class strings only", async () => {
     expect(withoutClasses(await readSource(id))).toBe(
@@ -94,27 +138,30 @@ describe.each(COMPONENT_IDS)("%s without edits", (id) => {
   })
 })
 
-describe("editing the tab bar's background", () => {
-  const edit = { "cn-tabs-list-variant-default": "bg-primary/10" }
+describe.each(styles)(
+  "editing the tab bar's background in $label",
+  ({ originalRules, ourRules }) => {
+    const edit = { "cn-tabs-list-variant-default": "bg-primary/10" }
 
-  it("shows up in the result", async () => {
-    const result = await transform(await readSource("tabs"), {
-      ...ourRules,
-      ...edit,
+    it("shows up in the result", async () => {
+      const result = await transform(await readSource("tabs"), {
+        ...ourRules,
+        ...edit,
+      })
+      expect(result).toContain(`default: "bg-primary/10"`)
+      expect(result).not.toContain("bg-muted")
     })
-    expect(result).toContain(`default: "bg-primary/10"`)
-    expect(result).not.toContain("bg-muted")
-  })
 
-  it("was silently cancelled by shadcn's own source", async () => {
-    const result = await transform(upstream.components.get("tabs") ?? "", {
-      ...originalRules,
-      ...edit,
+    it("was silently cancelled by shadcn's own source", async () => {
+      const result = await transform(upstream.components.get("tabs") ?? "", {
+        ...originalRules,
+        ...edit,
+      })
+      expect(result).toContain(`default: "bg-muted"`)
+      expect(result).not.toContain("bg-primary/10")
     })
-    expect(result).toContain(`default: "bg-muted"`)
-    expect(result).not.toContain("bg-primary/10")
-  })
-})
+  }
+)
 
 function readSource(id: string) {
   return readCommitted(`sources/${id}.tsx`)

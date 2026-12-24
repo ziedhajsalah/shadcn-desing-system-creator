@@ -5,11 +5,11 @@ import {
 } from "../../scripts/catalog/typescript-source"
 import { currentCatalog } from "@/catalog"
 import { getComponentSources } from "@/catalog/sources.server"
+import type { CatalogStyle } from "@/domain/catalog"
 import { findClassProblem } from "@/domain/classes/find-class-problem"
 import { applyRules, finishComponent } from "@/export/shadcn.server"
 
 const sources = getComponentSources(currentCatalog.version) ?? new Map()
-const start = currentCatalog.styles[0]?.rules ?? {}
 
 /** Safe classes, with every sign that means something in code. */
 const UNUSUAL = [
@@ -36,9 +36,14 @@ const WITH_NAMES = [
   "[--x:/cn-font-heading*]",
 ]
 
-describe.each([...sources])("the finished file of %s", async (id, source) => {
+const files = currentCatalog.styles.flatMap(({ label, rules }) =>
+  [...sources].map(([id, source]) => ({ label, rules, id, source }))
+)
+
+describe.each(files)("the finished file of $id in $label", async (from) => {
+  const { id, source, rules: start } = from
   const finish = async (classes: ReadonlyArray<string>) =>
-    finishComponent(await applyRules(source, addToEach(classes)))
+    finishComponent(await applyRules(source, addToEach(start, classes)))
   const unedited = await finish([])
 
   it("has nothing left for the CLI to fill in", () => {
@@ -66,7 +71,10 @@ describe.each([...sources])("the finished file of %s", async (id, source) => {
   })
 })
 
-function addToEach(classes: ReadonlyArray<string>) {
+function addToEach(
+  start: CatalogStyle["rules"],
+  classes: ReadonlyArray<string>
+) {
   return Object.fromEntries(
     Object.entries(start).map(([ruleId, old]) => [
       ruleId,

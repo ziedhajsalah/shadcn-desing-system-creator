@@ -1,18 +1,33 @@
 import postcss from "postcss"
-import { COLOR_TOKEN_IDS, SHARED_TOKEN_IDS } from "../../src/domain/catalog.ts"
-import type { SharedTokenId, ThemeTokens } from "../../src/domain/catalog.ts"
+import {
+  COLOR_TOKEN_IDS,
+  ICON_LIBRARY_IDS,
+  SHARED_TOKEN_IDS,
+} from "../../src/domain/catalog.ts"
+import type {
+  CatalogFont,
+  CatalogStyle,
+  FontTokenId,
+  FontType,
+  SharedTokenId,
+} from "../../src/domain/catalog.ts"
 import { SAME_AS_BODY } from "../../src/domain/font-choice.ts"
 import { readFonts } from "./fonts.ts"
 import { readConstant } from "./typescript-source.ts"
 
 interface Preset {
   readonly title: string
+  readonly style: string
   readonly baseColor: string
   readonly theme: string
   readonly chartColor: string
+  readonly iconLibrary: string
   readonly font: string
   readonly fontHeading: string
+  readonly menuAccent: string
+  readonly menuColor: string
   readonly radius: string
+  readonly rtl: boolean
 }
 
 interface Theme {
@@ -32,7 +47,7 @@ export interface ThemeSources {
 export function readStyleTheme(
   styleId: string,
   sources: ThemeSources
-): { label: string; tokens: ThemeTokens } {
+): Omit<CatalogStyle, "id" | "rules"> {
   const presets = readConstant(
     "defaults.ts",
     sources.presets,
@@ -46,37 +61,82 @@ export function readStyleTheme(
 
   const preset = presets[styleId]
   if (!preset) throw new Error(`defaults.ts: no preset called ${styleId}`)
-  // Each of these can change the theme in a way that is not handled here.
-  if (
-    preset.baseColor !== preset.theme ||
-    preset.chartColor !== preset.theme ||
-    preset.fontHeading !== "inherit" ||
-    preset.radius !== "default"
-  ) {
-    throw new Error(`defaults.ts: ${styleId} mixes themes, fonts or radii`)
+  refuseUnknownSettings(styleId, preset)
+  const iconLibrary = ICON_LIBRARY_IDS.find((id) => id === preset.iconLibrary)
+  if (!iconLibrary) {
+    throw new Error(
+      `defaults.ts: ${styleId} has the unknown icon library ${preset.iconLibrary}`
+    )
   }
 
   const theme = findByName(themes, preset.theme, "themes.ts")
-  const font = readFonts(sources.fonts).find(({ id }) => id === preset.font)
-  if (font?.type !== "sans") {
-    throw new Error(`font-definitions.ts: no sans font called ${preset.font}`)
-  }
   const { radius, ...light } = theme.cssVars.light
+  const fonts = readFonts(sources.fonts)
+  const body = findFont(fonts, preset.font)
+  const projectTextFont = TEXT_FONTS[body.type]
+  if (!projectTextFont) {
+    throw new Error(`defaults.ts: ${styleId} has a ${body.type} font for text`)
+  }
 
   return {
     label: preset.title,
+    iconLibrary,
+    projectTextFont,
     tokens: {
       shared: pick(SHARED_TOKEN_IDS, {
         ...readTailwindDefaults(sources.tailwindTheme),
         radius,
-        // What the CLI writes for a heading font set to "inherit".
-        "font-heading": SAME_AS_BODY,
-        "font-sans": font.value,
+        // The CLI sets only this one. If it is not font-sans, that is still the
+        // body font in this app.
+        [projectTextFont]: body.value,
+        "font-sans": body.value,
+        "font-heading":
+          preset.fontHeading === "inherit"
+            ? SAME_AS_BODY
+            : findFont(fonts, preset.fontHeading).value,
       }),
       light: pick(COLOR_TOKEN_IDS, light),
       dark: pick(COLOR_TOKEN_IDS, theme.cssVars.dark),
     },
   }
+}
+
+/**
+ * The variable that shadcn's CLI sets to a font for text. It has "font-serif" for a
+ * serif font, which this app does not know.
+ */
+const TEXT_FONTS: Readonly<Record<FontType, FontTokenId | null>> = {
+  sans: "font-sans",
+  serif: null,
+  mono: "font-mono",
+}
+
+/** Each of these can change the theme in a way that is not handled here. */
+function refuseUnknownSettings(styleId: string, preset: Preset): void {
+  const expected: Partial<Preset> = {
+    style: styleId,
+    baseColor: preset.theme,
+    chartColor: preset.theme,
+    menuAccent: "subtle",
+    menuColor: "default",
+    radius: "default",
+    rtl: false,
+  }
+  const odd = Object.entries(expected)
+    .map(([name, value]) => [name, value, preset[name as keyof Preset]])
+    .filter(([, value, actual]) => value !== actual)
+    .map(([name, , actual]) => `${name}: ${actual}`)
+  if (odd.length > 0) {
+    throw new Error(
+      `defaults.ts: ${styleId} has settings that are not handled: ${odd.join(", ")}`
+    )
+  }
+}
+
+function findFont(fonts: ReadonlyArray<CatalogFont>, id: string): CatalogFont {
+  const font = fonts.find((candidate) => candidate.id === id)
+  if (!font) throw new Error(`font-definitions.ts: no font called ${id}`)
+  return font
 }
 
 /** The shared values that shadcn does not set itself. */

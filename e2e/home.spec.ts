@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test"
 import type { Page } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
+import { createDesign } from "@/domain/create-design"
 import { PREVIEW_VIEWS } from "@/preview/views"
 import type { PreviewViewId } from "@/preview/views"
 import { FIRST_LOAD, openEditor } from "./support/editor"
@@ -294,60 +295,78 @@ const PICTURE_PARTS = {
   "sign-in": [".cn-badge-variant-secondary"],
 } as const satisfies Record<PreviewViewId, ReadonlyArray<string>>
 
-test("the picture of a style looks like the preview", async ({ page }) => {
-  // Wide enough for the preview to have the same breakpoints.
-  await page.setViewportSize({ width: 1600, height: 900 })
-  await openHome(page)
-  const picture = page.locator("[inert]")
-  const readPicture = async (scheme: "light" | "dark") => {
-    const half = picture.locator(
-      scheme === "dark" ? "> .dark" : "> :not(.dark)"
-    )
-    const looks: Record<string, unknown> = {}
-    for (const part of Object.values(PICTURE_PARTS).flat()) {
-      looks[part] = await half.locator(part).evaluate(readLook)
-    }
-    return looks
-  }
-  const inPicture = [await readPicture("light"), await readPicture("dark")]
-
-  const { preview, setColorScheme } = await openEditor(page)
-  const readPreview = async (scheme: "light" | "dark") => {
-    await setColorScheme(scheme)
-    const looks: Record<string, unknown> = {}
-    for (const { id, label } of PREVIEW_VIEWS) {
-      await page.getByRole("button", { name: label, exact: true }).click()
-      await expectView(preview, id)
-      for (const part of PICTURE_PARTS[id]) {
-        const element = preview.locator(part).filter({ visible: true }).first()
-        looks[part] = await element.evaluate(readLook)
+for (const { id: styleId, label } of currentCatalog.styles) {
+  test(`the picture of ${label} looks like the preview`, async ({ page }) => {
+    // Wide enough for the preview to have the same breakpoints.
+    await page.setViewportSize({ width: 1600, height: 900 })
+    await openHome(page)
+    const picture = page
+      .getByRole("listitem")
+      .filter({ has: page.getByRole("link", { name: `Start with ${label}` }) })
+      .locator("[inert]")
+    const readPicture = async (scheme: "light" | "dark") => {
+      const half = picture.locator(
+        scheme === "dark" ? "> .dark" : "> :not(.dark)"
+      )
+      const looks: Record<string, unknown> = {}
+      for (const part of Object.values(PICTURE_PARTS).flat()) {
+        looks[part] = await half.locator(part).evaluate(readLook)
       }
+      return looks
     }
-    return looks
-  }
+    const inPicture = [await readPicture("light"), await readPicture("dark")]
 
-  expect(inPicture).toEqual([
-    await readPreview("light"),
-    await readPreview("dark"),
-  ])
-})
+    const { preview, setColorScheme } = await openEditor(
+      page,
+      createDesign(currentCatalog, styleId, "Test")
+    )
+    const readPreview = async (scheme: "light" | "dark") => {
+      await setColorScheme(scheme)
+      const looks: Record<string, unknown> = {}
+      for (const { id, label: view } of PREVIEW_VIEWS) {
+        await page.getByRole("button", { name: view, exact: true }).click()
+        await expectView(preview, id)
+        for (const part of PICTURE_PARTS[id]) {
+          const element = preview
+            .locator(part)
+            .filter({ visible: true })
+            .first()
+          looks[part] = await element.evaluate(readLook)
+        }
+      }
+      return looks
+    }
+
+    expect(inPicture).toEqual([
+      await readPreview("light"),
+      await readPreview("dark"),
+    ])
+  })
+}
 
 /** What a style decides, and not the text or the room that there is. */
 function readLook(element: Element): Record<string, string> {
   const style = getComputedStyle(element)
   const isCard = element.matches("[class*=cn-card]")
+  // In some styles it has a text size without a line height.
+  const isBadge = element.matches(".cn-badge")
   return Object.fromEntries(
     [
-      // A card is as high as what is in it.
-      ...(isCard ? [] : ["height"]),
+      // A card is as high as what is in it, and a badge as the lines around it.
+      ...(isCard || isBadge ? [] : ["height"]),
+      ...(isBadge ? [] : ["line-height"]),
       "background-color",
       "border",
       "border-radius",
       "box-shadow",
       "color",
-      "font",
+      "font-family",
+      "font-size",
+      "font-weight",
       "gap",
+      "letter-spacing",
       "padding",
+      "text-transform",
     ].map((property) => [property, style.getPropertyValue(property)])
   )
 }
@@ -355,13 +374,16 @@ function readLook(element: Element): Record<string, string> {
 test("the keyboard only gets to the links and the button", async ({ page }) => {
   await storeDesigns(page, { acme, bolt })
   await openHome(page)
-  const { designs, start } = contentsOf(page)
+  const { designs } = contentsOf(page)
+  const starts = currentCatalog.styles.map(({ label }) =>
+    page.getByRole("link", { name: `Start with ${label}` })
+  )
 
   for (const control of [
     designs.getByRole("link", { name: "Acme" }),
     designs.getByRole("link", { name: "Bolt" }),
     openFileButton(page),
-    start,
+    ...starts,
   ]) {
     await page.keyboard.press("Tab")
     await expect(control).toBeFocused()

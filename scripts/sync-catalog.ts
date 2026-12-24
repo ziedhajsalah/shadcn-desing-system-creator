@@ -14,7 +14,7 @@ import { replaceFolder } from "./catalog/write-folder.ts"
 
 const { files, moved } = await buildRelease(
   RELEASE,
-  await loadUpstream(readFromGitHub(RELEASE.commit)),
+  await loadUpstream(readFromGitHub(RELEASE.commit), RELEASE.styles),
   await readTailwindTheme()
 )
 const folder = `src/catalog/${RELEASE.version}`

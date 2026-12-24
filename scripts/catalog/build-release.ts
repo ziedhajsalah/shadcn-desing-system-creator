@@ -1,19 +1,19 @@
 import type {
   Catalog,
   CatalogComponent,
+  CatalogStyle,
   RuleId,
 } from "../../src/domain/catalog.ts"
 import { describeComponent } from "./components.ts"
 import { readFonts } from "./fonts.ts"
 import { liftLooks } from "./lift-looks.ts"
+import type { LiftedComponent } from "./lift-looks.ts"
 import { toPreviewSource } from "./preview-source.ts"
 import type { Release } from "./release.ts"
 import { parseStyleRules } from "./style-css.ts"
 import { readStyleTheme } from "./theme-tokens.ts"
-import { REPOSITORY } from "./upstream.ts"
+import { REPOSITORY, styleFileName } from "./upstream.ts"
 import type { Upstream } from "./upstream.ts"
-
-const STYLE_ID = "nova"
 
 export interface BuiltRelease {
   /** The text of each file, by its path inside the version's folder. */
@@ -27,43 +27,82 @@ export async function buildRelease(
   upstream: Upstream,
   tailwindTheme: string
 ): Promise<BuiltRelease> {
-  const styleRules = parseStyleRules(upstream.style, STYLE_ID)
-  const rules: Record<RuleId, string> = {}
-  const components: Array<CatalogComponent> = []
-  const moved = new Map<string, ReadonlyArray<string>>()
   const files = new Map([
     ["LICENSE.md", upstream.license],
     ["source.json", toJson({ repository: REPOSITORY, commit: release.commit })],
-    [`upstream/style-${STYLE_ID}.css`, upstream.style],
     ["upstream/defaults.ts", upstream.presets],
     ["upstream/themes.ts", upstream.themes],
     ["upstream/font-definitions.ts", upstream.fonts],
   ])
+  const styles = [...upstream.styles].map(([id, css]) => {
+    files.set(`upstream/${styleFileName(id)}`, css)
+    const rules = parseStyleRules(css, id)
+    return { id, lifted: liftComponents(upstream.components, rules) }
+  })
 
-  for (const [id, original] of upstream.components) {
-    const lifted = liftLooks(`${id}.tsx`, original, styleRules)
-    Object.assign(rules, Object.fromEntries(lifted.rules))
-    components.push(describeComponent(id, lifted.rules.keys()))
-    moved.set(id, lifted.moved)
-    files.set(`upstream/${id}.tsx`, original)
-    files.set(`sources/${id}.tsx`, lifted.source)
-    files.set(`preview/${id}.tsx`, await toPreviewSource(id, lifted.source))
+  // A style has its looks in its rules only. So the sources that are left are the
+  // same for each, and the first one's will do.
+  const [first] = styles
+  if (!first) throw new Error("The release has no styles")
+  const components: Array<CatalogComponent> = []
+  const moved = new Map<string, ReadonlyArray<string>>()
+  for (const [id, { source, rules, moved: classes }] of first.lifted) {
+    components.push(describeComponent(id, rules.keys()))
+    moved.set(id, classes)
+    files.set(`upstream/${id}.tsx`, upstream.components.get(id) ?? "")
+    files.set(`sources/${id}.tsx`, source)
+    files.set(`preview/${id}.tsx`, await toPreviewSource(id, source))
   }
 
-  const { label, tokens } = readStyleTheme(STYLE_ID, {
-    ...upstream,
-    tailwindTheme,
-  })
   files.set(
     "catalog.ts",
     toCatalogModule({
       version: release.version,
-      styles: [{ id: STYLE_ID, label, tokens, rules }],
+      styles: styles.map(({ id, lifted }) => ({
+        id,
+        ...readStyleTheme(id, { ...upstream, tailwindTheme }),
+        rules: collectRules(id, lifted, components),
+      })),
       components,
       fonts: readFonts(upstream.fonts),
     })
   )
   return { files, moved }
+}
+
+function liftComponents(
+  components: Upstream["components"],
+  styleRules: ReadonlyMap<RuleId, string>
+): ReadonlyMap<string, LiftedComponent> {
+  return new Map(
+    Array.from(components, ([id, source]) => [
+      id,
+      liftLooks(`${id}.tsx`, source, styleRules),
+    ])
+  )
+}
+
+/** The rules of all components. Every style has to have the same ones. */
+function collectRules(
+  styleId: string,
+  lifted: ReadonlyMap<string, LiftedComponent>,
+  components: ReadonlyArray<CatalogComponent>
+): CatalogStyle["rules"] {
+  const rules = [...lifted.values()].flatMap((component) => [
+    ...component.rules,
+  ])
+  const found = rules.map(([id]) => id)
+  const expected = components.flatMap(({ parts }) =>
+    parts.map(({ ruleId }) => ruleId)
+  )
+  const odd = [
+    ...found.filter((id) => !expected.includes(id)),
+    ...expected.filter((id) => !found.includes(id)),
+  ]
+  if (odd.length > 0) {
+    throw new Error(`${styleId}: only some styles have ${odd.join(", ")}`)
+  }
+  return Object.fromEntries(rules)
 }
 
 /** A TypeScript file, not JSON, so the compiler checks it against the type. */

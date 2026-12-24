@@ -11,6 +11,8 @@ function everyColor(value: string): Record<ColorTokenId, string> {
 const nova: CatalogStyle = {
   id: "nova",
   label: "Nova",
+  iconLibrary: "lucide",
+  projectTextFont: "font-sans",
   tokens: {
     shared: {
       radius: "0.625rem",
@@ -43,6 +45,21 @@ export const testCatalog: Catalog = {
       id: "vega",
       label: "Vega",
       rules: { ...nova.rules, "cn-card": "rounded-2xl py-6" },
+    },
+    // Text and code have the same font, and a project uses the one for code.
+    {
+      ...nova,
+      id: "lyra",
+      label: "Lyra",
+      projectTextFont: "font-mono",
+      tokens: {
+        ...nova.tokens,
+        shared: {
+          ...nova.tokens.shared,
+          "font-sans": "Fira Code",
+          "font-mono": "Fira Code",
+        },
+      },
     },
   ],
   components: [
@@ -82,6 +99,14 @@ export const testCatalog: Catalog = {
       value: "Lora, serif",
       packageName: "@fontsource-variable/lora",
       google: { importName: "Lora", subsets: ["latin"] },
+    },
+    {
+      id: "fira-code",
+      label: "Fira Code",
+      type: "mono",
+      value: "Fira Code",
+      packageName: "@fontsource-variable/fira-code",
+      google: { importName: "Fira_Code", subsets: ["latin"] },
     },
   ],
 }

@@ -56,7 +56,8 @@ function Sample({
             <CardTitle
               className={cn(
                 classes("cn-card-title"),
-                "[font-family:var(--font-heading)]"
+                // The title has a class for this page's own heading font too.
+                "[font-family:var(--font-heading)]!"
               )}
             >
               Invite someone

@@ -3,15 +3,18 @@ import { createStyleMap } from "shadcn/utils"
 import { describe, expect, it } from "vitest"
 import { readCommittedUpstream } from "../../scripts/catalog/committed-release"
 import { findClassSlots } from "../../scripts/catalog/typescript-source"
+import { RELEASE } from "../../scripts/catalog/release"
 import { loadUpstream } from "../../scripts/catalog/upstream"
 import { currentCatalog } from "@/catalog"
 import { getComponentSources } from "@/catalog/sources.server"
 import { createDesign } from "@/domain/create-design"
 import type { DesignSystem } from "@/domain/design-schema"
+import { startingStyle } from "@/domain/starting-style"
 import { compileDesign } from "@/export/compile-design.server"
 import { applyRules } from "@/export/shadcn.server"
 
 const ids = currentCatalog.components.map(({ id }) => id)
+const upstream = await loadUpstream(readCommittedUpstream, RELEASE.styles)
 const unedited = createDesign(currentCatalog, "nova", "Test")
 const compiled = await compile(unedited)
 
@@ -22,16 +25,22 @@ describe("a design without edits", () => {
 
   // The sources are compared with every possible later class added in
   // scripts/catalog/release.test.ts. This checks the step that users get.
-  it.each(ids)("gives %s the same classes as shadcn's own", async (id) => {
-    const upstream = await loadUpstream(readCommittedUpstream)
-    const original = await applyRules(
-      upstream.components.get(id) ?? "",
-      createStyleMap(upstream.style)
-    )
+  it.each(currentCatalog.styles)(
+    "gives each component the same classes as shadcn's own in $label",
+    async (style) => {
+      const files = await compile(
+        createDesign(currentCatalog, style.id, "Test")
+      )
+      const styleMap = createStyleMap(upstream.styles.get(style.id) ?? "")
 
-    expect(listClasses(original).length).toBeGreaterThan(0)
-    expect(listClasses(compiled.get(id))).toEqual(listClasses(original))
-  })
+      for (const id of ids) {
+        const source = upstream.components.get(id) ?? ""
+        const original = listClasses(await applyRules(source, styleMap))
+        expect(original.length, id).toBeGreaterThan(0)
+        expect(listClasses(files.get(id)), id).toEqual(original)
+      }
+    }
+  )
 })
 
 describe("a design with edits", () => {
@@ -108,11 +117,11 @@ describe("the theme and packages", () => {
       sources,
       "changed"
     )
-    const start = currentCatalog.styles[0]?.tokens
+    const start = startingStyle(unedited, currentCatalog).tokens
 
-    expect(tokens.shared).toEqual({ ...start?.shared, radius: "1rem" })
-    expect(tokens.light).toEqual(start?.light)
-    expect(tokens.dark).toEqual(start?.dark)
+    expect(tokens.shared).toEqual({ ...start.shared, radius: "1rem" })
+    expect(tokens.light).toEqual(start.light)
+    expect(tokens.dark).toEqual(start.dark)
   })
 
   it("lists the packages from our sources, not from the link", async () => {

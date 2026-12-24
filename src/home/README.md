@@ -19,4 +19,4 @@ The server cannot know the designs, so its HTML has an empty, hidden list. A sma
 
 The components are the catalog's own. Each gets the classes of its rules, as an install writes them, and the theme is in CSS variables on the element around them. So there is no stylesheet that could change the rest of the page. For this, `styles.css` lets Tailwind read the catalog.
 
-Two things of a style do not show yet, because Nova does not need them: shadows that are not Tailwind's own, and fonts other than Geist, which `styles.css` would have to load.
+The pictures only have the font Geist, which this page loads for itself. For the fonts of the other styles they show a font of the computer: `styles.css` would have to load those. Shadows that are not Tailwind's own would not show either, but no style has one.

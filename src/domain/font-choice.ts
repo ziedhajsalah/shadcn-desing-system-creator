@@ -7,7 +7,7 @@ export const SAME_AS_BODY = "var(--font-sans)"
 export type FontChoice =
   | { readonly kind: "catalog"; readonly font: CatalogFont }
   | { readonly kind: "same-as-body" }
-  /** Such as the system fonts that Nova starts with for code. */
+  /** Such as the system fonts that most styles start with for code. */
   | { readonly kind: "other" }
 
 /**

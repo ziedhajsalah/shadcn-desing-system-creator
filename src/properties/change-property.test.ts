@@ -74,13 +74,14 @@ describe("changeProperty", () => {
     ).toBe("h-8 px-4 foo")
   })
 
-  it("returns every rule to its first letter", () => {
-    for (const { ruleId, classes } of TEST_RULES) {
-      for (const state of statesOf(ruleId).flatMap((one) => [
-        one,
-        inDark(one),
-      ])) {
-        for (const property of PROPERTIES) {
+  it.each(PROPERTIES)(
+    "returns the $id of every rule, letter by letter",
+    (property) => {
+      for (const { ruleId, classes } of TEST_RULES) {
+        for (const state of statesOf(ruleId).flatMap((one) => [
+          one,
+          inDark(one),
+        ])) {
           const start = property.read(classes, state)
           const removed = changeProperty(
             property as never,
@@ -97,11 +98,11 @@ describe("changeProperty", () => {
             start as never
           )
 
-          expect(back, `${ruleId} ${property.id}`).toBe(classes)
+          expect(back, ruleId).toBe(classes)
         }
       }
     }
-  })
+  )
 })
 
 describe("isSameValue", () => {

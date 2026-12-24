@@ -81,10 +81,20 @@ describe("writeOtherClasses", () => {
         [...splitClassList(classes)].sort()
       )
 
-      const typed = ["foo", ...others.slice(1), "bar"].join(" ")
-      const written = writeOtherClasses(classes, states, typed)
+      const typed = ["foo", ...others.slice(1), "bar"]
+      const written = writeOtherClasses(classes, states, typed.join(" "))
+      expect([...splitClassList(written)].sort()).toEqual(
+        [...shown, ...typed].sort()
+      )
+      // One can leave the field, because a control can show it now that the first
+      // one is gone. So Sera's input goes from `border-transparent border-b-input`
+      // to a line below it with a colour.
       const field = splitClassList(readOtherClasses(written, states))
-      expect([...field].sort()).toEqual([...splitClassList(typed)].sort())
+      const left = typed.filter((name) => !field.includes(name))
+      expect(left).toEqual(
+        others[0] === "border-transparent" ? ["border-b-input"] : []
+      )
+      expect(typed).toEqual(expect.arrayContaining([...field]))
     }
   })
 })

@@ -84,12 +84,33 @@ describe("the current catalog", () => {
     expect(read("font-heading").kind).not.toBe("other")
   })
 
-  it("starts Nova with system fonts for code", () => {
-    const nova = styles.find(({ id }) => id === "nova")
+  // The editor calls the first one "System default", and offers it in no other
+  // style.
+  it.each(styles)(
+    "knows if $label starts with system fonts for code",
+    (style) => {
+      const { shared } = style.tokens
+      const choice = readFontChoice(shared["font-mono"], fonts)
 
+      expect(choice.kind).toBe(style.id === "lyra" ? "catalog" : "other")
+    }
+  )
+
+  it("knows the icons of each style, and the font of a project's text", () => {
     expect(
-      readFontChoice(nova?.tokens.shared["font-mono"] ?? "", fonts)
-    ).toEqual({ kind: "other" })
+      styles.map(({ label, iconLibrary, projectTextFont }) =>
+        [label, iconLibrary, projectTextFont].join(" ")
+      )
+    ).toEqual([
+      "Nova lucide font-sans",
+      "Vega lucide font-sans",
+      "Maia hugeicons font-sans",
+      "Lyra phosphor font-mono",
+      "Mira hugeicons font-sans",
+      "Luma lucide font-sans",
+      "Sera lucide font-sans",
+      "Rhea lucide font-sans",
+    ])
   })
 
   it("labels parts by what they are", () => {

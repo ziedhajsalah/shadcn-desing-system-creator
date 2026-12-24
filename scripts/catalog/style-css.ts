@@ -25,12 +25,36 @@ export function parseStyleRules(
   const rules = new Map<RuleId, string>()
   for (const node of style.nodes.filter(isNotComment)) {
     if (node.type !== "rule") throw node.error("Expected a cn-* rule")
+    const extendedId = EXTRA_RULES.get(node.selector)
+    if (extendedId) {
+      // In front, as shadcn's reader does.
+      const classes = [readClasses(node), rules.get(extendedId)]
+      rules.set(extendedId, classes.filter(Boolean).join(" "))
+      continue
+    }
     const id = readRuleId(node)
     if (rules.has(id)) throw node.error(`${id} has two rules`)
     rules.set(id, readClasses(node))
   }
   return rules
 }
+
+/**
+ * Selectors of a second rule for a name, and that name.
+ *
+ * shadcn's reader only looks at the name. So it gives the classes to every element
+ * with it, also where the rest of the selector does not match. That is what
+ * shadcn installs, and so what our copy has to have. Add a selector here only after
+ * a look at the component that `shadcn add` writes.
+ */
+const EXTRA_RULES: ReadonlyMap<string, RuleId> = new Map([
+  // Vega. Every CardContent gets `flex flex-col gap-3`, with a questionnaire in it
+  // or not.
+  [
+    ".cn-card-content:has(> [data-slot=questionnaire-choices])",
+    "cn-card-content",
+  ],
+])
 
 function readRuleId(rule: Rule): RuleId {
   const id = rule.selector.slice(1)
