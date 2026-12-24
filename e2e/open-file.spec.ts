@@ -210,15 +210,23 @@ test.describe("a file that cannot be opened", () => {
 
     await fromHome(page, fileCalled(`${"x".repeat(200)}.json`, "Hello"))
 
-    const box = await fileProblem(page).boundingBox()
-    expect(box?.x).toBeGreaterThanOrEqual(0)
-    expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(360)
-    const title = fileProblem(page).getByRole("heading")
-    expect(
-      await title.evaluate(
-        ({ scrollWidth, clientWidth }) => scrollWidth - clientWidth
-      )
-    ).toBe(0)
+    const problem = fileProblem(page)
+    const edges = await problem.evaluate((dialog) => {
+      const { left, right } = dialog.getBoundingClientRect()
+      return { left, right }
+    })
+    expect(edges.left).toBeGreaterThanOrEqual(0)
+    expect(edges.right).toBeLessThanOrEqual(360)
+    // Not `scrollWidth`: some computers draw letters in whole pixels, and then a
+    // line that fits can be one pixel wider than its element.
+    const text = await problem.getByRole("heading").evaluate((title) => {
+      const range = document.createRange()
+      range.selectNodeContents(title)
+      const { left, right } = range.getBoundingClientRect()
+      return { left, right }
+    })
+    expect(text.left).toBeGreaterThanOrEqual(edges.left)
+    expect(text.right).toBeLessThanOrEqual(edges.right)
   })
 })
 
