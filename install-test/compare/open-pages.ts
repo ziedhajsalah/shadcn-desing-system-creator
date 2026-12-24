@@ -4,6 +4,7 @@ import type { DesignSystem } from "@/domain/design-schema"
 import { startingStyle } from "@/domain/starting-style"
 import { openEditor } from "../../e2e/support/editor"
 import { catalogOf } from "../../e2e/support/older-version"
+import { openDevTools } from "./dev-tools"
 import type { SamplePage } from "./sample-page"
 
 /** Opens the design in the editor. */
@@ -12,7 +13,8 @@ export async function openPreview(
   design: DesignSystem
 ): Promise<SamplePage> {
   const { preview, setColorScheme } = await openEditor(page, design)
-  return { page, html: await findDocument(preview), setColorScheme }
+  const html = await findDocument(preview)
+  return { page, html, devTools: await openDevTools(page), setColorScheme }
 }
 
 /** Opens the samples in a project that the design is installed in. */
@@ -29,6 +31,7 @@ export async function openInstalled(
   return {
     page,
     html,
+    devTools: await openDevTools(page),
     setColorScheme: (scheme) =>
       html.evaluate((root, isDark) => {
         root.classList.toggle("dark", isDark)

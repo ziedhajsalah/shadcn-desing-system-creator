@@ -7,15 +7,9 @@ import { createDesign } from "@/domain/create-design"
 import { PREVIEW_VIEWS } from "@/preview/views"
 import { openEditor } from "./support/editor"
 import { downloadZip, openExport } from "./support/export"
+import { ICON_STYLES } from "./support/icon-styles"
 import { olderCatalog } from "./support/older-version"
 import { expectView } from "./support/views"
-
-/** A style with the icons of each library. */
-const STYLES = [
-  ["nova", "lucide"],
-  ["maia", "hugeicons"],
-  ["lyra", "phosphor"],
-] as const
 
 /** What an install needs for the icons of each library. */
 const PACKAGES: Readonly<Record<IconLibraryId, string>> = {
@@ -26,10 +20,10 @@ const PACKAGES: Readonly<Record<IconLibraryId, string>> = {
 
 const DASHBOARD = PREVIEW_VIEWS[1]
 
-for (const [style, library] of STYLES) {
-  const unedited = createDesign(currentCatalog, style, "Icons")
+for (const { id, label, iconLibrary: library } of ICON_STYLES) {
+  const unedited = createDesign(currentCatalog, id, "Icons")
 
-  test.describe(`${style} has icons of ${library}`, () => {
+  test.describe(`${label} has icons of ${library}`, () => {
     test("in the component view", async ({ page }) => {
       const { preview, sample } = await openEditor(page, unedited)
 

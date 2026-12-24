@@ -14,19 +14,19 @@ import { dirname, join } from "node:path"
 import { fileURLToPath } from "node:url"
 import { promisify } from "node:util"
 import { preview } from "vite"
-import type { IconLibraryId } from "@/domain/catalog"
+import type { IconLibraryId, StyleId } from "@/domain/catalog"
 import { finishComponent } from "@/export/shadcn.server"
+import { isOfStyle, readNewProject } from "./new-project"
 
 const REPOSITORY = fileURLToPath(new URL("..", import.meta.url))
 const TEMPLATE = fileURLToPath(new URL("project", import.meta.url))
-const NEW_PROJECTS = fileURLToPath(new URL("new-projects", import.meta.url))
 const PREVIEW_PAGE = join(REPOSITORY, "src/preview/page")
 const SAMPLES = join(PREVIEW_PAGE, "samples")
 
 const run = promisify(execFile)
 const runInShell = promisify(exec)
 
-/** A copy of `project`, which a test can change. */
+/** A copy of `project`, which a test can change. It is a new project of Nova. */
 export interface TargetProject {
   readonly folder: string
   /** Its CSS file, which has the theme. */
@@ -37,13 +37,17 @@ export interface TargetProject {
   runScript: (name: "typecheck" | "build") => Promise<void>
   /** Runs a command that the app gives to copy, in the project's folder. */
   runCopied: (command: string) => Promise<void>
+  /**
+   * Makes it a new project of this style: its CSS file, its settings, and the
+   * packages of its fonts and icons, without those of any other. The component
+   * files stay, because an install writes all of them.
+   */
+  startAs: (styleId: StyleId) => Promise<void>
   /** Makes the CSS file what it was in the new project. */
   resetCss: () => Promise<void>
-  /** Makes the CSS file what it is in a new project of this style. */
-  startWithCssOf: (styleId: string) => Promise<void>
   /**
    * Makes it use the icons of this library, as a new project of a style with those
-   * does. It gets no packages for them. It starts with Lucide, like the style.
+   * does. It gets no packages for them.
    */
   chooseIcons: (library: IconLibraryId) => Promise<void>
   /**
@@ -62,11 +66,11 @@ export async function createTargetProject(): Promise<TargetProject> {
   const isSource = (path: string) => !/[\\/](node_modules|dist)$/.test(path)
   await cp(TEMPLATE, folder, { recursive: true, filter: isSource })
   await copySamples(join(folder, "src/samples"))
-  const chooseIcons = (library: IconLibraryId) => setIcons(folder, library)
-  await chooseIcons("lucide")
-  await run("npm", ["ci", "--no-audit", "--no-fund"], { cwd: folder })
-
   const cssFile = join(folder, "src/index.css")
+  let newProject = await readNewProject("nova")
+  await chooseIcons(folder, newProject.iconLibrary)
+  await runNpm(folder, "ci")
+
   const cleanUp = [() => rm(folder, { recursive: true, force: true })]
   return {
     folder,
@@ -89,10 +93,15 @@ export async function createTargetProject(): Promise<TargetProject> {
     runCopied: async (command) => {
       await runInShell(command, { cwd: folder, env: personsEnvironment() })
     },
-    resetCss: () => copyFile(join(TEMPLATE, "src/index.css"), cssFile),
-    startWithCssOf: (styleId) =>
-      copyFile(join(NEW_PROJECTS, `${styleId}.css`), cssFile),
-    chooseIcons,
+    startAs: async (styleId) => {
+      newProject = await readNewProject(styleId)
+      await copyFile(newProject.cssFile, cssFile)
+      await changeSettings(folder, { style: `base-${styleId}` })
+      await chooseIcons(folder, newProject.iconLibrary)
+      await replacePackages(folder, newProject.packages)
+    },
+    resetCss: () => copyFile(newProject.cssFile, cssFile),
+    chooseIcons: (library) => chooseIcons(folder, library),
     serve: async () => {
       const server = await preview({
         root: folder,
@@ -121,14 +130,47 @@ function personsEnvironment(): NodeJS.ProcessEnv {
   return environment
 }
 
+async function runNpm(folder: string, ...command: ReadonlyArray<string>) {
+  await run("npm", [...command, "--no-audit", "--no-fund"], {
+    cwd: folder,
+    env: personsEnvironment(),
+  })
+}
+
+/**
+ * Gives it these packages for fonts and icons, and no others. With another one
+ * left, a test could not notice that an install forgets to bring it.
+ */
+async function replacePackages(
+  folder: string,
+  packages: ReadonlyArray<string>
+): Promise<void> {
+  const file = await readFile(join(folder, "package.json"), "utf8")
+  const { dependencies }: { dependencies: object } = JSON.parse(file)
+  const present = Object.keys(dependencies).filter(isOfStyle)
+  const missing = packages.filter((name) => !present.includes(name))
+  const others = present.filter((name) => !packages.includes(name))
+  // npm would do something else without names.
+  if (missing.length > 0) await runNpm(folder, "install", ...missing)
+  if (others.length > 0) await runNpm(folder, "uninstall", ...others)
+}
+
+/** Changes components.json, where shadcn's CLI looks. */
+async function changeSettings(
+  folder: string,
+  changed: Readonly<Record<string, string>>
+): Promise<void> {
+  const file = join(folder, "components.json")
+  const old: object = JSON.parse(await readFile(file, "utf8"))
+  await writeFile(file, JSON.stringify({ ...old, ...changed }, null, 2))
+}
+
 /**
  * Tells shadcn's CLI which icons the project has, and writes those of the examples
  * into it as the CLI does: a person's own pages have the icons of the project too.
  */
-async function setIcons(folder: string, iconLibrary: IconLibraryId) {
-  const settings = join(folder, "components.json")
-  const old: object = JSON.parse(await readFile(settings, "utf8"))
-  await writeFile(settings, JSON.stringify({ ...old, iconLibrary }, null, 2))
+async function chooseIcons(folder: string, iconLibrary: IconLibraryId) {
+  await changeSettings(folder, { iconLibrary })
 
   const icons = await readFile(join(PREVIEW_PAGE, "icons.tsx"), "utf8")
   const asInShadcnsSources = icons.replace(

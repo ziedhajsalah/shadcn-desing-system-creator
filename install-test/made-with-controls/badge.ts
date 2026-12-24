@@ -1,4 +1,3 @@
-import type { DesignSystem } from "@/domain/design-schema"
 import { backgroundColor } from "@/properties/background-color"
 import { borderColor } from "@/properties/border-color"
 import { borderWidth } from "@/properties/border-width"
@@ -12,10 +11,11 @@ import { radius } from "@/properties/radius"
 import { ringWidth } from "@/properties/ring-width"
 import { shadow } from "@/properties/shadow"
 import { textColor } from "@/properties/text-color"
-import { color, edit, set, steps } from "./change"
+import { color, set, setEither, steps } from "./change"
+import type { RuleEdits } from "./change"
 
 /** The rules of Badge. */
-export const badge: DesignSystem["rules"] = {
+export const badge: RuleEdits = (edit) => ({
   ...edit(
     "cn-badge",
     set(height, steps(7)),
@@ -50,11 +50,11 @@ export const badge: DesignSystem["rules"] = {
   ...edit(
     "cn-badge-variant-ghost",
     set(letterSpacing, 5),
-    set(backgroundColor, null, "hover", "dark")
+    setEither(backgroundColor, [null, color("muted", 50)], "hover", "dark")
   ),
   ...edit(
     "cn-badge-variant-link",
     set(fontWeight, "normal"),
     set(horizontalPadding, steps(0))
   ),
-}
+})

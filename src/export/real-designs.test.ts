@@ -27,12 +27,15 @@ const WAYS = {
 describe.each(Object.entries(WAYS))(
   "a %s keeps every letter of",
   (_way, reopen) => {
-    it.each([edited, overlapping, conflicting, themed, madeWithControls])(
-      "a design that we install: $name",
-      (design) => {
-        expect(reopen(design)).toEqual({ ok: true, value: design })
-      }
-    )
+    it.each([
+      edited,
+      overlapping,
+      conflicting,
+      themed,
+      ...currentCatalog.styles.map(({ id }) => madeWithControls(id)),
+    ])("a design that we install: $name, from $style", (design) => {
+      expect(reopen(design)).toEqual({ ok: true, value: design })
+    })
 
     it.each(currentCatalog.styles)(
       "the class lists of $label, with one more class",

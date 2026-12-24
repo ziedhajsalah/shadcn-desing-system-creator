@@ -1,4 +1,3 @@
-import type { DesignSystem } from "@/domain/design-schema"
 import { backgroundColor } from "@/properties/background-color"
 import { borderColor } from "@/properties/border-color"
 import { borderWidth } from "@/properties/border-width"
@@ -14,10 +13,11 @@ import { ringWidth } from "@/properties/ring-width"
 import { shadow } from "@/properties/shadow"
 import { textColor } from "@/properties/text-color"
 import { verticalPadding } from "@/properties/vertical-padding"
-import { color, edit, pixels, set, steps } from "./change"
+import { color, pixels, set, setEither, steps } from "./change"
+import type { RuleEdits } from "./change"
 
 /** The rules of Card. */
-export const card: DesignSystem["rules"] = {
+export const card: RuleEdits = (edit) => ({
   ...edit(
     "cn-card",
     set(cardSpacing, steps(7)),
@@ -58,7 +58,7 @@ export const card: DesignSystem["rules"] = {
     "cn-card-footer",
     set(borderWidth, 3),
     set(borderColor, color("ring", 60)),
-    set(backgroundColor, null),
+    setEither(backgroundColor, [null, color("muted", 50)]),
     set(backgroundColor, color("ring", 20), "small")
   ),
-}
+})

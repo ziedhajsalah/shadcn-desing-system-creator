@@ -2,24 +2,25 @@ import { writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { createStyleMap, transformStyle } from "shadcn/utils"
 import { readCommittedUpstream } from "../scripts/catalog/committed-release"
+import type { StyleId } from "@/domain/catalog"
 import { loadUpstream } from "../scripts/catalog/upstream"
 import type { TargetProject } from "./target-project"
 
-/** The style of `project`. */
-const PROJECT_STYLE = "nova"
-
 /**
- * Installs shadcn's own components: the sources from its repository, with the
- * classes that its own compiler gives them. None of our code changes them, and the
- * project keeps the theme that `shadcn init` gave it.
+ * Installs shadcn's own components, as they are in a style: the sources from its
+ * repository, with the classes that its own compiler gives them. None of our code
+ * changes them, and the project keeps the theme that `shadcn init` gave it.
  */
 export async function addShadcnComponents(
-  project: TargetProject
+  project: TargetProject,
+  styleId: StyleId
 ): Promise<void> {
   const { components, styles } = await loadUpstream(readCommittedUpstream, [
-    PROJECT_STYLE,
+    styleId,
   ])
-  const styleMap = createStyleMap(styles.get(PROJECT_STYLE) ?? "")
+  const css = styles.get(styleId)
+  if (!css) throw new Error(`shadcn has no style ${styleId}.`)
+  const styleMap = createStyleMap(css)
   const files = await Promise.all(
     [...components].map(async ([id, source]) => ({
       path: `registry/ui/${id}.tsx`,

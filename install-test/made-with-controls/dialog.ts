@@ -1,4 +1,3 @@
-import type { DesignSystem } from "@/domain/design-schema"
 import { backgroundColor } from "@/properties/background-color"
 import { borderWidth } from "@/properties/border-width"
 import { fontSize } from "@/properties/font-size"
@@ -12,10 +11,11 @@ import { ringWidth } from "@/properties/ring-width"
 import { shadow } from "@/properties/shadow"
 import { textColor } from "@/properties/text-color"
 import { verticalPadding } from "@/properties/vertical-padding"
-import { color, edit, set, steps } from "./change"
+import { color, set, setEither, steps } from "./change"
+import type { RuleEdits } from "./change"
 
 /** The rules of Dialog. */
-export const dialog: DesignSystem["rules"] = {
+export const dialog: RuleEdits = (edit) => ({
   ...edit(
     "cn-dialog-overlay",
     set(backgroundColor, color("primary", 45)),
@@ -27,7 +27,7 @@ export const dialog: DesignSystem["rules"] = {
     set(verticalPadding, steps(5)),
     set(gap, steps(7)),
     set(radius, { step: "4xl" }),
-    set(shadow, "xl"),
+    setEither(shadow, ["xl", "sm"]),
     set(ringWidth, 0)
   ),
   // On the same element as the rules of a Button, and it wins.
@@ -56,4 +56,4 @@ export const dialog: DesignSystem["rules"] = {
     set(textColor, color("foreground", 70)),
     set(letterSpacing, -2.5)
   ),
-}
+})

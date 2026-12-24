@@ -1,4 +1,3 @@
-import type { DesignSystem } from "@/domain/design-schema"
 import { backgroundColor } from "@/properties/background-color"
 import { borderColor } from "@/properties/border-color"
 import { fontSize } from "@/properties/font-size"
@@ -14,19 +13,20 @@ import { ringWidth } from "@/properties/ring-width"
 import { shadow } from "@/properties/shadow"
 import { textColor } from "@/properties/text-color"
 import { verticalPadding } from "@/properties/vertical-padding"
-import { color, edit, pixels, set, steps } from "./change"
+import { color, pixels, set, setEither, steps } from "./change"
+import type { RuleEdits } from "./change"
 
 /** The rules of Select. */
-export const select: DesignSystem["rules"] = {
+export const select: RuleEdits = (edit) => ({
   ...edit(
     "cn-select-trigger",
     // It has a height for each of its two sizes.
-    set(height, steps(10)),
+    setEither(height, [steps(10), steps(12)]),
     set(horizontalPadding, steps(4)),
     set(radius, { step: "full" }),
     set(backgroundColor, color("accent"), "hover"),
     set(backgroundColor, color("ring", 25), "hover", "dark"),
-    set(ringWidth, 1, "focus"),
+    setEither(ringWidth, [1, 2], "focus"),
     set(opacity, 25, "disabled"),
     set(ringColor, color("destructive", 60), "invalid"),
     set(borderColor, color("chart-1"), "open")
@@ -64,8 +64,8 @@ export const select: DesignSystem["rules"] = {
   ),
   ...edit(
     "cn-select-item",
-    set(verticalPadding, steps(2)),
-    set(radius, { step: "none" }),
+    setEither(verticalPadding, [steps(2), steps(3)]),
+    setEither(radius, [{ step: "none" }, { step: "sm" }]),
     set(backgroundColor, color("primary"), "focus"),
     set(textColor, color("primary-foreground"), "focus"),
     set(opacity, 20, "disabled"),
@@ -93,4 +93,4 @@ export const select: DesignSystem["rules"] = {
     set(textColor, color("chart-3")),
     set(textColor, color("chart-1"), "hover", "dark")
   ),
-}
+})

@@ -1,4 +1,3 @@
-import type { DesignSystem } from "@/domain/design-schema"
 import { backgroundColor } from "@/properties/background-color"
 import { borderColor } from "@/properties/border-color"
 import { fontSize } from "@/properties/font-size"
@@ -12,16 +11,17 @@ import { ringWidth } from "@/properties/ring-width"
 import { shadow } from "@/properties/shadow"
 import { textColor } from "@/properties/text-color"
 import { verticalPadding } from "@/properties/vertical-padding"
-import { color, edit, set, steps } from "./change"
+import { color, set, setEither, steps } from "./change"
+import type { RuleEdits } from "./change"
 
 /** The rules of Tabs. */
-export const tabs: DesignSystem["rules"] = {
+export const tabs: RuleEdits = (edit) => ({
   ...edit("cn-tabs", set(gap, steps(6))),
   ...edit(
     "cn-tabs-list",
     set(height, steps(12)),
     set(horizontalPadding, steps(2)),
-    set(radius, { step: "2xl" })
+    setEither(radius, [{ step: "2xl" }, { step: "4xl" }])
   ),
   ...edit(
     "cn-tabs-list-variant-default",
@@ -36,7 +36,7 @@ export const tabs: DesignSystem["rules"] = {
   ...edit(
     "cn-tabs-trigger",
     set(horizontalPadding, steps(5)),
-    set(fontWeight, "semibold"),
+    setEither(fontWeight, ["semibold", "bold"]),
     set(textColor, color("chart-3"), "hover"),
     set(ringWidth, 1, "focus"),
     set(opacity, 30, "disabled"),
@@ -51,4 +51,4 @@ export const tabs: DesignSystem["rules"] = {
     set(fontSize, { step: "base", lineHeight: null }),
     set(ringWidth, 2, "focus")
   ),
-}
+})

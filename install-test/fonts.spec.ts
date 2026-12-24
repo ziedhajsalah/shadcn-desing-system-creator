@@ -103,7 +103,9 @@ test.describe("a new font for code leaves the text of a Lyra project alone", () 
     ],
   }
 
-  test.beforeEach(({ project }) => project.startWithCssOf("lyra"))
+  test.beforeAll(({ project }) => project.startAs("lyra"))
+  test.beforeEach(({ project }) => project.resetCss())
+  test.afterAll(({ project }) => project.startAs("nova"))
 
   test("with the install command", async ({ project, page, baseURL }) => {
     await project.add(`${baseURL}/r/${payloadOf(design)}`)

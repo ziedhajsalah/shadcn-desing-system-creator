@@ -23,7 +23,7 @@ async function guideOf(design: DesignSystem, fonts?: FontSelection) {
 }
 
 describe("the guide lists the theme", () => {
-  it.each([unedited, edited, themed, madeWithControls])(
+  it.each([unedited, edited, themed, madeWithControls("nova")])(
     "with every value of both modes: $name",
     async (design) => {
       const { shared, light, dark } = resolveDesign(

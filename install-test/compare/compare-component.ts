@@ -10,7 +10,9 @@ import type { StyleDifference } from "./find-differences"
 import { fromCatalog } from "./from-catalog"
 import { listPartStates } from "./part-states"
 import type { PartInState } from "./part-states"
-import { findElements, readStyles } from "./read-styles"
+import { readFontsOf } from "./read-fonts"
+import { readIconsOf } from "./read-icons"
+import { openStyleReader } from "./read-styles"
 import type { PageStyles } from "./read-styles"
 import type { SamplePage } from "./sample-page"
 import { hideShownStates, withoutState } from "./shown-states"
@@ -38,15 +40,29 @@ export interface ComparedPages {
 
 export const COLOR_SCHEMES: ReadonlyArray<ColorScheme> = ["light", "dark"]
 
+/** The comparison of one component, a part at a time. */
+export interface ComponentComparison {
+  /**
+   * Compares every sample as it looks now. Call it once with both pages in light
+   * and once with both in dark.
+   */
+  readonly compareIn: (scheme: ColorScheme) => Promise<void>
+  /** Leaves the samples as they were. */
+  readonly finish: () => Promise<Comparison>
+}
+
 /**
- * Compares every sample in light and dark, in every state or only at rest. Only a
- * comparison of every state can say what is missing.
+ * Compares a component in every state, or only at rest. Only a comparison of every
+ * state can say what is missing.
+ *
+ * The pages change between light and dark for all components together, because the
+ * editor takes longer for that than most components do.
  */
-export async function compareComponent(
+export async function startComparison(
   component: ComparedComponent,
   { design, preview, installed }: ComparedPages,
   which: "every state" | "at rest"
-): Promise<Comparison> {
+): Promise<ComponentComparison> {
   await Promise.all([
     hideShownStates(preview.html, component),
     hideShownStates(installed.html, component),
@@ -70,34 +86,52 @@ export async function compareComponent(
   const differences: Array<Difference> = []
   let compared = 0
 
-  for (const scheme of COLOR_SCHEMES) {
-    await Promise.all([
-      preview.setColorScheme(scheme),
-      installed.setColorScheme(scheme),
-    ])
-    const atRest = await ours.read()
-    for (const state of states) {
-      const [oursInState, theirsInState] = await Promise.all([
-        ours.read(state),
-        theirs.read(state),
-      ])
-      coverage.add(state, oursInState, atRest)
-
-      const result = findDifferences(oursInState, theirsInState)
-      compared += result.compared
-      for (const difference of result.differences) {
-        differences.push({ ...difference, state: state.name, scheme })
-      }
-    }
-    // The test does not put a disabled example into that state, for example. So it
-    // takes the state away, to see what it changes.
-    for (const id of statesIn(atRest)) {
-      coverage.add({ name: id, ids: [id] }, atRest, await ours.readWithout(id))
+  function compare(
+    inPreview: PageStyles,
+    inProject: PageStyles,
+    when: Pick<Difference, "state" | "scheme">
+  ) {
+    const result = findDifferences(inPreview, inProject)
+    compared += result.compared
+    for (const difference of result.differences) {
+      differences.push({ ...difference, ...when })
     }
   }
-  await Promise.all([ours.close(), theirs.close()])
-  const missing = which === "at rest" ? [] : coverage.findMissing()
-  return { differences, compared, missing }
+
+  return {
+    compareIn: async (scheme) => {
+      const atRest = await ours.read()
+      for (const readOf of [readFontsOf, readIconsOf]) {
+        const [inPreview, inProject] = await Promise.all([
+          readOf(preview, component),
+          readOf(installed, component),
+        ])
+        compare(inPreview, inProject, { state: "default", scheme })
+      }
+      for (const state of states) {
+        const [oursInState, theirsInState] = await Promise.all([
+          ours.read(state),
+          theirs.read(state),
+        ])
+        coverage.add(state, oursInState, atRest)
+        compare(oursInState, theirsInState, { state: state.name, scheme })
+      }
+      // The test does not put a disabled example into that state, for example. So
+      // it takes the state away, to see what it changes.
+      for (const id of statesIn(atRest)) {
+        coverage.add(
+          { name: id, ids: [id] },
+          atRest,
+          await ours.readWithout(id)
+        )
+      }
+    },
+    finish: async () => {
+      await Promise.all([ours.close(), theirs.close()])
+      const missing = which === "at rest" ? [] : coverage.findMissing()
+      return { differences, compared, missing }
+    },
+  }
 }
 
 interface Reader {
@@ -115,8 +149,11 @@ async function openReader(
   partStates: ReadonlyArray<PartInState>
 ): Promise<Reader> {
   const states = await createStateSwitch(page, component)
-  const elements = await findElements(page.html, component)
-  const read = () => readStyles(elements, partStates)
+  const { read, close } = await openStyleReader(
+    page.html,
+    component,
+    partStates
+  )
   return {
     read: async (state) => {
       await (state ? states.show(state) : states.showNone())
@@ -128,7 +165,7 @@ async function openReader(
     },
     close: async () => {
       await states.close()
-      await elements.dispose()
+      await close()
     },
   }
 }

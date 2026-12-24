@@ -43,7 +43,7 @@ describe("the zip", () => {
     )
   })
 
-  it.each([unedited, edited, madeWithControls])(
+  it.each([unedited, edited, madeWithControls("nova")])(
     "has nothing left to fill in: $name",
     async (design) => {
       const files = await openZip(design, "all")
@@ -147,7 +147,7 @@ describe("the zip also has", () => {
     overlapping,
     conflicting,
     themed,
-    madeWithControls,
+    madeWithControls("nova"),
   ])("the design, to open it again: $name", async (design) => {
     const files = await openZip(design, "changed")
     const file = files.get(DESIGN_FILE_NAME) ?? ""

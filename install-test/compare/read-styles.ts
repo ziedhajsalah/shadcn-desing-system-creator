@@ -1,4 +1,4 @@
-import type { ElementHandle, JSHandle } from "@playwright/test"
+import type { ElementHandle } from "@playwright/test"
 import type { RuleId } from "@/domain/catalog"
 import type { ComparedComponent } from "./component"
 import type { PartInState } from "./part-states"
@@ -21,113 +21,53 @@ export interface PageStyles {
   readonly elements: ReadonlyArray<ElementStyles>
 }
 
-interface FoundElement {
-  readonly sample: string
-  readonly element: string
-  readonly pseudoElement: string | undefined
-  readonly found: Element | null
+/** Reads the styles of the same elements again and again. */
+export interface StyleReader {
+  /** Every CSS property of each element, as it is now. */
+  readonly read: () => Promise<PageStyles>
+  readonly close: () => Promise<void>
 }
 
 /**
  * Finds the elements once, for every read. Later, a selector such as
  * `[data-selected]` could find another element, or none.
  */
-export function findElements(
+export async function openStyleReader(
   html: ElementHandle<Element>,
-  { samples, elements }: Pick<ComparedComponent, "samples" | "elements">
-): Promise<JSHandle<ReadonlyArray<FoundElement>>> {
-  return html.evaluateHandle(
-    (root, [names, places]) =>
-      names.flatMap((sample) => {
-        const cell = root.querySelector(`[data-sample="${sample}"]`)
-        if (!cell) throw new Error(`There is no sample ${sample}.`)
-
-        return places.map(({ element, selector, pseudoElement }) => ({
-          sample,
-          element,
-          pseudoElement,
-          found: cell.querySelector(selector),
-        }))
-      }),
-    [samples, Object.entries(elements).map(takeApart)] as const
-  )
-}
-
-/** Reads every CSS property of these elements. */
-export async function readStyles(
-  elements: JSHandle<ReadonlyArray<FoundElement>>,
+  { samples, elements }: Pick<ComparedComponent, "samples" | "elements">,
   partStates: ReadonlyArray<PartInState>
-): Promise<PageStyles> {
-  const read = await elements.evaluate(
-    (all, stateSelectors) => {
-      // A new state starts transitions, and a popup that opens has an animation.
-      // Both would show values in between. More than once: when an element gets
-      // its final colour, an element inside it that inherits the colour can start
-      // a transition of its own.
-      let running = document.getAnimations()
-      while (running.length > 0) {
-        for (const animation of running) animation.cancel()
-        running = document.getAnimations()
-      }
+): Promise<StyleReader> {
+  const places = Object.entries(elements).map(takeApart)
+  const names = samples.flatMap((sample) =>
+    places.map(({ element }) => ({ sample, element }))
+  )
+  const page = await html.evaluateHandle(findOnPage, [samples, places] as const)
+  const properties = await page.evaluate((all) => all.properties)
+  const selectors = partStates.map(({ selector }) => selector)
+  /** What the page has sent so far. It only sends what is new since then. */
+  const known = names.map((): ReadonlyArray<string> => [])
 
-      // Without the CSS variables that Tailwind declares with @property. They
-      // only matter through the properties that use them. Those of an animation
-      // are the exception: only its keyframes use them.
-      // Sorted, because the two pages are compared line by line, and the order of
-      // the variables depends on how many others a page has.
-      const properties = [...getComputedStyle(document.documentElement)]
-        .filter(
-          (property) =>
-            !property.startsWith("--") || /^--tw-(enter|exit)-/.test(property)
-        )
-        .sort()
-      // Not with matches(): that does not know a state that the test forces.
-      const inState = stateSelectors.map(
-        (selector) => new Set(document.querySelectorAll(selector))
-      )
+  return {
+    read: async () => {
+      const read = await page.evaluate(readOnPage, selectors)
       return {
         properties,
-        elements: all.map(({ sample, element, pseudoElement, found }) => {
-          const style = found && getComputedStyle(found, pseudoElement)
-          if (style?.length === 0) {
-            throw new Error(`The browser does not know ${pseudoElement}.`)
-          }
-          // Without content, ::before and ::after are not there.
-          const isThere =
-            !/^::(before|after)$/.test(pseudoElement ?? "") ||
-            !/^(none|normal)$/.test(style?.content ?? "")
-          const values =
-            style && isThere
-              ? properties.map((property) => style.getPropertyValue(property))
-              : null
-          // A pseudo-element has no rules of its own.
-          const itself = pseudoElement ? null : found
+        elements: read.map(({ rules, states, news }, index) => {
+          if (news !== null) known[index] = addNews(known[index], news)
           return {
-            sample,
-            element,
-            rules: itself?.getAttribute("class") ?? "",
-            states: inState.flatMap((inIt, index) =>
-              itself && inIt.has(itself) ? index : []
-            ),
-            // One text, because Playwright is slow at passing on many small
-            // ones. CSS writes a line break in a value as "\a".
-            values: values?.join("\n") ?? null,
+            ...names[index]!,
+            rules: rules.split(/\s+/).filter(isRuleId),
+            states: partStates.filter((_, place) => states.includes(place)),
+            values: news === null ? null : known[index]!,
           }
         }),
       }
     },
-    partStates.map(({ selector }) => selector)
-  )
-  return {
-    ...read,
-    elements: read.elements.map(({ rules, states, values, ...rest }) => ({
-      ...rest,
-      rules: rules.split(/\s+/).filter(isRuleId),
-      states: partStates.filter((_, index) => states.includes(index)),
-      values: values === null ? null : values.split("\n"),
-    })),
+    close: () => page.dispose(),
   }
 }
+
+type Place = ReturnType<typeof takeApart>
 
 /** `input::placeholder` is the pseudo-element `::placeholder` of `input`. */
 function takeApart([element, selector]: readonly [string, string]) {
@@ -135,6 +75,101 @@ function takeApart([element, selector]: readonly [string, string]) {
   return { element, selector: ofElement, pseudoElement }
 }
 
+/** The page writes each value as its place in the list, a space and the value. */
+function addNews(
+  known: ReadonlyArray<string> = [],
+  news: string
+): ReadonlyArray<string> {
+  if (news === "") return known
+  const values = [...known]
+  for (const line of news.split("\n")) {
+    const space = line.indexOf(" ")
+    values[Number(line.slice(0, space))] = line.slice(space + 1)
+  }
+  return values
+}
+
 function isRuleId(name: string): name is RuleId {
   return name.startsWith("cn-")
+}
+
+/** Runs in the browser. */
+function findOnPage(
+  root: Element,
+  [samples, places]: readonly [ReadonlyArray<string>, ReadonlyArray<Place>]
+) {
+  return {
+    // Without the CSS variables that Tailwind declares with @property. They only
+    // matter through the properties that use them. Those of an animation are the
+    // exception: only its keyframes use them.
+    // Sorted, because the two pages are compared line by line, and the order of
+    // the variables depends on how many others a page has.
+    properties: [...getComputedStyle(root)]
+      .filter(
+        (property) =>
+          !property.startsWith("--") || /^--tw-(enter|exit)-/.test(property)
+      )
+      .sort(),
+    elements: samples.flatMap((sample) => {
+      const cell = root.querySelector(`[data-sample="${sample}"]`)
+      if (!cell) throw new Error(`There is no sample ${sample}.`)
+
+      return places.map(({ selector, pseudoElement }) => ({
+        pseudoElement,
+        found: cell.querySelector(selector),
+        sent: [] as Array<string>,
+      }))
+    }),
+  }
+}
+
+/** Runs in the browser. */
+function readOnPage(
+  { properties, elements }: ReturnType<typeof findOnPage>,
+  stateSelectors: ReadonlyArray<string>
+) {
+  // A new state starts transitions, and a popup that opens has an animation. Both
+  // would show values in between. More than once: when an element gets its final
+  // colour, an element inside it that inherits the colour can start a transition
+  // of its own.
+  let running = document.getAnimations()
+  while (running.length > 0) {
+    for (const animation of running) animation.cancel()
+    running = document.getAnimations()
+  }
+
+  // Not with matches(): that does not know a state that the test forces.
+  const inState = stateSelectors.map(
+    (selector) => new Set(document.querySelectorAll(selector))
+  )
+  return elements.map(({ pseudoElement, found, sent }) => {
+    const style = found && getComputedStyle(found, pseudoElement)
+    if (style?.length === 0) {
+      throw new Error(`The browser does not know ${pseudoElement}.`)
+    }
+    // Without content, ::before and ::after are not there.
+    const isThere =
+      !/^::(before|after)$/.test(pseudoElement ?? "") ||
+      !/^(none|normal)$/.test(style?.content ?? "")
+    const news: Array<string> = []
+    if (style && isThere) {
+      properties.forEach((property, index) => {
+        const value = style.getPropertyValue(property)
+        if (value === sent[index]) return
+        sent[index] = value
+        news.push(`${index} ${value}`)
+      })
+    }
+    // A pseudo-element has no rules of its own.
+    const itself = pseudoElement ? null : found
+    return {
+      rules: itself?.getAttribute("class") ?? "",
+      states: inState.flatMap((inIt, index) =>
+        itself && inIt.has(itself) ? index : []
+      ),
+      // One text, because Playwright is slow at passing on many small ones. CSS
+      // writes a line break in a value as "\a".
+      news: style && isThere ? news.join("\n") : null,
+    }
+  })
 }

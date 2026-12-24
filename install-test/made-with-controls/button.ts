@@ -1,4 +1,3 @@
-import type { DesignSystem } from "@/domain/design-schema"
 import { backgroundColor } from "@/properties/background-color"
 import { borderColor } from "@/properties/border-color"
 import { borderWidth } from "@/properties/border-width"
@@ -15,13 +14,14 @@ import { ringWidth } from "@/properties/ring-width"
 import { shadow } from "@/properties/shadow"
 import { textColor } from "@/properties/text-color"
 import { verticalPadding } from "@/properties/vertical-padding"
-import { color, edit, pixels, set, steps } from "./change"
+import { color, pixels, set, setEither, steps } from "./change"
+import type { RuleEdits } from "./change"
 
 /** Every rule of Button, changed as a person does it in the panel. */
-export const button: DesignSystem["rules"] = {
+export const button: RuleEdits = (edit) => ({
   ...edit(
     "cn-button",
-    set(radius, { step: "2xl" }),
+    setEither(radius, [{ step: "2xl" }, { step: "4xl" }]),
     set(borderWidth, 2),
     set(fontWeight, "bold"),
     set(letterSpacing, 5),
@@ -43,7 +43,7 @@ export const button: DesignSystem["rules"] = {
     "cn-button-variant-outline",
     set(borderColor, color("primary", 40)),
     set(borderColor, color("primary", 70), "default", "dark"),
-    set(backgroundColor, null, "default", "dark"),
+    setEither(backgroundColor, [null, color("muted", 50)], "default", "dark"),
     set(textColor, color("primary", 33.3), "open"),
     set(shadow, "md")
   ),
@@ -85,7 +85,7 @@ export const button: DesignSystem["rules"] = {
   ...edit(
     "cn-button-size-xs",
     // Its radius has a limit at the start.
-    set(radius, { step: "sm" }),
+    setEither(radius, [{ step: "sm" }, { step: "md" }]),
     set(fontSize, { pixels: 11, lineHeight: null }),
     set(height, null),
     set(verticalPadding, steps(1))
@@ -126,4 +126,4 @@ export const button: DesignSystem["rules"] = {
     set(horizontalPadding, steps(5)),
     set(borderWidth, 0)
   ),
-}
+})

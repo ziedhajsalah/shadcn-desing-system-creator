@@ -15,7 +15,7 @@ export interface StateSwitch {
 const AROUND = "(around)"
 
 export async function createStateSwitch(
-  { page, html }: SamplePage,
+  { html, devTools }: Pick<SamplePage, "html" | "devTools">,
   component: ComparedComponent
 ): Promise<StateSwitch> {
   const { samples, states } = component
@@ -58,29 +58,12 @@ export async function createStateSwitch(
       ),
     ] as const
   )
-
-  // A mouse can only hover one sample at a time, but Chromium's developer tools
-  // can force the state on all of them.
-  const devTools = await page.context().newCDPSession(page)
-  await devTools.send("DOM.enable")
-  await devTools.send("CSS.enable")
-  const { root: tree } = await devTools.send("DOM.getDocument", {
-    depth: -1,
-    pierce: true,
-  })
-  const found = await Promise.all(
-    findSamples(tree, new Set(samples)).flatMap(({ nodeId: sampleId }) =>
-      targets.map(async ({ name, selector }) => {
-        const { nodeId } = await devTools.send("DOM.querySelector", {
-          nodeId: sampleId,
-          selector,
-        })
-        return { name, nodeId }
-      })
-    )
+  const nodes = await Promise.all(
+    targets.map(async ({ name, selector }) => ({
+      name,
+      nodeIds: await devTools.find(samples, selector),
+    }))
   )
-  // Zero means that the sample has no such element.
-  const nodes = found.filter(({ nodeId }) => nodeId !== 0)
 
   const showOn = async (
     on: ReadonlyArray<string>,
@@ -89,23 +72,19 @@ export async function createStateSwitch(
       "pseudoClasses" | "attributes" | "attributesAround"
     >
   ) => {
-    const force = (isOn: boolean, forcedPseudoClasses: Array<string>) =>
-      Promise.all(
+    await devTools.force(
+      new Map(
         nodes
-          .filter(({ name }) => on.includes(name) === isOn)
-          .map(({ nodeId }) =>
-            devTools.send("CSS.forcePseudoState", {
-              nodeId,
-              forcedPseudoClasses,
-            })
-          )
+          .filter(({ name }) => on.includes(name))
+          .flatMap(({ nodeIds }) => nodeIds)
+          .filter((nodeId) => nodeId !== null)
+          .map((nodeId) => [nodeId, state.pseudoClasses])
       )
-    // In this order, because an element can have two names here: the first tab of a
-    // bar can also be the selected one.
-    await force(false, [])
-    await force(true, [...state.pseudoClasses])
+    )
     await elements.evaluate(
       (all, changes) => {
+        // In this order, because an element can have two names here: the first tab
+        // of a bar can also be the selected one.
         for (const { name, element, atRest } of all) {
           if (!changes[name]) write(element, atRest)
         }
@@ -118,6 +97,7 @@ export async function createStateSwitch(
           attributes: Readonly<Record<string, string | null>>
         ) {
           for (const [name, value] of Object.entries(attributes)) {
+            if (value === element.getAttribute(name)) continue
             if (value === null) element.removeAttribute(name)
             else element.setAttribute(name, value)
           }
@@ -137,30 +117,6 @@ export async function createStateSwitch(
     close: async () => {
       await showNone()
       await elements.dispose()
-      await devTools.detach()
     },
   }
-}
-
-/** The part of a node that we use of what the developer tools send. */
-interface DomNode {
-  readonly nodeId: number
-  readonly attributes?: ReadonlyArray<string>
-  readonly children?: ReadonlyArray<DomNode>
-  readonly contentDocument?: DomNode
-}
-
-/** The cells with these samples, on the page and in its iframes. */
-function findSamples(
-  node: DomNode,
-  names: ReadonlySet<string>
-): Array<DomNode> {
-  const { attributes = [], children = [], contentDocument } = node
-  if (attributes.includes("data-sample")) {
-    // Names and values take turns.
-    const name = attributes[attributes.indexOf("data-sample") + 1]
-    return name !== undefined && names.has(name) ? [node] : []
-  }
-  const inner = contentDocument ? [contentDocument] : []
-  return [...children, ...inner].flatMap((child) => findSamples(child, names))
 }

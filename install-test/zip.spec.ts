@@ -6,6 +6,7 @@ import { currentCatalog } from "@/catalog"
 import { createDesign } from "@/domain/create-design"
 import { payloadOf } from "../e2e/support/editor"
 import { copyFrom, downloadZip, openExport } from "../e2e/support/export"
+import { ICON_STYLES } from "../e2e/support/icon-styles"
 import { expectSameLook } from "./compare/expect-same-look"
 import { openInstalled, openPreview } from "./compare/open-pages"
 import { readIcons } from "./compare/read-icons"
@@ -54,19 +55,17 @@ test("The zip gives a new project the design of the preview", async ({
   await expectSameLook({ design: themed, preview, installed: copied })
 })
 
-// Each style in this list has the icons of another library. Nova, above, has
-// those of Lucide.
-for (const [style, library] of [
-  ["maia", "hugeicons"],
-  ["lyra", "phosphor"],
-] as const) {
+// Nova, above, has the icons of Lucide.
+const others = ICON_STYLES.filter(({ iconLibrary }) => iconLibrary !== "lucide")
+
+for (const { id, iconLibrary: library } of others) {
   test(`The zip has the icons of the preview, and the packages for them: ${library}`, async ({
     project,
     context,
     baseURL,
   }) => {
     await context.grantPermissions(["clipboard-read", "clipboard-write"])
-    const design = createDesign(currentCatalog, style, "Icons")
+    const design = createDesign(currentCatalog, id, "Icons")
     const page = await context.newPage()
     await project.chooseIcons(library)
     const [preview, installed] = await Promise.all([
