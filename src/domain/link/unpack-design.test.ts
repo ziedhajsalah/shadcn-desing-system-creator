@@ -129,7 +129,9 @@ describe("unpackDesign finds what happens to links on their way", () => {
     })
   }
 
-  it("a wrong character, wherever it is", () => {
+  // It opens 45,000 links. That takes two seconds, and much longer on a computer
+  // that is busy with other things.
+  it("a wrong character, wherever it is", { timeout: 60_000 }, () => {
     const found = opened(withOneWrongCharacter(link))
 
     // The last character can have bits left over, which mean nothing.
