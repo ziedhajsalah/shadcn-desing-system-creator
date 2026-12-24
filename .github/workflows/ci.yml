@@ -37,11 +37,13 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Two machines share the browser tests. On a slow day, one needs almost all
-        # of its 15 minutes for them.
+        # Four machines share the browser tests. They get as many tests each, but not
+        # as much work: on a slow day, one of three would need 13 of its 15 minutes.
         script:
-          - "test:e2e -- --shard=1/2"
-          - "test:e2e -- --shard=2/2"
+          - "test:e2e -- --shard=1/4"
+          - "test:e2e -- --shard=2/4"
+          - "test:e2e -- --shard=3/4"
+          - "test:e2e -- --shard=4/4"
           - "test:install"
     steps:
       - uses: actions/checkout@v7
