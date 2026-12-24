@@ -4,6 +4,7 @@ import type { ReactNode } from "react"
 import type { CatalogComponent } from "@/domain/catalog"
 import { createDesign } from "@/domain/create-design"
 import { hasRuleEdits, hasTokenEdits } from "@/domain/edit-design"
+import { startingStyle } from "@/domain/starting-style"
 import { ActionButton } from "@/editor/controls/action-button"
 import { ChangedDot } from "@/editor/controls/changed-dot"
 import { selectedState } from "@/editor/rules/selected-part"
@@ -38,7 +39,10 @@ export function DesignNav({ className }: { readonly className?: string }) {
           <ComponentItem key={component.id} component={component} />
         ))}
       </NavGroup>
-      <ResetAllButton />
+      <div className="mt-auto grid justify-items-start gap-1">
+        <StartedFrom />
+        <ResetAllButton />
+      </div>
     </nav>
   )
 }
@@ -136,6 +140,14 @@ function NavItem({ label, select, isCurrent, isChanged }: NavItemProps) {
   )
 }
 
+/** The dots mark what differs from this style, and "Reset all" goes back to it. */
+function StartedFrom() {
+  const style = useDesign(
+    (design, catalog) => startingStyle(design, catalog).label
+  )
+  return <p className="px-2 text-xs text-muted-foreground">Based on {style}</p>
+}
+
 function ResetAllButton() {
   const store = useDesignStore()
   const isChanged = useDesign(({ tokens, rules }) =>
@@ -147,7 +159,7 @@ function ResetAllButton() {
     <ActionButton
       variant="ghost"
       size="sm"
-      className="mt-auto justify-start text-muted-foreground"
+      className="px-2 text-muted-foreground"
       disabled={!isChanged}
       onClick={() =>
         store.edit((design) =>

@@ -110,7 +110,11 @@ describe("openDesign", () => {
 })
 
 describe("findLastEdited", () => {
-  const summary = { style: "nova", changedAt: new Date() }
+  const summary = {
+    style: "nova",
+    catalogVersion: "test-1",
+    changedAt: new Date(),
+  }
   const unreadable = {
     id: "x",
     name: null,

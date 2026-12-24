@@ -54,8 +54,8 @@ export function createBrowserDesignRepository(
           const record = readRecord(text, findCatalog)
           if (record.ok) {
             const { design, changedAt } = record.value
-            const { name, style } = design
-            designs.push({ id, name, style, changedAt })
+            const { name, style, catalogVersion } = design
+            designs.push({ id, name, style, catalogVersion, changedAt })
           } else {
             unreadable.push({ id, name: readName(text), error: record.error })
           }

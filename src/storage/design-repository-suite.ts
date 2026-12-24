@@ -55,19 +55,25 @@ export function describeDesignRepository(
       const revision = valueOf(await repository.save("a", acme, null))
       vi.setSystemTime(tuesday)
       await repository.save("b", { ...design, name: "Bolt" }, null)
-      const style = design.style
+      const { style, catalogVersion } = design
 
       expect((await list(repository)).designs).toEqual([
-        { id: "b", name: "Bolt", style, changedAt: tuesday },
-        { id: "a", name: "Acme", style, changedAt: monday },
+        { id: "b", name: "Bolt", style, catalogVersion, changedAt: tuesday },
+        { id: "a", name: "Acme", style, catalogVersion, changedAt: monday },
       ])
 
       vi.setSystemTime(wednesday)
       await repository.save("a", { ...acme, name: "Acme 2" }, revision)
 
       expect((await list(repository)).designs).toEqual([
-        { id: "a", name: "Acme 2", style, changedAt: wednesday },
-        { id: "b", name: "Bolt", style, changedAt: tuesday },
+        {
+          id: "a",
+          name: "Acme 2",
+          style,
+          catalogVersion,
+          changedAt: wednesday,
+        },
+        { id: "b", name: "Bolt", style, catalogVersion, changedAt: tuesday },
       ])
     })
 

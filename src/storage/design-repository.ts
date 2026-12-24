@@ -42,6 +42,8 @@ export interface DesignSummary {
   readonly id: string
   readonly name: string
   readonly style: StyleId
+  /** The version of shadcn's files that has the style. */
+  readonly catalogVersion: string
   readonly changedAt: Date
 }
 

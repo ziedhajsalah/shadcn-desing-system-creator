@@ -34,6 +34,7 @@ export function createMemoryDesignRepository(
           id,
           name: design.name,
           style: design.style,
+          catalogVersion: design.catalogVersion,
           changedAt,
         }))
         .sort((a, b) => b.changedAt.getTime() - a.changedAt.getTime())

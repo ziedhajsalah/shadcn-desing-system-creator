@@ -28,7 +28,7 @@ Write another `DesignRepository`, run `describeDesignRepository` on it, and crea
 ```tsx
 const saved = await designRepository.list()
 if (saved.ok) {
-  saved.value.designs // id, name, style and changedAt, the last changed first
+  saved.value.designs // id, name, style, catalogVersion and changedAt, the last changed first
   saved.value.unreadable // id, name if known, and the error
 }
 ```
