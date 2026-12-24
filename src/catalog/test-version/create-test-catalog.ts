@@ -30,6 +30,12 @@ const GONE_PART: CatalogPart = {
 /** The part that comes with the version after this one. */
 const NEW_RULE_ID = "cn-badge-variant-ghost"
 
+/** The style that has the icons of another library in this version. */
+export const OTHER_ICONS = {
+  styleId: "lyra",
+  iconLibrary: "lucide",
+} as const
+
 /** Classes that this version has instead of the ones that set the same. */
 const OTHER_CLASSES: Readonly<Record<RuleId, string>> = {
   "cn-button-size-default": "h-10 px-4",
@@ -59,6 +65,10 @@ function withOldStyle(style: CatalogStyle): CatalogStyle {
   ])
   return {
     ...style,
+    iconLibrary:
+      style.id === OTHER_ICONS.styleId
+        ? OTHER_ICONS.iconLibrary
+        : style.iconLibrary,
     tokens: {
       shared: { ...tokens.shared, radius: "0.5rem" },
       light: { ...tokens.light, primary: "oklch(0.488 0.243 264.376)" },

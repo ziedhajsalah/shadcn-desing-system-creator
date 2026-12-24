@@ -72,7 +72,7 @@ describe("upgradeDesign", () => {
       ...edits.reduce((old, change) => change(old), start),
       catalogVersion: "test-2",
     })
-    expect(changes).toEqual({ theme: [], components: [] })
+    expect(changes).toEqual({ theme: [], components: [], icons: null })
     expect(hasChanges(changes)).toBe(false)
   })
 
@@ -329,6 +329,13 @@ describe("a part", () => {
       ["gone", "Card"],
     ])
   })
+})
+
+it("tells when the style has the icons of another library", () => {
+  const { changes } = upgrade(nextCatalog(() => ({ iconLibrary: "phosphor" })))
+
+  expect(changes.icons).toEqual({ from: "lucide", to: "phosphor" })
+  expect(hasChanges(changes)).toBe(true)
 })
 
 it("tells when shadcn changed the code of a component", () => {

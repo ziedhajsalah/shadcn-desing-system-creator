@@ -49,6 +49,21 @@ it("says what stays, as the list on the left calls it", () => {
   )
 })
 
+it("names the icons if they are from another library", () => {
+  const styles = testCatalog.styles.map((style) => ({
+    ...style,
+    iconLibrary: "hugeicons" as const,
+  }))
+
+  expect(readChanges({ styles }).split("\n")).toEqual([
+    "Components",
+    "Icons",
+    "The install command still uses the icons of your project.",
+    "−Removed: Lucide",
+    "+Added: Hugeicons",
+  ])
+})
+
 it("has only the name of a component that comes or goes", () => {
   const [button, card] = testCatalog.components
   const styles = testCatalog.styles.map((style) => {

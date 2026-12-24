@@ -7,6 +7,7 @@ import { ok } from "@/domain/result"
 import type { Result } from "@/domain/result"
 import { findStyle, startingStyle } from "@/domain/starting-style"
 import { compareComponents } from "./compare-components"
+import { compareIcons } from "./compare-icons"
 import { compareThemes } from "./compare-themes"
 import type { DesignChanges } from "./design-changes"
 import { mergeClasses } from "./merge-classes"
@@ -56,6 +57,7 @@ export function upgradeDesign(
     changes: {
       theme: compareThemes(before, after),
       components: compareComponents(before, after),
+      icons: compareIcons(before, after),
     },
   })
 }

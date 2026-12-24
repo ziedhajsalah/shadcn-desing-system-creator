@@ -1,10 +1,17 @@
-import type { RuleId } from "@/domain/catalog"
+import type { IconLibraryId, RuleId } from "@/domain/catalog"
 import type { TokenId } from "@/domain/edit-design"
 
 /** What looks or works in another way after an upgrade. */
 export interface DesignChanges {
   readonly theme: ReadonlyArray<ThemeChange>
   readonly components: ReadonlyArray<ComponentChange>
+  /** Null if the components have icons of the same library. */
+  readonly icons: IconsChange | null
+}
+
+export interface IconsChange {
+  readonly from: IconLibraryId
+  readonly to: IconLibraryId
 }
 
 export type ThemeGroup = "shared" | "light" | "dark"
@@ -40,6 +47,10 @@ export interface PartChange {
   readonly isEdited: boolean
 }
 
-export function hasChanges({ theme, components }: DesignChanges): boolean {
-  return theme.length > 0 || components.length > 0
+export function hasChanges({
+  theme,
+  components,
+  icons,
+}: DesignChanges): boolean {
+  return theme.length > 0 || components.length > 0 || icons !== null
 }

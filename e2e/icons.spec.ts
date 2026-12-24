@@ -1,11 +1,13 @@
 import { expect, test } from "@playwright/test"
 import type { FrameLocator, Locator, Page } from "@playwright/test"
 import { currentCatalog } from "@/catalog"
+import { OTHER_ICONS } from "@/catalog/test-version/create-test-catalog"
 import type { IconLibraryId } from "@/domain/catalog"
 import { createDesign } from "@/domain/create-design"
 import { PREVIEW_VIEWS } from "@/preview/views"
 import { openEditor } from "./support/editor"
 import { downloadZip, openExport } from "./support/export"
+import { olderCatalog } from "./support/older-version"
 import { expectView } from "./support/views"
 
 /** A style with the icons of each library. */
@@ -111,6 +113,27 @@ test("another style changes the icons that are shown", async ({ page }) => {
 
   await openEditor(page, createDesign(currentCatalog, "lyra", "Second"))
   await expect.poll(() => librariesOf(body)).toEqual(["phosphor"])
+})
+
+test("an upgrade changes the icons, and undo changes them back", async ({
+  page,
+}) => {
+  const older = createDesign(olderCatalog, OTHER_ICONS.styleId, "Older")
+  const { preview } = await openEditor(page, older)
+  const body = preview.locator("body")
+  expect(await librariesOf(body)).toEqual(["lucide"])
+
+  await page.getByRole("button", { name: "See what changes" }).click()
+  const dialog = page.getByRole("dialog")
+  const icons = dialog.getByRole("listitem").filter({
+    has: page.getByRole("heading", { name: "Icons", exact: true }),
+  })
+  await expect(icons).toHaveText(/Removed: Lucide.*Added: Phosphor/)
+  await dialog.getByRole("button", { name: "Upgrade" }).click()
+  await expect.poll(() => librariesOf(body)).toEqual(["phosphor"])
+
+  await page.getByRole("button", { name: "Undo" }).click()
+  await expect.poll(() => librariesOf(body)).toEqual(["lucide"])
 })
 
 /** Which libraries the icons in an element are from, by how each one draws. */
