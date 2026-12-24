@@ -67,8 +67,11 @@ export function ContrastReport({
 function useContrastWarnings(): ContrastWarnings {
   const { catalog } = useDesignStore()
   const { tokens } = useResolvedDesign()
-  const start = useDesign((design) => startingStyle(design, catalog).tokens)
-  return useMemo(() => findContrastWarnings(tokens, start), [tokens, start])
+  const start = useDesign((design) => startingStyle(design, catalog))
+  return useMemo(
+    () => findContrastWarnings(tokens, start.tokens, start.id),
+    [tokens, start]
+  )
 }
 
 interface FoldProps {

@@ -24,25 +24,29 @@ export type ColorScheme = "light" | "dark"
 
 /**
  * The text and background pairs of a theme that are hard to read, for light and
- * for dark mode, in the order of `CONTRAST_PAIRS`.
+ * for dark mode, in the order of `CONTRAST_PAIRS`. Only the pairs that the style
+ * has count.
  *
  * A colour that cannot be read has no ratio, so its pairs are left out.
  */
 export function findLowContrast(
-  tokens: Pick<ThemeTokens, ColorScheme>
+  tokens: Pick<ThemeTokens, ColorScheme>,
+  styleId: string
 ): Readonly<Record<ColorScheme, ReadonlyArray<LowContrast>>> {
   return {
-    light: findIn("light", tokens.light),
-    dark: findIn("dark", tokens.dark),
+    light: findIn("light", tokens.light, styleId),
+    dark: findIn("dark", tokens.dark, styleId),
   }
 }
 
 function findIn(
   scheme: ColorScheme,
-  tokens: ThemeTokens[ColorScheme]
+  tokens: ThemeTokens[ColorScheme],
+  styleId: string
 ): ReadonlyArray<LowContrast> {
   const colors = readColors(tokens)
   return CONTRAST_PAIRS.filter((pair) => !pair.scheme || pair.scheme === scheme)
+    .filter(({ styles }) => !styles || styles.includes(styleId))
     .map((pair) => worstCase(pair, colors))
     .filter((result) => result !== null)
     .filter(({ ratio }) => ratio < MIN_CONTRAST)

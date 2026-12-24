@@ -33,10 +33,11 @@ type ThemeColors = Pick<ThemeTokens, ColorScheme>
  */
 export function findContrastWarnings(
   colors: ThemeColors,
-  start: ThemeColors
+  start: ThemeColors,
+  styleId: string
 ): ContrastWarnings {
-  const low = findLowContrast(colors)
-  const lowAtStart = findLowContrast(start)
+  const low = findLowContrast(colors, styleId)
+  const lowAtStart = findLowContrast(start, styleId)
   const own: Array<ContrastWarning> = []
   const fromStart: Array<ContrastWarning> = []
 

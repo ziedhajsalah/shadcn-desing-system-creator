@@ -1,6 +1,6 @@
+import { readFileSync } from "node:fs"
 import { describe, expect, it } from "vitest"
 import { currentCatalog } from "@/catalog"
-import novaCss from "@/catalog/2026-12/upstream/style-nova.css?raw"
 import tabsSource from "@/catalog/2026-12/upstream/tabs.tsx?raw"
 import type { CatalogStyle } from "@/domain/catalog"
 import { CONTRAST_PAIRS } from "@/domain/color/contrast-pairs"
@@ -32,36 +32,56 @@ describe.each(currentCatalog.styles)("$label's colours", (style) => {
 
 // If a new catalog changes this list, look at how the panel explains it: these
 // warnings are about shadcn's own choices.
-it("shadcn's own Nova has two low contrasts, both in light mode", () => {
-  const nova = currentCatalog.styles.find(({ id }) => id === "nova")
-  if (!nova) throw new Error("The catalog has no Nova.")
-  const { light, dark } = findLowContrast(nova.tokens)
+describe("the low contrasts in shadcn's own styles", () => {
+  const OFTEN = {
+    "muted-foreground on muted": 4.35,
+    "destructive on destructive": 3.98,
+  }
 
-  expect(dark).toEqual([])
-  expect(
-    light.map(({ pair, ratio }) => [
-      pair.text,
-      pair.background,
-      Number(ratio.toFixed(2)),
-    ])
-  ).toEqual([
-    ["muted-foreground", "muted", 4.35],
-    ["destructive", "destructive", 3.98],
-  ])
+  it.each([
+    ["nova", OFTEN],
+    ["vega", OFTEN],
+    ["maia", { ...OFTEN, "muted-foreground on input": 4.43 }],
+    ["lyra", OFTEN],
+    ["mira", OFTEN],
+    ["luma", { ...OFTEN, "muted-foreground on input": 4.24 }],
+    ["sera", { ...OFTEN, "muted-foreground on muted": 4.4 }],
+    ["rhea", { ...OFTEN, "muted-foreground on input": 4.24 }],
+  ])("are only in light mode, in %s", (styleId, expected) => {
+    const style = currentCatalog.styles.find(({ id }) => id === styleId)
+    if (!style) throw new Error(`The catalog has no style ${styleId}.`)
+    const { light, dark } = findLowContrast(style.tokens, styleId)
+
+    expect(dark).toEqual([])
+    expect(
+      Object.fromEntries(
+        light.map(({ pair: { text, background }, ratio }) => [
+          `${text} on ${background}`,
+          Number(ratio.toFixed(2)),
+        ])
+      )
+    ).toEqual(expected)
+  })
 })
 
-describe("every contrast pair is in shadcn's rules", () => {
-  // The sidebar's main colour is in shadcn's example sidebars, not in a rule.
-  const pairs = CONTRAST_PAIRS.filter(
-    ({ background }) => background !== "sidebar-primary"
+describe.each(currentCatalog.styles)("$label's rules", ({ id }) => {
+  const css = readFileSync(
+    `src/catalog/${currentCatalog.version}/upstream/style-${id}.css`,
+    "utf8"
   )
   // Almost every colour is in the style. Only tabs have one in the component.
-  const classNames = `${novaCss} ${tabsSource}`.split(/[\s;"]+/)
+  const classNames = `${css} ${tabsSource}`.split(/[\s;"]+/)
   /** Finds the class with any modifiers in front, such as `hover:`. */
   const isUsed = (className: string) =>
     classNames.some((used) => used.split(":").at(-1) === className)
 
-  it.each(pairs)("$text on $background", (pair) => {
+  // The sidebar's main colour is in shadcn's example sidebars, not in a rule.
+  const pairs = CONTRAST_PAIRS.filter(
+    ({ background, styles = [id] }) =>
+      background !== "sidebar-primary" && styles.includes(id)
+  )
+
+  it.each(pairs)("have $text on $background", (pair) => {
     const [text, background] = classesOf(pair)
     expect(isUsed(text), text).toBe(true)
     // The page itself has its colours from shadcn's base styles.
@@ -70,6 +90,30 @@ describe("every contrast pair is in shadcn's rules", () => {
     }
   })
 })
+
+// The styles differ here, so a new one can have a tint that no pair has.
+it.each(currentCatalog.styles)(
+  "every background of $label's fields is in a pair",
+  ({ id, rules }) => {
+    const known = CONTRAST_PAIRS.filter(
+      ({ text, styles = [id] }) =>
+        text === "muted-foreground" && styles.includes(id)
+    ).flatMap((pair) => {
+      const [, background] = classesOf(pair)
+      const { scheme } = pair
+      return [
+        scheme !== "dark" && background,
+        scheme !== "light" && `dark:${background}`,
+      ]
+    })
+    const used = (["cn-input", "cn-select-trigger"] as const).flatMap((rule) =>
+      (rules[rule] ?? "")
+        .split(" ")
+        .filter((className) => /^(dark:)?bg-(?!transparent)/.test(className))
+    )
+    expect(known).toEqual(expect.arrayContaining(used))
+  }
+)
 
 function classesOf(pair: ContrastPair): readonly [string, string] {
   return [

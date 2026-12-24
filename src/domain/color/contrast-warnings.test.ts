@@ -48,7 +48,8 @@ function warningsAfter(edits: {
       light: { ...start.light, ...edits.light },
       dark: { ...start.dark, ...edits.dark },
     },
-    start
+    start,
+    "nova"
   )
 }
 

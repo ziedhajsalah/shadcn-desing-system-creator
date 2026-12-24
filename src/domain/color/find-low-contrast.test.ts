@@ -34,14 +34,18 @@ const readable: Colors = {
 }
 
 /** Every problem in light mode, such as "primary on card". */
-function problemsOf(change: Partial<Colors>, scheme: "light" | "dark") {
+function problemsOf(
+  change: Partial<Colors>,
+  scheme: "light" | "dark",
+  styleId = "nova"
+) {
   const colors = { ...readable, ...change }
-  const found = findLowContrast({
-    light: readable,
-    dark: readable,
-    [scheme]: colors,
-  })
+  const found = findLowContrast(
+    { light: readable, dark: readable, [scheme]: colors },
+    styleId
+  )
   return found[scheme].map(({ pair, ratio, causes }) => ({
+    pair,
     name: `${pair.text} on ${pair.background}`,
     ratio,
     causes,
@@ -53,15 +57,20 @@ function namesOf(change: Partial<Colors>, scheme: "light" | "dark" = "light") {
 }
 
 it("finds nothing in a readable theme", () => {
-  expect(findLowContrast({ light: readable, dark: readable })).toEqual({
-    light: [],
-    dark: [],
-  })
+  const { light, dark } = findLowContrast(
+    { light: readable, dark: readable },
+    "nova"
+  )
+  expect(light).toEqual([])
+  expect(dark).toEqual([])
 })
 
 it("looks at light and dark on their own", () => {
   const faint = { ...readable, "card-foreground": "#ccc" }
-  const { light, dark } = findLowContrast({ light: readable, dark: faint })
+  const { light, dark } = findLowContrast(
+    { light: readable, dark: faint },
+    "nova"
+  )
   expect(light).toEqual([])
   expect(dark.map(({ pair }) => pair.text)).toContain("card-foreground")
 })
@@ -110,6 +119,16 @@ describe("a see-through background", () => {
     expect(problem?.ratio).toBeLessThan(1.5)
     expect(problem?.causes).toEqual(["card-foreground", "card", "background"])
   })
+})
+
+it("checks a pair only in the styles that have it", () => {
+  // In light mode, Luma's fields have a background and Nova's do not.
+  const change = { input: "#000", foreground: "#444" }
+  const fieldsOf = (styleId: string) =>
+    problemsOf(change, "light", styleId).map(({ pair }) => pair.background)
+
+  expect(fieldsOf("nova")).not.toContain("input")
+  expect(fieldsOf("luma")).toContain("input")
 })
 
 it("names only the variables that decide the ratio", () => {

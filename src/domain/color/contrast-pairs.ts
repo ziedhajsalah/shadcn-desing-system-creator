@@ -15,6 +15,8 @@ export interface ContrastPair {
   readonly behind?: ColorTokenId
   /** For a class with or without `dark:`. Left out when both modes use it. */
   readonly scheme?: "light" | "dark"
+  /** The ids of the styles that have it. Left out when every style does. */
+  readonly styles?: ReadonlyArray<string>
   /** Where to look for it, for people. */
   readonly seenIn: string
 }
@@ -23,7 +25,7 @@ export interface ContrastPair {
 export const SURFACES = ["background", "card", "popover"] as const
 
 /**
- * The pairs in Nova's rules, `src/catalog/2026-12/upstream/style-nova.css`.
+ * The pairs in the rules of shadcn's styles, `src/catalog/2026-12/upstream/`.
  *
  * Not here, on purpose:
  * - Disabled text, icons, borders, rings and charts. WCAG asks for less there.
@@ -117,21 +119,11 @@ export const CONTRAST_PAIRS: ReadonlyArray<ContrastPair> = [
     scheme: "light",
     seenIn: "Inactive tabs with a line",
   },
-  // In light mode these fields have no background.
-  {
-    text: "foreground",
-    background: "input",
-    backgroundOpacity: 0.3,
-    scheme: "dark",
-    seenIn: "Text fields, outline buttons",
-  },
-  {
-    text: "muted-foreground",
-    background: "input",
-    backgroundOpacity: 0.3,
-    scheme: "dark",
-    seenIn: "Placeholders in text fields",
-  },
+  // In light mode most styles have no background in their fields.
+  ...inFields({ backgroundOpacity: 0.3, scheme: "dark" }),
+  ...inFields({ backgroundOpacity: 0.3, scheme: "light", styles: ["maia"] }),
+  ...inFields({ backgroundOpacity: 0.2, scheme: "light", styles: ["mira"] }),
+  ...inFields({ backgroundOpacity: 0.5, styles: ["luma", "rhea"] }),
   {
     text: "sidebar-foreground",
     background: "sidebar",
@@ -161,4 +153,24 @@ function onEverySurface(
   seenIn: string
 ): ReadonlyArray<ContrastPair> {
   return SURFACES.map((background) => ({ text, background, seenIn }))
+}
+
+function inFields(
+  where: Pick<ContrastPair, "backgroundOpacity" | "scheme" | "styles">
+): ReadonlyArray<ContrastPair> {
+  const background = "input"
+  return [
+    {
+      text: "foreground",
+      background,
+      ...where,
+      seenIn: "Text fields, outline buttons",
+    },
+    {
+      text: "muted-foreground",
+      background,
+      ...where,
+      seenIn: "Placeholders in text fields",
+    },
+  ]
 }
